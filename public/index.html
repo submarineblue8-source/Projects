@@ -135,7 +135,7 @@ tbody tr:hover{background:var(--soft)}
         <thead><tr><th class="cr">#</th><th>Moneda</th><th>Precio</th><th>24 h</th><th class="c7">7 d</th><th class="cs">7 días</th><th><span style="position:absolute;left:-9999px">Alerta</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="mute" style="font-size:13px;margin:14px 0 0">Datos de <a href="https://www.coingecko.com" style="color:inherit">CoinGecko</a>. Con la web abierta, la página se actualiza cada 10 s; los precios se renuevan cada 30 s y el servidor revisa tus alertas unas 2 veces por minuto, aunque cierres Chrome.</p>
+      <p class="mute" style="font-size:13px;margin:14px 0 0">Datos de <a href="https://www.coingecko.com" style="color:inherit">CoinGecko</a>. Con la web abierta, la página se actualiza cada 10 s; los precios se renuevan cada 20 s y el servidor revisa tus alertas cada ~15 s, aunque cierres Chrome.</p>
     </section>
   </div>
 </div>
@@ -162,7 +162,7 @@ const S = {
 
 const fmt = (v, cur = S.cur) => v == null || isNaN(v) ? '—' : new Intl.NumberFormat('es-ES', {
   style: 'currency', currency: cur.toUpperCase(),
-  minimumFractionDigits: v < 1 ? 3 : v >= 1000 ? 0 : 2, maximumFractionDigits: v < 1 ? 6 : v >= 1000 ? 0 : 2
+  minimumFractionDigits: v < 1 ? 3 : 2, maximumFractionDigits: v < 1 ? 6 : 2
 }).format(v);
 const pct = (v) => v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + ' %';
 const cls = (v) => v == null ? 'mute' : v >= 0 ? 'up' : 'down';
@@ -291,7 +291,7 @@ function renderNotif() {
 const renderAll = () => { renderHead(); renderRows(); renderAlerts(); renderNotif(); };
 
 // ---------- Datos ----------
-// Los precios llegan desde nuestro servidor (/api/markets), que pide a CoinGecko como mucho cada 30 s
+// Los precios llegan desde nuestro servidor (/api/markets), que pide a CoinGecko como mucho cada 20 s
 // y guarda una copia. Solo si el servidor no existe se pregunta a CoinGecko directamente.
 async function fetchMarkets(cur) {
   if (S.server !== false) {
@@ -440,9 +440,8 @@ document.addEventListener('click', (e) => {
   }
   if (t.dataset.del) { S.alerts = S.alerts.filter((a) => a.id !== t.dataset.del); renderAlerts(); renderRows(); sync(); }
   if (t.dataset.rearm) {
-    const a = S.alerts.find((x) => x.id === t.dataset.rearm); const v = priceOf(a.coin, a.cur);
-    if (v != null && ((a.dir === 'above' && v >= a.target) || (a.dir === 'below' && v <= a.target))) { toast('El precio ya ha pasado ese objetivo; crea una alerta nueva.'); return; }
-    Object.assign(a, { done: false, ts: Date.now(), hitPrice: null, hitAt: null }); renderAlerts(); renderRows(); sync();
+    const a = S.alerts.find((x) => x.id === t.dataset.rearm);
+    Object.assign(a, { done: false, ts: Date.now(), hitPrice: null, hitAt: null }); checkLocal(); renderAlerts(); renderRows(); sync();
   }
 });
 
@@ -450,12 +449,11 @@ $('form').onsubmit = (e) => {
   e.preventDefault();
   const m = market(S.sel); const target = parseNum($('fPrice').value); const now = priceOf(S.sel);
   if (!m || !target) { toast('Escribe un precio válido'); return; }
-  if (now != null && ((S.dir === 'above' && now >= target) || (S.dir === 'below' && now <= target))) {
-    toast(`${m.name} ya está ${S.dir === 'above' ? 'por encima' : 'por debajo'} de ese precio. Usa “${S.dir === 'above' ? 'Baja a' : 'Sube a'}”.`); return;
-  }
+  const already = now != null && ((S.dir === 'above' && now >= target) || (S.dir === 'below' && now <= target));
   S.alerts.unshift({ id: rid(), coin: m.id, name: m.name, sym: m.symbol, image: m.image, dir: S.dir, cur: S.cur, target, done: false, ts: Date.now() });
-  S.typed = false; renderAll(); sync();
-  toast(`Te avisaré cuando ${m.name} ${S.dir === 'above' ? 'suba' : 'baje'} a ${fmt(target)}`);
+  S.typed = false;
+  toast(already ? `${m.name} ya está ${S.dir === 'above' ? 'en o por encima de' : 'en o por debajo de'} ${fmt(target)}: te aviso ahora` : `Te avisaré cuando ${m.name} ${S.dir === 'above' ? 'suba' : 'baje'} a ${fmt(target)} o ${S.dir === 'above' ? 'más' : 'menos'}`);
+  checkLocal(); renderAll(); sync();
   if (!('Notification' in window) || Notification.permission !== 'granted' || (S.server && !S.push)) enableNotifs();
 };
 

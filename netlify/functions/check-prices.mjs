@@ -1,14 +1,12 @@
 import { runCheck } from '../../lib/shared.mjs';
 
-// Se ejecuta cada minuto (el mínimo de Netlify) y revisa dos veces en cada ejecución:
-// así las alertas se comprueban aproximadamente cada 20-30 segundos, aunque cierres Chrome.
+// Cada minuto (el mínimo de Netlify): revisa las alertas al momento y lanza check-loop,
+// que vuelve a revisar a los 15, 30 y 45 segundos. Resultado: una revisión cada ~15 s.
 export default async () => {
-  const t0 = Date.now();
-  try { await runCheck(); } catch (e) { console.error('check 1', e.message); }
-  const wait = Math.min(18000, 24000 - (Date.now() - t0));
-  if (wait > 3000) {
-    await new Promise((r) => setTimeout(r, wait));
-    try { await runCheck(); } catch (e) { console.error('check 2', e.message); }
+  try { await runCheck(); } catch (e) { console.error('check', e.message); }
+  const site = globalThis.Netlify?.env?.get?.('URL') ?? process.env.URL;
+  if (site) {
+    try { await fetch(site + '/internal/check-loop', { method: 'POST' }); } catch (e) { console.error('loop', e.message); }
   }
 };
 
