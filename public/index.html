@@ -135,7 +135,7 @@ tbody tr:hover{background:var(--soft)}
         <thead><tr><th class="cr">#</th><th>Moneda</th><th>Precio</th><th>24 h</th><th class="c7">7 d</th><th class="cs">7 días</th><th><span style="position:absolute;left:-9999px">Alerta</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="mute" style="font-size:13px;margin:14px 0 0">Datos de <a href="https://www.coingecko.com" style="color:inherit">CoinGecko</a>. Con la web abierta, la página se actualiza cada 10 s; los precios se renuevan cada 20 s y el servidor revisa tus alertas cada ~15 s, aunque cierres Chrome.</p>
+      <p class="mute" style="font-size:13px;margin:14px 0 0">Precios en directo de Binance (par USDT; en euros, convertido con EUR/USDT). Lista, logos y gráficos de CoinGecko. Con Chrome cerrado, el servidor revisa tus alertas cada ~5 s con precios de Kraken.</p>
     </section>
   </div>
 </div>
@@ -156,7 +156,7 @@ let deviceId = load('deviceId', null);
 if (!deviceId) { deviceId = 'd-' + rid(); save('deviceId', deviceId); }
 const S = {
   cur: load('cur', 'eur'), sel: load('sel', 'solana'), dir: 'above',
-  markets: [], live: {}, alerts: load('alerts2', []), q: '',
+  markets: [], live: {}, base: {}, liveAt: {}, alerts: load('alerts2', []), q: '',
   server: null, push: false, typed: false
 };
 
@@ -313,7 +313,10 @@ async function getMarkets() {
     for (const cur of curs) {
       const d = await fetchMarkets(cur);
       if (cur === S.cur) { S.markets = d.data; at = d.at || at; stale = !!d.stale; }
-      for (const m of d.data) (S.live[m.id] ||= {})[cur] = m.current_price;
+      for (const m of d.data) {
+        (S.base[m.id] ||= {})[cur] = m.current_price;
+        if (!(Date.now() - (S.liveAt[m.id] || 0) < 15000)) (S.live[m.id] ||= {})[cur] = m.current_price;
+      }
     }
     failCount = 0;
     setStatus(true, '', at, stale);
@@ -325,7 +328,49 @@ async function getMarkets() {
   } finally { busy = false; }
 }
 const getLive = getMarkets;
+
+// ---------- Binance en directo (WebSocket, sin clave): precio de cada moneda ~cada segundo ----------
+// Se usa el par SIMBOLO/USDT y se pasa a euros con EUR/USDT. Si un precio de Binance se aleja
+// más de un 8 % del de CoinGecko (otra moneda con el mismo símbolo), se ignora.
+let ws = null, wsOk = false, wsRetry = 0, eurusdt = null, liveTimer = null;
+const bin = {};
+function startWS() {
+  try { ws = new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr'); } catch { return; }
+  ws.onopen = () => { wsRetry = 0; };
+  ws.onmessage = (e) => {
+    let arr; try { arr = JSON.parse(e.data); } catch { return; }
+    if (!Array.isArray(arr)) return;
+    for (const t of arr) {
+      if (t.s === 'EURUSDT') eurusdt = +t.c;
+      else if (t.s.endsWith('USDT')) bin[t.s.slice(0, -4)] = +t.c;
+    }
+    wsOk = true;
+    if (!liveTimer) liveTimer = setTimeout(applyLive, 250);
+  };
+  ws.onclose = () => { wsOk = false; ws = null; setTimeout(startWS, Math.min(30000, 2000 * 2 ** wsRetry++)); };
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+function applyLive() {
+  liveTimer = null;
+  const now = Date.now();
+  const ids = new Set([...S.markets.map((m) => m.id), ...S.alerts.map((a) => a.coin)]);
+  for (const id of ids) {
+    const info = coinInfo(id);
+    const p = bin[String(info.sym || '').toUpperCase()];
+    if (!(p > 0)) continue;
+    const base = S.base[id] || {};
+    const ref = base.usd ?? (base.eur && eurusdt ? base.eur * eurusdt : null);
+    if (ref && Math.abs(p / ref - 1) > 0.08) continue;
+    const L = (S.live[id] ||= {});
+    L.usd = p; if (eurusdt) L.eur = p / eurusdt;
+    S.liveAt[id] = now;
+  }
+  $('liveDot').className = 'dot ok';
+  $('status').textContent = 'En directo con Binance · ' + new Date().toLocaleTimeString('es-ES');
+  checkLocal(); renderHead(); renderRows(); renderAlerts();
+}
 function setStatus(ok, msg, at, stale) {
+  if (wsOk) return; // con Binance en directo, el estado lo pone applyLive()
   $('liveDot').className = 'dot ' + (ok && !stale ? 'ok' : 'warn');
   $('status').textContent = ok
     ? (stale ? 'CoinGecko va lento · precios de las ' : 'En directo · precios de las ') + new Date(at).toLocaleTimeString('es-ES')
@@ -468,6 +513,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   if (S.server && 'Notification' in window && Notification.permission === 'granted') { try { await subscribePush(); } catch {} }
   renderNotif();
   await getMarkets();
+  startWS();
   pull(); if (S.server) sync();
   setInterval(() => { if (document.visibilityState === 'visible') getMarkets(); }, S.server ? 10000 : 30000);
   setInterval(pull, 30000);
