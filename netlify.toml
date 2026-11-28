@@ -1,0 +1,13 @@
+[build]
+  publish = "public"
+  command = "echo 'Cripto Alertas listo'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["web-push"]
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

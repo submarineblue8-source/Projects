@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<title>Cripto Alertas</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#F6F7F9;--line:#E8EAEE;--line2:#F0F1F4;--ink:#0E1014;--mute:#5E6470;--acc:#2F5BFF;--up:#0F8A4C;--down:#C9302B}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.h{font-family:"Space Grotesk",Inter,sans-serif}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mute{color:var(--mute)}
+.up{color:var(--up)}.down{color:var(--down)}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 auto;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.search{flex:0 1 300px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:0 12px;height:42px}
+.search input{border:0;background:transparent;outline:none;font-size:16px;flex:1;width:100%}
+.btn{height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:var(--up)}.dot.warn{background:#D98A00}
+.banner{display:none;background:#FFF6E5;color:#5C3D00;border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"chart side" "table side";gap:28px 36px;align-items:start;padding:24px 0 60px}
+.chart{grid-area:chart}.side{grid-area:side;position:sticky;top:86px;display:flex;flex-direction:column;gap:22px}.tablebox{grid-area:table}
+.coinhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--soft);flex:none;object-fit:cover}
+.logo.s{width:26px;height:26px}.logo.xs{width:24px;height:24px}
+.big{font-size:clamp(34px,6vw,48px);font-weight:600;letter-spacing:-.02em;line-height:1.05}
+.seg{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--line);border-radius:10px;padding:4px}
+.seg button{height:38px;border:0;border-radius:7px;font-weight:600;background:transparent;padding:0 12px}
+.seg button.on{background:#fff;box-shadow:0 1px 2px rgba(14,16,20,.08)}
+.fig{position:relative;height:260px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.flag{position:absolute;right:0;transform:translateY(-50%);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;display:flex;gap:6px;align-items:center;white-space:nowrap;pointer-events:none}
+.card{background:var(--soft);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.pick{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:10px 12px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+.field input{height:50px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:20px;font-weight:600;color:var(--ink);background:#fff}
+.go{height:50px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+.al{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.al.done{opacity:.6}
+.ic{width:38px;height:38px;border:0;background:none;border-radius:8px;display:grid;place-items:center;flex:none}
+.ic:hover{background:var(--soft)}
+.mini{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mute);font-weight:500;padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line2);text-align:right}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+tbody tr:hover{background:var(--soft)}
+.cb{border:0;background:none;padding:0;display:flex;align-items:center;gap:10px;text-align:left;min-height:36px}
+.bell{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.bell.sel{border-color:var(--acc);background:#EEF2FF;color:var(--acc)}
+.bell.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sym{color:var(--mute);font-size:13px;text-transform:uppercase}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;z-index:20;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.skel{height:14px;border-radius:7px;background:var(--line2)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "side" "table";gap:24px}.side{position:static}}
+@media(max-width:640px){.c7,.cs,.cr{display:none}.search{flex:1 1 100%;order:3}.wrap{padding:0 16px}td,th{padding:10px 6px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand h">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0E1014"/><polyline points="7,18 12,13 15,16 21,10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Cripto Alertas
+    </div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E6470" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" placeholder="Buscar en el top 100" aria-label="Buscar moneda" autocomplete="off">
+    </label>
+    <button class="btn dark" id="notifBtn"><span class="dot" id="notifDot"></span><span id="notifTxt">Activar notificaciones</span></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="banner"></div>
+  <div class="layout">
+    <section class="chart">
+      <div class="coinhead">
+        <img class="logo" id="selLogo" alt="">
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:16px"><span id="selName">Cargando…</span> <span class="sym" id="selSym"></span></div>
+          <div class="mute" style="font-size:13px">Últimos 7 días</div>
+        </div>
+        <div class="seg" role="group" aria-label="Moneda de precio">
+          <button data-cur="eur">EUR</button><button data-cur="usd">USD</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:14px;margin:14px 0 2px;flex-wrap:wrap">
+        <span class="big h num" id="selPrice">—</span>
+        <span style="font-weight:600;font-size:16px" class="num" id="selCh"></span>
+      </div>
+      <div class="mute" style="font-size:13px"><span class="dot" id="liveDot" style="display:inline-block;margin-right:6px"></span><span id="status">Conectando con CoinGecko…</span></div>
+      <div class="fig" id="fig"><svg id="chartSvg" aria-hidden="true"></svg><div class="flag" id="flag" hidden></div></div>
+    </section>
+
+    <aside class="side">
+      <form class="card" id="form">
+        <h2 class="h" style="margin:0;font-size:20px;font-weight:600">Nueva alerta</h2>
+        <div class="pick"><img class="logo xs" id="fLogo" alt=""><b id="fName">—</b><span class="mute num" style="margin-left:auto;font-size:13px" id="fNow"></span></div>
+        <div class="seg" role="group" aria-label="Condición" style="display:grid">
+          <button type="button" data-dir="above">Sube a</button><button type="button" data-dir="below">Baja a</button>
+        </div>
+        <label class="field">Precio objetivo (<span id="fCur">€</span>)
+          <input id="fPrice" inputmode="decimal" autocomplete="off" required>
+        </label>
+        <button class="go" type="submit">Avisarme en el móvil</button>
+      </form>
+      <div>
+        <h2 class="h" style="margin:0 0 4px;font-size:20px;font-weight:600">Tus alertas</h2>
+        <div id="alerts"></div>
+      </div>
+    </aside>
+
+    <section class="tablebox">
+      <h2 class="h" style="margin:0 0 6px;font-size:20px;font-weight:600">Top 100 por capitalización</h2>
+      <table>
+        <thead><tr><th class="cr">#</th><th>Moneda</th><th>Precio</th><th>24 h</th><th class="c7">7 d</th><th class="cs">7 días</th><th><span style="position:absolute;left:-9999px">Alerta</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="mute" style="font-size:13px;margin:14px 0 0">Datos de <a href="https://www.coingecko.com" style="color:inherit">CoinGecko</a>. Con la web abierta, los precios de tus alertas se revisan cada 10 s; con Chrome cerrado, el servidor los revisa cada ~30 s.</p>
+    </section>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const CG = 'https://api.coingecko.com/api/v3';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const BELL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>';
+const X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E6470" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+let deviceId = load('deviceId', null);
+if (!deviceId) { deviceId = 'd-' + rid(); save('deviceId', deviceId); }
+const S = {
+  cur: load('cur', 'eur'), sel: load('sel', 'solana'), dir: 'above',
+  markets: [], live: {}, alerts: load('alerts2', []), q: '',
+  server: null, push: false, typed: false
+};
+
+const fmt = (v, cur = S.cur) => v == null || isNaN(v) ? '—' : new Intl.NumberFormat('es-ES', {
+  style: 'currency', currency: cur.toUpperCase(),
+  minimumFractionDigits: v < 1 ? 3 : v >= 1000 ? 0 : 2, maximumFractionDigits: v < 1 ? 6 : v >= 1000 ? 0 : 2
+}).format(v);
+const pct = (v) => v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + ' %';
+const cls = (v) => v == null ? 'mute' : v >= 0 ? 'up' : 'down';
+const parseNum = (s) => {
+  s = String(s).trim().replace(/[€$\s]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if ((s.match(/\./g) || []).length > 1 || /^[1-9]\d{0,2}\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+  const n = parseFloat(s); return n > 0 ? n : NaN;
+};
+const toInput = (n) => String(+n.toPrecision(6)).replace('.', ',');
+
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 3800); }
+function banner(html) { const b = $('banner'); b.innerHTML = html; b.style.display = html ? 'block' : 'none'; }
+
+const market = (id) => S.markets.find((m) => m.id === id);
+const priceOf = (id, cur = S.cur) => S.live[id]?.[cur] ?? (cur === S.cur ? market(id)?.current_price : null);
+const coinInfo = (id) => { const m = market(id); const a = S.alerts.find((x) => x.coin === id); return m ? { name: m.name, sym: m.symbol, image: m.image } : a ? { name: a.name, sym: a.sym, image: a.image } : { name: id, sym: '', image: '' }; };
+
+// ---------- Render ----------
+function renderHead() {
+  const m = market(S.sel) || S.markets[0];
+  if (!m) return;
+  S.sel = m.id;
+  const p = priceOf(m.id);
+  $('selLogo').src = m.image; $('fLogo').src = m.image;
+  $('selName').textContent = m.name; $('selSym').textContent = m.symbol;
+  $('selPrice').textContent = fmt(p);
+  const ch = m.price_change_percentage_7d_in_currency;
+  $('selCh').textContent = pct(ch); $('selCh').className = 'num ' + cls(ch);
+  $('fName').textContent = m.name; $('fNow').textContent = 'Ahora ' + fmt(p);
+  $('fCur').textContent = S.cur === 'eur' ? '€' : '$';
+  if (!S.typed) {
+    const ex = S.alerts.find((a) => a.coin === m.id && !a.done && a.cur === S.cur);
+    $('fPrice').value = ex ? toInput(ex.target) : p ? toInput(p * (S.dir === 'above' ? 1.1 : 0.9)) : '';
+  }
+  document.querySelectorAll('[data-cur]').forEach((b) => b.classList.toggle('on', b.dataset.cur === S.cur));
+  document.querySelectorAll('[data-dir]').forEach((b) => b.classList.toggle('on', b.dataset.dir === S.dir));
+  drawChart();
+}
+
+function drawChart() {
+  const m = market(S.sel), svg = $('chartSvg'), flag = $('flag');
+  if (!m) return;
+  const W = $('fig').clientWidth, H = $('fig').clientHeight;
+  const s = (m.sparkline_in_7d?.price || []).slice();
+  const live = priceOf(m.id); if (live) s.push(live);
+  if (s.length < 2 || !W) { svg.innerHTML = ''; flag.hidden = true; return; }
+  const target = parseNum($('fPrice').value);
+  let lo = Math.min(...s), hi = Math.max(...s);
+  if (target) { lo = Math.min(lo, target); hi = Math.max(hi, target); }
+  const pad = (hi - lo) * 0.12 || hi * 0.01; lo -= pad; hi += pad;
+  const y = (v) => (H - (v - lo) / (hi - lo) * H);
+  const pts = s.map((v, i) => (i / (s.length - 1) * W).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+  const up = s[s.length - 1] >= s[0];
+  let h = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F5BFF" stop-opacity=".14"/><stop offset="1" stop-color="#2F5BFF" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0,${H} ${pts} ${W},${H}" fill="url(#g)"/>
+    <polyline points="${pts}" fill="none" stroke="#2F5BFF" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${W}" cy="${y(s[s.length - 1]).toFixed(1)}" r="4" fill="#2F5BFF" stroke="#fff" stroke-width="2" transform="translate(-4 0)"/>`;
+  if (target) {
+    const ty = y(target).toFixed(1);
+    h += `<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" stroke="#0E1014" stroke-width="1.5" stroke-dasharray="6 6"/>`;
+    flag.hidden = false; flag.style.top = ty + 'px';
+    flag.innerHTML = BELL.replace('width="17" height="17"', 'width="13" height="13"') + ' Alerta ' + esc(fmt(target));
+  } else flag.hidden = true;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = h;
+}
+const ro = new ResizeObserver(() => drawChart()); ro.observe($('fig'));
+
+function spark(arr, up) {
+  if (!arr || arr.length < 2) return '';
+  const step = Math.max(1, Math.floor(arr.length / 40)), a = arr.filter((_, i) => i % step === 0);
+  const lo = Math.min(...a), hi = Math.max(...a);
+  const p = a.map((v, i) => (i / (a.length - 1) * 100).toFixed(1) + ',' + (31 - (v - lo) / ((hi - lo) || 1) * 30).toFixed(1)).join(' ');
+  return `<svg width="100" height="32" viewBox="0 0 100 32" aria-hidden="true"><polyline points="${p}" fill="none" stroke="${up ? '#0F8A4C' : '#C9302B'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+function renderRows() {
+  if (!S.markets.length) {
+    $('rows').innerHTML = Array.from({ length: 8 }, () => '<tr><td class="cr"><div class="skel" style="width:16px"></div></td><td><div class="skel" style="width:140px"></div></td><td><div class="skel" style="width:70px;margin-left:auto"></div></td><td><div class="skel" style="width:44px;margin-left:auto"></div></td><td class="c7"></td><td class="cs"></td><td></td></tr>').join('');
+    return;
+  }
+  const q = S.q.toLowerCase();
+  const active = new Set(S.alerts.filter((a) => !a.done).map((a) => a.coin));
+  const list = S.markets.filter((m) => !q || m.name.toLowerCase().includes(q) || m.symbol.toLowerCase().includes(q));
+  $('rows').innerHTML = list.length ? list.map((m) => {
+    const c24 = m.price_change_percentage_24h_in_currency, c7 = m.price_change_percentage_7d_in_currency;
+    const bell = active.has(m.id) ? 'on' : m.id === S.sel ? 'sel' : '';
+    return `<tr>
+      <td class="cr mute">${esc(m.market_cap_rank ?? '')}</td>
+      <td><button class="cb" data-pick="${esc(m.id)}"><img class="logo s" src="${esc(m.image)}" alt="" loading="lazy" width="26" height="26"><b>${esc(m.name)}</b><span class="sym">${esc(m.symbol)}</span></button></td>
+      <td class="num" style="font-weight:600">${esc(fmt(priceOf(m.id)))}</td>
+      <td class="num ${cls(c24)}">${esc(pct(c24))}</td>
+      <td class="num c7 ${cls(c7)}">${esc(pct(c7))}</td>
+      <td class="cs" style="width:110px">${spark(m.sparkline_in_7d?.price, (c7 ?? 0) >= 0)}</td>
+      <td style="width:52px"><button class="bell ${bell}" data-pick="${esc(m.id)}" aria-label="Crear alerta para ${esc(m.name)}">${BELL}</button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="mute" style="text-align:left">Ninguna moneda del top 100 coincide.</td></tr>';
+}
+
+function renderAlerts() {
+  const list = S.alerts.slice().sort((a, b) => a.done - b.done);
+  $('alerts').innerHTML = list.length ? list.map((a) => {
+    const now = priceOf(a.coin, a.cur);
+    const st = a.done
+      ? `Notificada${a.hitAt ? ' ' + new Date(a.hitAt).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}${a.hitPrice ? ' a ' + fmt(a.hitPrice, a.cur) : ''}`
+      : 'Activa · ahora ' + fmt(now, a.cur);
+    return `<div class="al ${a.done ? 'done' : ''}">
+      ${a.image ? `<img class="logo s" src="${esc(a.image)}" alt="">` : '<span class="logo s"></span>'}
+      <div style="flex:1"><div style="font-weight:600">${esc(a.name)} ${a.dir === 'above' ? 'sube a' : 'baja a'} <span class="num">${esc(fmt(a.target, a.cur))}</span></div>
+      <div class="mute" style="font-size:13px">${esc(st)}</div></div>
+      ${a.done ? `<button class="mini" data-rearm="${esc(a.id)}">Reactivar</button>` : ''}
+      <button class="ic" data-del="${esc(a.id)}" aria-label="Borrar alerta">${X}</button>
+    </div>`;
+  }).join('') : '<p class="mute" style="font-size:14px;margin:8px 0 0">Aún no tienes alertas. Elige una moneda y pon el precio al que quieres que te avise.</p>';
+}
+
+function renderNotif() {
+  const btn = $('notifBtn'), dot = $('notifDot'), txt = $('notifTxt');
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  if (perm === 'granted' && S.push) { btn.className = 'btn'; dot.className = 'dot ok'; txt.textContent = 'Notificaciones activadas · Probar'; }
+  else if (perm === 'granted' && S.server === false) { btn.className = 'btn'; dot.className = 'dot warn'; txt.textContent = 'Solo con la web abierta · Probar'; }
+  else { btn.className = 'btn dark'; dot.className = 'dot'; txt.textContent = 'Activar notificaciones'; }
+}
+const renderAll = () => { renderHead(); renderRows(); renderAlerts(); renderNotif(); };
+
+// ---------- Datos ----------
+async function getMarkets() {
+  try {
+    const r = await fetch(`${CG}/coins/markets?vs_currency=${S.cur}&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h,7d`);
+    if (!r.ok) throw new Error(r.status === 429 ? 'límite de peticiones, reintento en breve' : 'error ' + r.status);
+    S.markets = await r.json();
+    renderAll(); setStatus(true);
+  } catch (e) { setStatus(false, e.message); renderRows(); }
+}
+async function getLive() {
+  const ids = [...new Set([S.sel, ...S.alerts.filter((a) => !a.done).map((a) => a.coin)])].filter(Boolean);
+  if (!ids.length) return;
+  try {
+    const r = await fetch(`${CG}/simple/price?ids=${encodeURIComponent(ids.join(','))}&vs_currencies=eur,usd`);
+    if (!r.ok) throw new Error(r.status === 429 ? 'límite de peticiones, reintento en breve' : 'error ' + r.status);
+    Object.assign(S.live, await r.json());
+    setStatus(true); checkLocal(); renderHead(); renderRows(); renderAlerts();
+  } catch (e) { setStatus(false, e.message); }
+}
+function setStatus(ok, msg) {
+  $('liveDot').className = 'dot ' + (ok ? 'ok' : 'warn');
+  $('status').textContent = ok ? 'En directo · actualizado a las ' + new Date().toLocaleTimeString('es-ES') : 'Sin conexión con CoinGecko (' + msg + ')';
+}
+
+// ---------- Alertas ----------
+function persist() { save('alerts2', S.alerts); }
+async function sync() {
+  persist();
+  if (!S.server) return;
+  try {
+    const r = await fetch('/api/alerts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: deviceId, alerts: S.alerts }) });
+    if (r.ok) { const d = await r.json(); S.alerts = d.alerts; persist(); renderAlerts(); renderRows(); }
+  } catch {}
+}
+async function pull() {
+  if (!S.server) return;
+  try {
+    const r = await fetch('/api/alerts?id=' + deviceId, { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const srv = new Map(d.alerts.map((a) => [a.id, a]));
+    let changed = false;
+    S.alerts = S.alerts.map((a) => { const s = srv.get(a.id); if (s && s.ts > a.ts) { changed = true; return s; } return a; });
+    if (changed) { persist(); renderAlerts(); renderRows(); }
+    if (S.alerts.some((a) => !srv.has(a.id))) sync();
+  } catch {}
+}
+async function notifyLocal(title, body, tag) {
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  toast(title);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opt = { body, tag, icon: '/icon-192.png', badge: '/badge-96.png', requireInteraction: true, vibrate: [200, 100, 200] };
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(title, opt); }
+  catch { try { new Notification(title, opt); } catch {} }
+}
+function checkLocal() {
+  let hit = false;
+  for (const a of S.alerts) {
+    if (a.done) continue;
+    const v = S.live[a.coin]?.[a.cur];
+    if (v == null) continue;
+    if ((a.dir === 'above' && v >= a.target) || (a.dir === 'below' && v <= a.target)) {
+      Object.assign(a, { done: true, ts: Date.now(), hitPrice: v, hitAt: Date.now() });
+      hit = true;
+      notifyLocal(`${a.name} ${a.dir === 'above' ? '↑ ha subido' : '↓ ha bajado'} a ${fmt(v, a.cur)}`, `Tu alerta: ${a.dir === 'above' ? 'sube a' : 'baja a'} ${fmt(a.target, a.cur)}`, a.id);
+    }
+  }
+  if (hit) sync();
+}
+
+// ---------- Notificaciones push ----------
+const b64 = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+let swReg = null;
+async function subscribePush() {
+  if (!S.server || !swReg || !('PushManager' in window)) return false;
+  const { publicKey } = await (await fetch('/api/vapid')).json();
+  const key = b64(publicKey);
+  let sub = await swReg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey) {
+    const old = new Uint8Array(sub.options.applicationServerKey);
+    if (old.length !== key.length || old.some((v, i) => v !== key[i])) { await sub.unsubscribe(); sub = null; }
+  }
+  if (!sub) sub = await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: deviceId, sub }) });
+  S.push = r.ok;
+  if (r.ok) sync();
+  return r.ok;
+}
+async function enableNotifs() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!('Notification' in window)) {
+    banner(ios && !standalone ? 'En iPhone las notificaciones solo funcionan si añades la web a la pantalla de inicio: botón Compartir → <b>Añadir a pantalla de inicio</b>, y ábrela desde ese icono.' : 'Este navegador no admite notificaciones. Usa Chrome en Android.');
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { banner('Has bloqueado las notificaciones. Para activarlas: toca el candado junto a la dirección → Permisos → Notificaciones → Permitir.'); renderNotif(); return; }
+  try {
+    const ok = await subscribePush();
+    banner(''); toast(ok ? 'Notificaciones activadas en este móvil' : 'Activadas, pero solo mientras la web esté abierta');
+  } catch (e) { banner('No se pudo registrar el móvil para recibir avisos (' + esc(e.message) + '). Prueba a recargar la página.'); }
+  renderNotif();
+}
+async function testNotif() {
+  if (S.push) {
+    try {
+      const r = await fetch('/api/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: deviceId }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      toast('Enviada. Te llegará en unos segundos, incluso con Chrome cerrado.');
+    } catch (e) { toast('Error en la prueba: ' + e.message); }
+  } else notifyLocal('Cripto Alertas', 'Notificación de prueba ✓', 'test');
+}
+
+// ---------- Eventos ----------
+$('notifBtn').onclick = () => ('Notification' in window && Notification.permission === 'granted' && (S.push || S.server === false)) ? testNotif() : enableNotifs();
+$('q').oninput = (e) => { S.q = e.target.value.trim(); renderRows(); };
+document.querySelectorAll('[data-cur]').forEach((b) => b.onclick = () => { if (S.cur === b.dataset.cur) return; S.cur = b.dataset.cur; save('cur', S.cur); S.typed = false; S.markets = []; renderRows(); getMarkets(); });
+document.querySelectorAll('[data-dir]').forEach((b) => b.onclick = () => { S.dir = b.dataset.dir; if (!S.typed) renderHead(); else document.querySelectorAll('[data-dir]').forEach((x) => x.classList.toggle('on', x.dataset.dir === S.dir)); });
+$('fPrice').oninput = () => { S.typed = true; drawChart(); };
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.pick) {
+    S.sel = t.dataset.pick; save('sel', S.sel); S.typed = false;
+    const ex = S.alerts.find((a) => a.coin === S.sel && !a.done && a.cur === S.cur); if (ex) S.dir = ex.dir;
+    renderHead(); renderRows(); getLive();
+    if (t.classList.contains('bell') || innerWidth < 900) document.querySelector(innerWidth < 900 ? '.chart' : 'body').scrollIntoView({ behavior: 'smooth' });
+    if (t.classList.contains('bell')) setTimeout(() => $('fPrice').focus({ preventScroll: true }), 350);
+  }
+  if (t.dataset.del) { S.alerts = S.alerts.filter((a) => a.id !== t.dataset.del); renderAlerts(); renderRows(); sync(); }
+  if (t.dataset.rearm) {
+    const a = S.alerts.find((x) => x.id === t.dataset.rearm); const v = priceOf(a.coin, a.cur);
+    if (v != null && ((a.dir === 'above' && v >= a.target) || (a.dir === 'below' && v <= a.target))) { toast('El precio ya ha pasado ese objetivo; crea una alerta nueva.'); return; }
+    Object.assign(a, { done: false, ts: Date.now(), hitPrice: null, hitAt: null }); renderAlerts(); renderRows(); sync();
+  }
+});
+
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  const m = market(S.sel); const target = parseNum($('fPrice').value); const now = priceOf(S.sel);
+  if (!m || !target) { toast('Escribe un precio válido'); return; }
+  if (now != null && ((S.dir === 'above' && now >= target) || (S.dir === 'below' && now <= target))) {
+    toast(`${m.name} ya está ${S.dir === 'above' ? 'por encima' : 'por debajo'} de ese precio. Usa “${S.dir === 'above' ? 'Baja a' : 'Sube a'}”.`); return;
+  }
+  S.alerts.unshift({ id: rid(), coin: m.id, name: m.name, sym: m.symbol, image: m.image, dir: S.dir, cur: S.cur, target, done: false, ts: Date.now() });
+  S.typed = false; renderAll(); sync();
+  toast(`Te avisaré cuando ${m.name} ${S.dir === 'above' ? 'suba' : 'baje'} a ${fmt(target)}`);
+  if (!('Notification' in window) || Notification.permission !== 'granted' || (S.server && !S.push)) enableNotifs();
+};
+
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { getLive(); pull(); } });
+
+// ---------- Arranque ----------
+(async () => {
+  renderAll();
+  if ('serviceWorker' in navigator) { try { swReg = await navigator.serviceWorker.register('/sw.js'); } catch {} }
+  try { const r = await fetch('/api/vapid', { cache: 'no-store' }); S.server = r.ok && (r.headers.get('content-type') || '').includes('json'); } catch { S.server = false; }
+  if (S.server === false) banner('El servidor de avisos no está activo, así que las alertas solo funcionan con la web abierta. Si la subiste arrastrando la carpeta a Netlify Drop, súbela desde GitHub (ver instrucciones).');
+  if (S.server && 'Notification' in window && Notification.permission === 'granted') { try { await subscribePush(); } catch {} }
+  renderNotif();
+  await getMarkets();
+  getLive(); pull(); if (S.server) sync();
+  setInterval(getLive, 10000);
+  setInterval(getMarkets, 90000);
+  setInterval(pull, 30000);
+})();
+}
+</script>
+</body>
+</html>

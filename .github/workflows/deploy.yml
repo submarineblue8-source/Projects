@@ -1,0 +1,16 @@
+name: Desplegar en Netlify
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Subir y construir en Netlify
+        env:
+          NETLIFY_PROXY_PATH: ${{ secrets.NETLIFY_PROXY_PATH }}
+        run: npx -y @netlify/mcp@latest --site-id 4faa385c-60f2-4f48-a058-5be60e00cddd --proxy-path "$NETLIFY_PROXY_PATH"
