@@ -135,7 +135,7 @@ tbody tr:hover{background:var(--soft)}
         <thead><tr><th class="cr">#</th><th>Moneda</th><th>Precio</th><th>24 h</th><th class="c7">7 d</th><th class="cs">7 días</th><th><span style="position:absolute;left:-9999px">Alerta</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="mute" style="font-size:13px;margin:14px 0 0">Datos de <a href="https://www.coingecko.com" style="color:inherit">CoinGecko</a>. Con la web abierta, los precios de tus alertas se revisan cada 10 s; con Chrome cerrado, el servidor los revisa cada ~30 s.</p>
+      <p class="mute" style="font-size:13px;margin:14px 0 0">Datos de <a href="https://www.coingecko.com" style="color:inherit">CoinGecko</a>. Con la web abierta, la página se actualiza cada 10 s; los precios se renuevan cada 30 s y el servidor revisa tus alertas unas 2 veces por minuto, aunque cierres Chrome.</p>
     </section>
   </div>
 </div>
@@ -291,27 +291,45 @@ function renderNotif() {
 const renderAll = () => { renderHead(); renderRows(); renderAlerts(); renderNotif(); };
 
 // ---------- Datos ----------
+// Los precios llegan desde nuestro servidor (/api/markets), que pide a CoinGecko como mucho cada 30 s
+// y guarda una copia. Solo si el servidor no existe se pregunta a CoinGecko directamente.
+async function fetchMarkets(cur) {
+  if (S.server !== false) {
+    const r = await fetch('/api/markets?cur=' + cur);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(d.data)) throw new Error(d.error || 'error ' + r.status);
+    return d;
+  }
+  const r = await fetch(`${CG}/coins/markets?vs_currency=${cur}&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h,7d`);
+  if (!r.ok) throw new Error(r.status === 429 ? 'demasiadas peticiones, reintento en breve' : 'error ' + r.status);
+  return { at: Date.now(), data: await r.json() };
+}
+let busy = false, failCount = 0;
 async function getMarkets() {
+  if (busy) return; busy = true;
   try {
-    const r = await fetch(`${CG}/coins/markets?vs_currency=${S.cur}&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h,7d`);
-    if (!r.ok) throw new Error(r.status === 429 ? 'límite de peticiones, reintento en breve' : 'error ' + r.status);
-    S.markets = await r.json();
-    renderAll(); setStatus(true);
-  } catch (e) { setStatus(false, e.message); renderRows(); }
+    const curs = [...new Set([S.cur, ...S.alerts.filter((a) => !a.done).map((a) => a.cur)])];
+    let at = Date.now(), stale = false;
+    for (const cur of curs) {
+      const d = await fetchMarkets(cur);
+      if (cur === S.cur) { S.markets = d.data; at = d.at || at; stale = !!d.stale; }
+      for (const m of d.data) (S.live[m.id] ||= {})[cur] = m.current_price;
+    }
+    failCount = 0;
+    setStatus(true, '', at, stale);
+    checkLocal(); renderAll();
+  } catch (e) {
+    failCount++;
+    setStatus(false, e.message.includes('fetch') ? 'sin conexión' : e.message);
+    if (!S.markets.length) renderRows();
+  } finally { busy = false; }
 }
-async function getLive() {
-  const ids = [...new Set([S.sel, ...S.alerts.filter((a) => !a.done).map((a) => a.coin)])].filter(Boolean);
-  if (!ids.length) return;
-  try {
-    const r = await fetch(`${CG}/simple/price?ids=${encodeURIComponent(ids.join(','))}&vs_currencies=eur,usd`);
-    if (!r.ok) throw new Error(r.status === 429 ? 'límite de peticiones, reintento en breve' : 'error ' + r.status);
-    Object.assign(S.live, await r.json());
-    setStatus(true); checkLocal(); renderHead(); renderRows(); renderAlerts();
-  } catch (e) { setStatus(false, e.message); }
-}
-function setStatus(ok, msg) {
-  $('liveDot').className = 'dot ' + (ok ? 'ok' : 'warn');
-  $('status').textContent = ok ? 'En directo · actualizado a las ' + new Date().toLocaleTimeString('es-ES') : 'Sin conexión con CoinGecko (' + msg + ')';
+const getLive = getMarkets;
+function setStatus(ok, msg, at, stale) {
+  $('liveDot').className = 'dot ' + (ok && !stale ? 'ok' : 'warn');
+  $('status').textContent = ok
+    ? (stale ? 'CoinGecko va lento · precios de las ' : 'En directo · precios de las ') + new Date(at).toLocaleTimeString('es-ES')
+    : (S.markets.length ? 'Reintentando… (' + msg + ')' : 'No se pudieron cargar los precios (' + msg + '). Reintentando…');
 }
 
 // ---------- Alertas ----------
@@ -452,9 +470,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   if (S.server && 'Notification' in window && Notification.permission === 'granted') { try { await subscribePush(); } catch {} }
   renderNotif();
   await getMarkets();
-  getLive(); pull(); if (S.server) sync();
-  setInterval(getLive, 10000);
-  setInterval(getMarkets, 90000);
+  pull(); if (S.server) sync();
+  setInterval(() => { if (document.visibilityState === 'visible') getMarkets(); }, S.server ? 10000 : 30000);
   setInterval(pull, 30000);
 })();
 }

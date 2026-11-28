@@ -1,4 +1,4 @@
-import { store, vapid, push, cleanAlerts, mergeAlerts } from '../../lib/shared.mjs';
+import { store, vapid, push, cleanAlerts, mergeAlerts, getMarkets } from '../../lib/shared.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -8,6 +8,21 @@ export default async (req) => {
   const post = req.method === 'POST';
   try {
     if (route === 'vapid') return json({ publicKey: (await vapid()).publicKey });
+
+    if (route === 'markets') {
+      const cur = url.searchParams.get('cur') === 'usd' ? 'usd' : 'eur';
+      try {
+        const m = await getMarkets(cur);
+        return Response.json(m, {
+          headers: {
+            'cache-control': 'public, max-age=0, must-revalidate',
+            'netlify-cdn-cache-control': 'public, durable, s-maxage=10, stale-while-revalidate=60'
+          }
+        });
+      } catch (e) {
+        return json({ error: 'CoinGecko no responde ahora mismo (' + e.message + ')' }, 503);
+      }
+    }
 
     const body = post ? await req.json().catch(() => ({})) : {};
     const id = body.id || url.searchParams.get('id') || '';
