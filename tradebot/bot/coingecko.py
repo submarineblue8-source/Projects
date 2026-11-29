@@ -21,9 +21,20 @@ BASE = "https://api.coingecko.com/api/v3"
 KEY = os.environ.get("COINGECKO_API_KEY", "").strip()
 PAUSE = 2.2 if KEY else 6.5  # segundos entre peticiones (≈27/min con clave, ≈9/min sin ella)
 _last = [0.0]
+BUDGET = 20 * 60          # segundos máximos de CoinGecko por ejecución (el resto, otro día: hay caché)
+_state = {"start": None, "fails": 0, "off": False}
+
+
+class Skip(Exception):
+    """CoinGecko no disponible ahora (límite de peticiones o presupuesto de tiempo agotado)."""
 
 
 def _get(path, params):
+    if _state["start"] is None:
+        _state["start"] = time.time()
+    if _state["off"] or time.time() - _state["start"] > BUDGET:
+        _state["off"] = True
+        raise Skip()
     import requests
     headers = {"accept": "application/json"}
     if KEY:
@@ -35,13 +46,18 @@ def _get(path, params):
         _last[0] = time.time()
         r = requests.get(BASE + path, params=params, headers=headers, timeout=40)
         if r.status_code == 429:
-            if intento >= 2:
+            if intento >= 1:
                 break
-            time.sleep(40 * (intento + 1))
+            time.sleep(20)
             continue
         r.raise_for_status()
+        _state["fails"] = 0
         return r.json()
-    raise RuntimeError("CoinGecko: demasiadas peticiones")
+    _state["fails"] += 1
+    if _state["fails"] >= 4:  # cuatro rechazos seguidos: CoinGecko nos limita; se deja para la próxima ejecución
+        _state["off"] = True
+        print("  CoinGecko limita las peticiones: el resto de monedas usa Yahoo verificado con el precio de CoinGecko")
+    raise Skip()
 
 
 def daily(cg_id, days=365):
