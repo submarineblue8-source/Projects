@@ -68,8 +68,30 @@ def top_stocks(n=config.N_STOCKS):
     return rows[:n]
 
 
+# Lista de respaldo si CoinGecko no responde (ordenada aprox. por capitalización)
+CRYPTO_FALLBACK = """BTC ETH XRP BNB SOL TRX DOGE ADA HYPE LINK BCH XLM SUI AVAX LTC HBAR XMR TON SHIB DOT
+UNI CRO AAVE NEAR PEPE APT ICP ETC ONDO TAO KAS POL ATOM ALGO ARB VET RENDER FIL ENA WLD
+SEI OP INJ IMX STX TIA GRT BONK FLR QNT JUP XDC LDO FET THETA SAND MANA AXS EGLD XTZ CRV
+MKR RUNE GALA FLOW CHZ KAIA EOS NEO IOTA JASMY PENDLE WIF FLOKI SNX ZEC DASH COMP CAKE
+PYTH STRK BTT ORDI MINA 1INCH ENS ROSE ZIL KSM CELO GNO SUSHI YFI BAT ZRX ANKR""".split()
+
+
 def build(save=True):
-    uni = {"acciones": top_stocks(), "cripto": top_crypto()}
+    try:
+        crypto = top_crypto()
+    except Exception as e:
+        print(f"CoinGecko no disponible ({e}); uso la lista de respaldo.")
+        crypto = []
+    if len(crypto) < 50:
+        crypto = [{"symbol": s, "ticker": f"{s}-USD", "name": s, "market_cap": 0} for s in CRYPTO_FALLBACK]
+    try:
+        stocks = top_stocks()
+    except Exception as e:
+        print(f"No pude ordenar por capitalización ({e}); uso el orden de la lista.")
+        stocks = []
+    if len(stocks) < 50:
+        stocks = [{"symbol": t, "ticker": t, "name": t, "market_cap": 0} for t in STOCK_CANDIDATES[:config.N_STOCKS]]
+    uni = {"acciones": stocks, "cripto": crypto}
     if save:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
         (config.DATA_DIR / "universo.json").write_text(json.dumps(uni, indent=1, ensure_ascii=False))

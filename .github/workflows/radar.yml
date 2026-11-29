@@ -5,6 +5,13 @@ on:
     - cron: "17 22 * * 1-5"   # de lunes a viernes, tras el cierre de la bolsa de EE. UU.
     - cron: "17 10 * * 0,6"   # sábado y domingo (la cripto no cierra)
   workflow_dispatch: {}       # botón «Run workflow» para lanzarlo a mano
+  push:                       # y cada vez que cambia el código del bot
+    branches: [main]
+    paths:
+      - "tradebot/bot/**"
+      - "tradebot/main.py"
+      - "tradebot/requirements.txt"
+      - ".github/workflows/radar.yml"
 
 permissions:
   contents: write
@@ -29,12 +36,15 @@ jobs:
           cache-dependency-path: tradebot/requirements.txt
       - run: pip install -r requirements.txt
       - name: Ejecutar el bot
-        run: python main.py todo
+        run: |
+          set -o pipefail
+          python main.py todo 2>&1 | tee web/data/ultimo_registro.txt
       - name: Guardar los resultados para la web
+        if: always()
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add web/data/latest.json
+          git add web/data/latest.json web/data/ultimo_registro.txt
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Radar: datos del $(date -u +%F) [skip netlify]"
           git pull --rebase
