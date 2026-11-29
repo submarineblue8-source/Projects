@@ -1,114 +1,487 @@
-
-1 Failed download:
-['GOOGL']: OperationalError('database is locked')
 $HYPE-USD: No data found, symbol may be delisted
-$SUI-USD: No data found, symbol may be delisted
-$UNI-USD: No data found, symbol may be delisted
-$CC-USD: No data found, symbol may be delisted
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
 $FIGR_HELOC-USD: No data found, symbol may be delisted
+$CC-USD: No data found, symbol may be delisted
 
-5 Failed downloads:
-['HYPE-USD', 'SUI-USD', 'UNI-USD', 'CC-USD', 'FIGR_HELOC-USD']: No data found, symbol may be delisted
-$EURSAFO-USD: No data found, symbol may be delisted
-$ASTER-USD: No data found, symbol may be delisted
-$MORPHO-USD: No data found, symbol may be delisted
+3 Failed downloads:
+['HYPE-USD', 'FIGR_HELOC-USD', 'CC-USD']: No data found, symbol may be delisted
 $TAO-USD: No data found, symbol may be delisted
-$VVV-USD: No data found, symbol may be delisted
-$BTW-USD: No data found, symbol may be delisted
+$ASTER-USD: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
 $RAIN-USD: No data found, symbol may be delisted
-$PUMP-USD: No data found, symbol may be delisted
+$BTW-USD: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
 $PEPE-USD: No data found, symbol may be delisted
 
-9 Failed downloads:
-['EURSAFO-USD', 'ASTER-USD', 'MORPHO-USD', 'TAO-USD', 'VVV-USD', 'BTW-USD', 'RAIN-USD', 'PUMP-USD', 'PEPE-USD']: No data found, symbol may be delisted
-$PEARL-USD: No data found, symbol may be delisted
+8 Failed downloads:
+['TAO-USD', 'ASTER-USD', 'EURSAFO-USD', 'RAIN-USD', 'BTW-USD', 'UNI-USD', 'SUI-USD', 'PEPE-USD']: No data found, symbol may be delisted
+$VVV-USD: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+$PUMP-USD: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+
+4 Failed downloads:
+['VVV-USD', 'POL-USD', 'PUMP-USD', 'MORPHO-USD']: No data found, symbol may be delisted
+$币安人生-USD: No data found, symbol may be delisted
 $PI-USD: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+$ZRO-USD: No data found, symbol may be delisted
+$USTB-USD: No data found, symbol may be delisted
+$PEARL-USD: No data found, symbol may be delisted
 $EUTBL-USD: No data found, symbol may be delisted
 $JAAA-USD: No data found, symbol may be delisted
-$USTB-USD: No data found, symbol may be delisted
-$POL-USD: No data found, symbol may be delisted
-$STX-USD: No data found, symbol may be delisted
 $LIT-USD: No data found, symbol may be delisted
 
-8 Failed downloads:
-['PEARL-USD', 'PI-USD', 'EUTBL-USD', 'JAAA-USD', 'USTB-USD', 'POL-USD', 'STX-USD', 'LIT-USD']: No data found, symbol may be delisted
-$SAFO-USD: No data found, symbol may be delisted
+9 Failed downloads:
+['币安人生-USD', 'PI-USD', 'STX-USD', 'ZRO-USD', 'USTB-USD', 'PEARL-USD', 'EUTBL-USD', 'JAAA-USD', 'LIT-USD']: No data found, symbol may be delisted
+$FF-USD: No data found, symbol may be delisted
 $PENGU-USD: No data found, symbol may be delisted
-$ONYC-USD: No data found, symbol may be delisted
-$币安人生-USD: No data found, symbol may be delisted
 $HASH-USD: No data found, symbol may be delisted
 $APEPE-USD: No data found, symbol may be delisted
-$ZRO-USD: No data found, symbol may be delisted
 $DRV-USD: No data found, symbol may be delisted
+$SAFO-USD: No data found, symbol may be delisted
+$ONYC-USD: No data found, symbol may be delisted
 $APT-USD: No data found, symbol may be delisted
-$FF-USD: No data found, symbol may be delisted
 
-10 Failed downloads:
-['SAFO-USD', 'PENGU-USD', 'ONYC-USD', '币安人生-USD', 'HASH-USD', 'APEPE-USD', 'ZRO-USD', 'DRV-USD', 'APT-USD', 'FF-USD']: No data found, symbol may be delisted
-$BP-USD: No data found, symbol may be delisted
+8 Failed downloads:
+['FF-USD', 'PENGU-USD', 'HASH-USD', 'APEPE-USD', 'DRV-USD', 'SAFO-USD', 'ONYC-USD', 'APT-USD']: No data found, symbol may be delisted
 $TRUMP-USD: No data found, symbol may be delisted
-$SENT-USD: No data found, symbol may be delisted
 $SPX-USD: No data found, symbol may be delisted
+$BP-USD: No data found, symbol may be delisted
 $UB-USD: No data found, symbol may be delisted
-$COMP-USD: No data found, symbol may be delisted
 $GRASS-USD: No data found, symbol may be delisted
 
-7 Failed downloads:
-['BP-USD', 'TRUMP-USD', 'SENT-USD', 'SPX-USD', 'UB-USD', 'COMP-USD', 'GRASS-USD']: No data found, symbol may be delisted
-$CAP-USD: No data found, symbol may be delisted
-$NFT-USD: No data found, symbol may be delisted
-$CARDS-USD: No data found, symbol may be delisted
-$USTBL-USD: No data found, symbol may be delisted
-$GRT-USD: No data found, symbol may be delisted
-
 5 Failed downloads:
-['CAP-USD', 'NFT-USD', 'CARDS-USD', 'USTBL-USD', 'GRT-USD']: No data found, symbol may be delisted
-$ALFW-USD: No data found, symbol may be delisted
-$NOPAL-USD: No data found, symbol may be delisted
-$Q-USD: No data found, symbol may be delisted
+['TRUMP-USD', 'SPX-USD', 'BP-USD', 'UB-USD', 'GRASS-USD']: No data found, symbol may be delisted
+$CARDS-USD: No data found, symbol may be delisted
+$NFT-USD: No data found, symbol may be delisted
+$COMP-USD: No data found, symbol may be delisted
+$SENT-USD: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+$USTBL-USD: No data found, symbol may be delisted
+
+6 Failed downloads:
+['CARDS-USD', 'NFT-USD', 'COMP-USD', 'SENT-USD', 'GRT-USD', 'USTBL-USD']: No data found, symbol may be delisted
 $COCO-USD: No data found, symbol may be delisted
 $JPYSC-USD: No data found, symbol may be delisted
-$S-USD: No data found, symbol may be delisted
 $VSN-USD: No data found, symbol may be delisted
+$CAP-USD: No data found, symbol may be delisted
 
-7 Failed downloads:
-['ALFW-USD', 'NOPAL-USD', 'Q-USD', 'COCO-USD', 'JPYSC-USD', 'S-USD', 'VSN-USD']: No data found, symbol may be delisted
+4 Failed downloads:
+['COCO-USD', 'JPYSC-USD', 'VSN-USD', 'CAP-USD']: No data found, symbol may be delisted
+$ALFW-USD: No data found, symbol may be delisted
 $BC-USD: No data found, symbol may be delisted
+$NOPAL-USD: No data found, symbol may be delisted
+$S-USD: No data found, symbol may be delisted
+$Q-USD: No data found, symbol may be delisted
+
+5 Failed downloads:
+['ALFW-USD', 'BC-USD', 'NOPAL-USD', 'S-USD', 'Q-USD']: No data found, symbol may be delisted
+$FIGR_HELOC-USD: No data found, symbol may be delisted
 
 1 Failed download:
-['BC-USD']: No data found, symbol may be delisted
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+$FIGR_HELOC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+$HYPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+$HYPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+$CC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['CC-USD']: No data found, symbol may be delisted
+$CC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['CC-USD']: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UNI-USD']: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UNI-USD']: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SUI-USD']: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SUI-USD']: No data found, symbol may be delisted
+$BTW-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
+$BTW-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
+$TAO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['TAO-USD']: No data found, symbol may be delisted
+$TAO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['TAO-USD']: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EURSAFO-USD']: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EURSAFO-USD']: No data found, symbol may be delisted
+$RAIN-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['RAIN-USD']: No data found, symbol may be delisted
+$RAIN-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['RAIN-USD']: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEPE-USD']: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEPE-USD']: No data found, symbol may be delisted
+$ASTER-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ASTER-USD']: No data found, symbol may be delisted
+$ASTER-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ASTER-USD']: No data found, symbol may be delisted
+$VVV-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['VVV-USD']: No data found, symbol may be delisted
+$VVV-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['VVV-USD']: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['MORPHO-USD']: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['MORPHO-USD']: No data found, symbol may be delisted
+$PUMP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PUMP-USD']: No data found, symbol may be delisted
+$PUMP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PUMP-USD']: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['POL-USD']: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['POL-USD']: No data found, symbol may be delisted
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
+$USTB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['USTB-USD']: No data found, symbol may be delisted
+$USTB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['USTB-USD']: No data found, symbol may be delisted
+$PEARL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEARL-USD']: No data found, symbol may be delisted
+$PEARL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEARL-USD']: No data found, symbol may be delisted
+$JAAA-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['JAAA-USD']: No data found, symbol may be delisted
+$JAAA-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['JAAA-USD']: No data found, symbol may be delisted
+$PI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PI-USD']: No data found, symbol may be delisted
+$PI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PI-USD']: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['STX-USD']: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['STX-USD']: No data found, symbol may be delisted
+$EUTBL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EUTBL-USD']: No data found, symbol may be delisted
+$EUTBL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EUTBL-USD']: No data found, symbol may be delisted
+$ZRO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ZRO-USD']: No data found, symbol may be delisted
+$ZRO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ZRO-USD']: No data found, symbol may be delisted
+$币安人生-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['币安人生-USD']: No data found, symbol may be delisted
+$币安人生-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['币安人生-USD']: No data found, symbol may be delisted
+$DRV-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['DRV-USD']: No data found, symbol may be delisted
+$DRV-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['DRV-USD']: No data found, symbol may be delisted
+$HASH-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HASH-USD']: No data found, symbol may be delisted
+$HASH-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HASH-USD']: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APT-USD']: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APT-USD']: No data found, symbol may be delisted
+$FF-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FF-USD']: No data found, symbol may be delisted
+$FF-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FF-USD']: No data found, symbol may be delisted
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+$PENGU-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PENGU-USD']: No data found, symbol may be delisted
+$PENGU-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PENGU-USD']: No data found, symbol may be delisted
+$ONYC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ONYC-USD']: No data found, symbol may be delisted
+$ONYC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ONYC-USD']: No data found, symbol may be delisted
+$SAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SAFO-USD']: No data found, symbol may be delisted
+$SAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SAFO-USD']: No data found, symbol may be delisted
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
+$SPX-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SPX-USD']: No data found, symbol may be delisted
+$SPX-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SPX-USD']: No data found, symbol may be delisted
+$GRASS-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRASS-USD']: No data found, symbol may be delisted
+$GRASS-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRASS-USD']: No data found, symbol may be delisted
+$TRUMP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['TRUMP-USD']: No data found, symbol may be delisted
+$TRUMP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['TRUMP-USD']: No data found, symbol may be delisted
+$BP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BP-USD']: No data found, symbol may be delisted
+$BP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BP-USD']: No data found, symbol may be delisted
+$SENT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SENT-USD']: No data found, symbol may be delisted
+$SENT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SENT-USD']: No data found, symbol may be delisted
+$COMP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['COMP-USD']: No data found, symbol may be delisted
+$COMP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['COMP-USD']: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRT-USD']: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRT-USD']: No data found, symbol may be delisted
+$NFT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['NFT-USD']: No data found, symbol may be delisted
+$NFT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['NFT-USD']: No data found, symbol may be delisted
+$USTBL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['USTBL-USD']: No data found, symbol may be delisted
+$USTBL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['USTBL-USD']: No data found, symbol may be delisted
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
-100 acciones y 180 criptomonedas. Descargando velas…
-Descarto M-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto SKY-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto JUP-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto ARB-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto AERO-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto AUTO-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto BR-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto O-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descarto STAC-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descargados 195 activos.
+115 acciones y 180 criptomonedas. Descargando velas…
+Sin datos válidos para SPCX
+Sin datos válidos para ANT
+Sin datos válidos para SKHY
+Sin datos válidos para CCZ
+Sin datos válidos para FIGR_HELOC
+Sin datos válidos para CC
+Sin datos válidos para BTW
+Sin datos válidos para EURSAFO
+Sin datos válidos para RAIN
+Descarto M-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Sin datos válidos para M
+Sin datos válidos para ASTER
+Sin datos válidos para VVV
+Descarto SKY-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Sin datos válidos para SKY
+Sin datos válidos para PUMP
+Descarto JUP-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Descarto ARB-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Sin datos válidos para LIT
+Sin datos válidos para USTB
+Sin datos válidos para PEARL
+Sin datos válidos para JAAA
+Sin datos válidos para PI
+Sin datos válidos para WLFI
+Sin datos válidos para EUTBL
+Sin datos válidos para ZRO
+Sin datos válidos para 币安人生
+Sin datos válidos para DRV
+Sin datos válidos para HASH
+Sin datos válidos para FF
+Sin datos válidos para APEPE
+Descarto AERO-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Sin datos válidos para PENGU
+Sin datos válidos para ONYC
+Sin datos válidos para SAFO
+Sin datos válidos para UB
+Sin datos válidos para SPX
+Sin datos válidos para GRASS
+Sin datos válidos para TRUMP
+Sin datos válidos para NVDAB
+Sin datos válidos para BP
+Sin datos válidos para SENT
+Sin datos válidos para COMP
+Sin datos válidos para NFT
+Sin datos válidos para USTBL
+Descargados 200 activos.
 
-Reglas con ventaja validada: 15
-Señales activas hoy: 166
+Reglas con ventaja validada: 16
+Señales activas hoy: 171
    clase   activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto      JST           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.477194     0.461059
-  cripto     KITE           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.477194     0.461059
-  cripto PIEVERSE           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.477194     0.461059
-  cripto    NIGHT           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.477194     0.461059
-  cripto      BSV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto      BGB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto     SHFL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    ETHFI                   Caída de más del 10 % en 5 velas Validada          alcista          1     0.486494     0.457994
+  cripto     BEAM                   Caída de más del 10 % en 5 velas Validada          alcista          1     0.486494     0.457994
+  cripto      BTT                   Caída de más del 10 % en 5 velas Validada          alcista          1     0.486494     0.457994
+  cripto      XMR                   Caída de más del 10 % en 5 velas Validada          alcista          1     0.486494     0.457994
+  cripto     KITE           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.470878     0.457994
+  cripto PIEVERSE           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.470878     0.457994
+  cripto      JST           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.470878     0.457994
+  cripto    NIGHT           Aroon alcista (arriba > 70 y abajo < 30) Validada          alcista          1     0.470878     0.457994
   cripto      DCR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto       MX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto     ZAMA Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto      BTT             Movimiento de más de 3 ATR en una vela Validada menos movimiento          5          NaN          NaN
+  cripto      BGB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto      BSV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto     SHFL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto     BONK             Movimiento de más de 3 ATR en una vela Validada menos movimiento          5          NaN          NaN
-acciones     AMAT                  Caída de más del 15 % en 20 velas Validada          alcista          5     0.608696     0.549279
-acciones     INTC                  Caída de más del 15 % en 20 velas Validada          alcista          5     0.608696     0.549279
-acciones      GEV                  Caída de más del 15 % en 20 velas Validada          alcista          5     0.608696     0.549279
+  cripto      BTT             Movimiento de más de 3 ATR en una vela Validada menos movimiento          5          NaN          NaN
+acciones     INTC                  Caída de más del 15 % en 20 velas Validada          alcista          5     0.613459     0.548948
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
