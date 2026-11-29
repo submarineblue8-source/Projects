@@ -161,3 +161,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .itv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:-8px}
 .c-green{color:var(--up)!important;background:var(--upbg)!important}
 .rrow .tli{border-top:0;padding:4px 0}
+.warnbox{background:var(--amberbg);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}.warnbox b{color:var(--ink)}

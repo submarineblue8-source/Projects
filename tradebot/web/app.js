@@ -284,10 +284,11 @@ function vSwing(head) {
   if (S.itv !== '1d') return head + `<div class="empty">Este enfoque usa la tendencia de meses y entradas diarias. Cambia arriba a «1 día a 1 mes».</div>`;
   const rows = D.assets.filter(a => inCls(a.clase)).map(a => ({a, s: swingSetup(a)})).filter(x => x.s && (S.side === 'both' || S.side === x.s.dir))
     .map(x => { const t = tradeScore(x.a, 'best'), sup = t.dir === x.s.dir ? t.fav : [], on = x.a.signals.includes(x.s.rule), tr = x.a.trend ? Math.abs(x.a.trend.score) / (x.a.trend.n || 1) : 0;
-      return {...x, sup, on, sc: (on ? 2 : 0) + x.s.pb.length * .5 + tr + sup.reduce((q, y) => q + y.w * 100, 0)}; })
+      const bb = bestRow(x.a.clase, x.s.rule, S.plazo), against = bb && ['Validada', 'Prometedora'].includes(bb.nota) && ((x.s.dir === 'L') !== (bb.direccion === 'alcista'));
+      return {...x, sup, on, against, sc: (on ? 2 : 0) + x.s.pb.length * .5 + tr + sup.reduce((q, y) => q + y.w * 100, 0) - (against ? 3 : 0)}; })
     .sort((p, q) => q.sc - p.sc).slice(0, 40);
   if (!rows.length) return head + `<div class="empty">Hoy ningún activo está en tendencia y a la vez en un retroceso. Es normal: el patrón aparece pocas veces y conviene esperarlo.</div>`;
-  return head + `<div class="rlist">${rows.map(({a, s, sup, on}, k) => {
+  return head + `<div class="rlist">${rows.map(({a, s, sup, on, against}, k) => {
     const L = s.dir === 'L', c = a.clase, i = a.ind, b = bestRow(c, s.rule, S.plazo);
     const p = b ? (L ? b.win_OOS : 1 - b.win_OOS) : null, base = b ? (L ? b.base_win_OOS : 1 - b.base_win_OOS) : null;
     const ok = t => `<div class="tli"><span class="ic ${L ? 'up' : 'dn'}">✓</span><span>${t}</span></div>`;
@@ -298,7 +299,8 @@ function vSwing(head) {
       <div>${ok(`<b>Tendencia de fondo ${L ? 'alcista' : 'bajista'}</b> <span class="muted sm">· 3 meses ${pct(i.mom_3m, true)} · 12 meses ${pct(i.mom_12m, true)} · ${pct(i.close / i.sma200 - 1, true)} frente a la media de 200</span>`)}
       ${ok(`<b>${L ? 'Retroceso' : 'Rebote'} para entrar</b> <span class="muted sm">· ${esc(s.pb.join(' · '))}</span>`)}
       ${sup.length ? ok(`<b>${sup.length} señal${sup.length > 1 ? 'es' : ''} con ventaja a favor</b> <span class="muted sm">· ${esc(sup.slice(0, 2).map(x => x.info.name).join(' · '))}</span>`) : ''}</div>
-      ${b ? `<p class="sm ${on ? '' : 'muted'}">${on ? '<b>Patrón completo activo.</b> ' : 'Patrón parcial. '}Cuando se dio el patrón completo, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)} (normal ${pct(base, false, 0)}) <span class="tag ${esc(b.nota)}">${esc(b.nota)}</span></p>` : ''}
+      ${b ? (against ? `<div class="warnbox">⚠ <b>Ojo: en ${CLS[c].toLowerCase()} este patrón ha funcionado al revés.</b> Cuando se dio completo, el precio ${L ? 'subió' : 'bajó'} solo el ${pct(p, false, 0)} de las veces en ${HL(c, b.h)}, por debajo de lo normal (${pct(base, false, 0)}).</div>`
+        : `<p class="sm ${on ? '' : 'muted'}">${on ? '<b>Patrón completo activo.</b> ' : 'Patrón parcial. '}Cuando se dio el patrón completo, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)} (normal ${pct(base, false, 0)})${['Validada', 'Prometedora'].includes(b.nota) ? ` <span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ' · sin ventaja demostrada'}</p>`) : ''}
       </div></div></button>`;
   }).join('')}</div><p class="sm muted">Enfoque swing: la tendencia de meses marca la dirección y el retroceso de pocos días marca el momento de entrada. Mantén la operación de días a semanas, con un stop definido (por ejemplo, bajo el último mínimo o a 2 ATR) y arriesgando una parte pequeña del capital. Son probabilidades del pasado, no recomendaciones.</p>`;
 }
