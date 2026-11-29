@@ -2,86 +2,86 @@ $MMC: No data found, symbol may be delisted
 
 1 Failed download:
 ['MMC']: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+$HYPE-USD: No data found, symbol may be delisted
 $SUI-USD: No data found, symbol may be delisted
 $CC-USD: No data found, symbol may be delisted
-$HYPE-USD: No data found, symbol may be delisted
 $FIGR_HELOC-USD: No data found, symbol may be delisted
-$UNI-USD: No data found, symbol may be delisted
 
 5 Failed downloads:
-['SUI-USD', 'CC-USD', 'HYPE-USD', 'FIGR_HELOC-USD', 'UNI-USD']: No data found, symbol may be delisted
+['UNI-USD', 'HYPE-USD', 'SUI-USD', 'CC-USD', 'FIGR_HELOC-USD']: No data found, symbol may be delisted
+$ASTER-USD: No data found, symbol may be delisted
 $BTW-USD: No data found, symbol may be delisted
+$U-USD: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
+$USYC-USD: No data found, symbol may be delisted
 $TAO-USD: No data found, symbol may be delisted
 $VVV-USD: No data found, symbol may be delisted
-$U-USD: No data found, symbol may be delisted
-$MORPHO-USD: No data found, symbol may be delisted
 $RAIN-USD: No data found, symbol may be delisted
-$ASTER-USD: No data found, symbol may be delisted
-$USYC-USD: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
 $PEPE-USD: No data found, symbol may be delisted
-$EURSAFO-USD: No data found, symbol may be delisted
 
 10 Failed downloads:
-['BTW-USD', 'TAO-USD', 'VVV-USD', 'U-USD', 'MORPHO-USD', 'RAIN-USD', 'ASTER-USD', 'USYC-USD', 'PEPE-USD', 'EURSAFO-USD']: No data found, symbol may be delisted
-$LIT-USD: No data found, symbol may be delisted
-$USTB-USD: No data found, symbol may be delisted
-$PI-USD: No data found, symbol may be delisted
-$PEARL-USD: No data found, symbol may be delisted
+['ASTER-USD', 'BTW-USD', 'U-USD', 'EURSAFO-USD', 'USYC-USD', 'TAO-USD', 'VVV-USD', 'RAIN-USD', 'MORPHO-USD', 'PEPE-USD']: No data found, symbol may be delisted
 $POL-USD: No data found, symbol may be delisted
+$USTB-USD: No data found, symbol may be delisted
+$PEARL-USD: No data found, symbol may be delisted
 $PUMP-USD: No data found, symbol may be delisted
+$LIT-USD: No data found, symbol may be delisted
+$PI-USD: No data found, symbol may be delisted
 $JAAA-USD: No data found, symbol may be delisted
 
 7 Failed downloads:
-['LIT-USD', 'USTB-USD', 'PI-USD', 'PEARL-USD', 'POL-USD', 'PUMP-USD', 'JAAA-USD']: No data found, symbol may be delisted
-$FF-USD: No data found, symbol may be delisted
-$STX-USD: No data found, symbol may be delisted
-$EUTBL-USD: No data found, symbol may be delisted
-$OUSG-USD: No data found, symbol may be delisted
-$币安人生-USD: No data found, symbol may be delisted
-$STABLE-USD: No data found, symbol may be delisted
-$APT-USD: No data found, symbol may be delisted
+['POL-USD', 'USTB-USD', 'PEARL-USD', 'PUMP-USD', 'LIT-USD', 'PI-USD', 'JAAA-USD']: No data found, symbol may be delisted
 $KAU-USD: No data found, symbol may be delisted
-$HASH-USD: No data found, symbol may be delisted
-$SOFID-USD: No data found, symbol may be delisted
-$APEPE-USD: No data found, symbol may be delisted
-$ZRO-USD: No data found, symbol may be delisted
 $DRV-USD: No data found, symbol may be delisted
+$EUTBL-USD: No data found, symbol may be delisted
+$币安人生-USD: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+$APEPE-USD: No data found, symbol may be delisted
+$HASH-USD: No data found, symbol may be delisted
+$OUSG-USD: No data found, symbol may be delisted
+$STABLE-USD: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+$SOFID-USD: No data found, symbol may be delisted
+$ZRO-USD: No data found, symbol may be delisted
+$FF-USD: No data found, symbol may be delisted
 
 13 Failed downloads:
-['FF-USD', 'STX-USD', 'EUTBL-USD', 'OUSG-USD', '币安人生-USD', 'STABLE-USD', 'APT-USD', 'KAU-USD', 'HASH-USD', 'SOFID-USD', 'APEPE-USD', 'ZRO-USD', 'DRV-USD']: No data found, symbol may be delisted
-$SAFO-USD: No data found, symbol may be delisted
+['KAU-USD', 'DRV-USD', 'EUTBL-USD', '币安人生-USD', 'APT-USD', 'APEPE-USD', 'HASH-USD', 'OUSG-USD', 'STABLE-USD', 'STX-USD', 'SOFID-USD', 'ZRO-USD', 'FF-USD']: No data found, symbol may be delisted
+$GRASS-USD: No data found, symbol may be delisted
+$PENGU-USD: No data found, symbol may be delisted
 $UB-USD: No data found, symbol may be delisted
-$TRUMP-USD: No data found, symbol may be delisted
 $SPX-USD: No data found, symbol may be delisted
 $ONYC-USD: No data found, symbol may be delisted
+$TRUMP-USD: No data found, symbol may be delisted
 $MGLO-USD: No data found, symbol may be delisted
-$GRASS-USD: No data found, symbol may be delisted
 $PC0000031-USD: No data found, symbol may be delisted
-$PENGU-USD: No data found, symbol may be delisted
+$SAFO-USD: No data found, symbol may be delisted
 
 9 Failed downloads:
-['SAFO-USD', 'UB-USD', 'TRUMP-USD', 'SPX-USD', 'ONYC-USD', 'MGLO-USD', 'GRASS-USD', 'PC0000031-USD', 'PENGU-USD']: No data found, symbol may be delisted
-$BP-USD: No data found, symbol may be delisted
-$PC0000033-USD: No data found, symbol may be delisted
-$GRT-USD: No data found, symbol may be delisted
-$USX-USD: No data found, symbol may be delisted
-$SENT-USD: No data found, symbol may be delisted
+['GRASS-USD', 'PENGU-USD', 'UB-USD', 'SPX-USD', 'ONYC-USD', 'TRUMP-USD', 'MGLO-USD', 'PC0000031-USD', 'SAFO-USD']: No data found, symbol may be delisted
 $USTBL-USD: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
 $NFT-USD: No data found, symbol may be delisted
+$BP-USD: No data found, symbol may be delisted
+$USX-USD: No data found, symbol may be delisted
+$PC0000033-USD: No data found, symbol may be delisted
 $COMP-USD: No data found, symbol may be delisted
+$SENT-USD: No data found, symbol may be delisted
 
 8 Failed downloads:
-['BP-USD', 'PC0000033-USD', 'GRT-USD', 'USX-USD', 'SENT-USD', 'USTBL-USD', 'NFT-USD', 'COMP-USD']: No data found, symbol may be delisted
-$CASH-USD: No data found, symbol may be delisted
-$PC0000097-USD: No data found, symbol may be delisted
-$VSN-USD: No data found, symbol may be delisted
-$CARDS-USD: No data found, symbol may be delisted
-$CAP-USD: No data found, symbol may be delisted
+['USTBL-USD', 'GRT-USD', 'NFT-USD', 'BP-USD', 'USX-USD', 'PC0000033-USD', 'COMP-USD', 'SENT-USD']: No data found, symbol may be delisted
 $COCO-USD: No data found, symbol may be delisted
+$VSN-USD: No data found, symbol may be delisted
+$CASH-USD: No data found, symbol may be delisted
+$CAP-USD: No data found, symbol may be delisted
 $JPYSC-USD: No data found, symbol may be delisted
+$CARDS-USD: No data found, symbol may be delisted
+$PC0000097-USD: No data found, symbol may be delisted
 
 7 Failed downloads:
-['CASH-USD', 'PC0000097-USD', 'VSN-USD', 'CARDS-USD', 'CAP-USD', 'COCO-USD', 'JPYSC-USD']: No data found, symbol may be delisted
+['COCO-USD', 'VSN-USD', 'CASH-USD', 'CAP-USD', 'JPYSC-USD', 'CARDS-USD', 'PC0000097-USD']: No data found, symbol may be delisted
 $Q-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -158,10 +158,10 @@ Señales activas hoy: 36
   cripto    BTT       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
   cripto   KAIA       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
   cripto   ONDO       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
-acciones   NVDA                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
-acciones   INTC                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
-acciones   INTU                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
-acciones   CRWD                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
+acciones   NVDA                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553549
+acciones   INTC                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553549
+acciones   INTU                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553549
+acciones   CRWD                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553549
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
