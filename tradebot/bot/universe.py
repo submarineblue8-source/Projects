@@ -47,7 +47,7 @@ def top_crypto(n=config.N_CRYPTO):
                 continue
             out.append({"symbol": sym.upper(), "ticker": f"{sym.upper()}-USD", "name": c.get("name"),
                         "market_cap": c.get("market_cap") or 0, "ref_price": c.get("current_price")})
-        if len(out) >= n * 1.3:
+        if len(out) >= n * 1.9:
             break
         time.sleep(2)
     # Sin duplicados de símbolo y con margen: algunas no estarán en Yahoo o no cuadrará su precio
@@ -56,7 +56,7 @@ def top_crypto(n=config.N_CRYPTO):
         if x["symbol"] not in seen:
             seen.add(x["symbol"])
             uniq.append(x)
-    return uniq[: int(n * 1.3)]
+    return uniq[: int(n * 1.8)]
 
 
 def top_stocks(n=config.N_STOCKS):
