@@ -23,7 +23,7 @@ def _spark(close, n=90):
     v = close.dropna().to_numpy()[-n:]
     if len(v) == 0:
         return []
-    return [float(f"{a:.6g}") for a in v]
+    return [float(f"{a:.6g}") for a in v if np.isfinite(a)]
 
 
 def streak_table(prep, max_len=8):
@@ -137,7 +137,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
             sigs = [r.id for r in RULES if bool(last.get("sig_" + r.id, False))]
             assets.append({
                 "clase": cls, "symbol": sym, "name": names.get(cls, {}).get(sym, sym), "cap": caps.get(cls, {}).get(sym, 0),
-                "price": float(f"{float(last.close):.6g}"), "r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20),
+                "price": _sig(last.close), "r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20),
                 "rsi": _f(last.rsi14, 1), "trend": bool(last.close > last.sma200) if not math.isnan(last.sma200) else None,
                 "nearHi": _f(last.near_hi), "atr": _f(last.atr_pct), "signals": sigs, "spark": _spark(d["close"]),
                 "date": d.index[-1].date().isoformat(),
@@ -160,7 +160,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
     for _, r in opps.iterrows():
         row = {k: (_f(v) if isinstance(v, (float, np.floating)) else (v.item() if hasattr(v, "item") else v))
                for k, v in r.items() if k not in ("porque", "fuente")}
-        row["precio"] = float(f"{float(r.precio):.6g}")
+        row["precio"] = _sig(r.precio)
         op.append(row)
     payload = {
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
@@ -168,6 +168,20 @@ def build(prep, graded, opps, universe, interval, demo=False):
                  "counts": {cls: len(v) for cls, v in prep.items()}},
         "opportunities": op, "assets": assets, "rules": rules, "ruleInfo": info, "streaks": streak_table(prep),
     }
+    def clean(o):
+        if isinstance(o, dict):
+            return {k: clean(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [clean(v) for v in o]
+        if isinstance(o, (float, np.floating)):
+            return None if (math.isnan(o) or math.isinf(o)) else float(o)
+        if isinstance(o, np.integer):
+            return int(o)
+        if isinstance(o, np.bool_):
+            return bool(o)
+        return o
+
+    payload = clean(payload)
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     p = WEB_DATA / "latest.json"
     p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")

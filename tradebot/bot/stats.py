@@ -24,7 +24,7 @@ def prepare(data, interval=config.INTERVAL):
             d = add_all(df, bpy)
             entry = d["open"].shift(-1)  # se entra en la apertura de la vela siguiente
             for h in config.HORIZONS:
-                d[f"fwd{h}"] = d["close"].shift(-h) / entry - 1
+                d[f"fwd{h}"] = (d["close"].shift(-h) / entry - 1).replace([np.inf, -np.inf], np.nan)
             for r in RULES:
                 try:
                     d["sig_" + r.id] = r.cond(d).fillna(False).astype(bool)

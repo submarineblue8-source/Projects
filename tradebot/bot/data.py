@@ -32,6 +32,7 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
                     sub = df[t] if (hasattr(df.columns, 'levels') and t in df.columns.get_level_values(0)) else df
                     sub = sub.dropna(how="all")
                     sub = sub[["Open", "High", "Low", "Close", "Volume"]].dropna()
+                    sub = sub[(sub[["Open", "High", "Low", "Close"]] > 0).all(axis=1)]  # sin precios a cero
                     if len(sub) < 250 and interval == "1d":
                         continue
                     sub.columns = ["open", "high", "low", "close", "volume"]
