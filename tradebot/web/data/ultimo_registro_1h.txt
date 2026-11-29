@@ -1,0 +1,142 @@
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795982059. The requested range must be within the last 730 days.
+
+1 Failed download:
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795982059. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795982075. The requested range must be within the last 730 days.
+
+1 Failed download:
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795982075. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795982076. The requested range must be within the last 730 days.
+
+1 Failed download:
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795982076. The requested range must be within the last 730 days.
+$HYPE-USD: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+
+2 Failed downloads:
+['HYPE-USD', 'UNI-USD']: No data found, symbol may be delisted
+$TAO-USD: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
+
+4 Failed downloads:
+['TAO-USD', 'MORPHO-USD', 'PEPE-USD', 'SUI-USD']: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+
+2 Failed downloads:
+['STX-USD', 'POL-USD']: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APT-USD']: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRT-USD']: No data found, symbol may be delisted
+$HYPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+$HYPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UNI-USD']: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UNI-USD']: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SUI-USD']: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SUI-USD']: No data found, symbol may be delisted
+$TAO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['TAO-USD']: No data found, symbol may be delisted
+$TAO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['TAO-USD']: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEPE-USD']: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEPE-USD']: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['MORPHO-USD']: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['MORPHO-USD']: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['POL-USD']: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['POL-USD']: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['STX-USD']: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['STX-USD']: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APT-USD']: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APT-USD']: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRT-USD']: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRT-USD']: No data found, symbol may be delisted
+100 acciones y 100 criptomonedas. Descargando velas…
+Sin datos válidos para GEV
+Descarto MNT-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Descarto JUP-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Descarto ARB-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Descarto AERO-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
+Descargados 199 activos.
+
+Reglas con ventaja validada: 7
+Señales activas hoy: 11
+   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto    LEO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
+  cripto   BEAM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
+  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
+acciones     PG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones  BRK-A Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     PM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    PEP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    MCD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    KOF Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   TMUS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+
+Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
+Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
