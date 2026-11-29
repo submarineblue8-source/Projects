@@ -1,5 +1,5 @@
-/data/
+/data/*
+!/data/sentimiento/
 /resultados/
 __pycache__/
 *.pyc
-.netlify

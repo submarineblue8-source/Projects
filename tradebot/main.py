@@ -86,6 +86,8 @@ def main():
             uni = universe.build()
         print(f"{len(uni['acciones'])} acciones y {len(uni['cripto'])} criptomonedas. Descargando velas…")
         print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.")
+        from bot import sentiment
+        sentiment.update()
         if a.orden == "actualizar":
             return
     uni = universe.load()

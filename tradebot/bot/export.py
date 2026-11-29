@@ -31,6 +31,8 @@ def streak_table(prep, max_len=8):
     for cls, assets in prep.items():
         rows, s_all, g_all = [], [], []
         for d in assets.values():
+            if d.attrs.get("bad"):
+                continue
             s = d["streak"].to_numpy()[:-1]
             g = (d["close"].shift(-1) > d["close"]).to_numpy()[:-1]
             s_all.append(s)
@@ -52,7 +54,7 @@ def streak_table(prep, max_len=8):
 IND = ["close", "rsi2", "rsi14", "sma50", "sma200", "ema20", "ema50", "ema200", "bb_up", "bb_dn", "adx", "pdi", "mdi",
        "macd", "macd_sig", "dc20_hi", "dc20_lo", "dc55_hi", "st_dir", "ichi_a", "ichi_b", "tenkan", "kijun",
        "aroon_up", "aroon_dn", "mom_3m", "mom_12m", "mom_12_1", "near_hi", "hi_52", "lo_52", "vol_z", "streak",
-       "atr_pct", "atr_pct_rank", "ret5", "ret20", "gap", "move_atr", "obv", "obv_ma"]
+       "atr_pct", "atr_pct_rank", "ret5", "ret20", "gap", "move_atr", "obv", "obv_ma", "fng", "vix", "breadth"]
 
 
 def _sig(x):
@@ -119,6 +121,24 @@ def trend_score(last):
     return {"score": score, "n": len(items), "label": label, "items": items}
 
 
+def _sentiment(prep):
+    from . import sentiment
+    breadth = {}
+    for cls, ad in prep.items():
+        vals = [(d.index[-1], d["breadth"].iloc[-1]) for d in ad.values() if "breadth" in d and not d.attrs.get("bad")]
+        vals = [v for t, v in sorted(vals) if v == v]
+        series = None
+        for d in ad.values():
+            if "breadth" in d and d["breadth"].notna().sum() > 90:
+                series = [round(float(x), 3) for x in d["breadth"].dropna().iloc[-90:].to_numpy()]
+                break
+        breadth[cls] = {"valor": round(float(vals[-1]), 3) if vals else None, "hist": series}
+    try:
+        return sentiment.snapshot_meta(sentiment.load(), breadth)
+    except Exception:
+        return {"amplitud": breadth}
+
+
 def build(prep, graded, opps, universe, interval, demo=False):
     from .stats import asset_stats
     best = {}
@@ -137,8 +157,11 @@ def build(prep, graded, opps, universe, interval, demo=False):
             sigs = [r.id for r in RULES if bool(last.get("sig_" + r.id, False))]
             assets.append({
                 "clase": cls, "symbol": sym, "name": names.get(cls, {}).get(sym, sym), "cap": caps.get(cls, {}).get(sym, 0),
-                "price": _sig(last.close), "r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20),
-                "rsi": _f(last.rsi14, 1), "trend": bool(last.close > last.sma200) if not math.isnan(last.sma200) else None,
+                "price": _sig(last.close), **({"r1": None, "r5": None, "r20": None} if d.attrs.get("bad") else
+                                               {"r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20)}),
+                "rsi": _f(last.rsi14, 1),
+                "vs200": _f(last.close / last.sma200 - 1) if last.sma200 and not math.isnan(last.sma200) else None,
+                "bad": bool(d.attrs.get("bad", False)),
                 "nearHi": _f(last.near_hi), "atr": _f(last.atr_pct), "signals": sigs, "spark": _spark(d["close"]),
                 "date": d.index[-1].date().isoformat(),
                 "ind": {k: _sig(last.get(k)) for k in IND} | {"hh_hl": bool(last.get("hh_hl", False)), "lh_ll": bool(last.get("lh_ll", False))},
@@ -151,7 +174,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
     for _, r in graded.iterrows():
         rules.append({k: (_f(v) if isinstance(v, (float, np.floating)) else (v.item() if hasattr(v, "item") else v))
                       for k, v in r.items() if k in (
-                          "clase", "regla", "h", "nota", "direccion", "cumple_teoria", "n_ALL", "n_IS", "n_OOS",
+                          "clase", "regla", "h", "nota", "direccion", "cumple_teoria", "n_ALL", "n_IS", "n_OOS", "nef_ALL", "nef_OOS",
                           "win_OOS", "base_win_OOS", "mean_OOS", "edge_OOS", "neto_oos", "p_adj",
                           "p10_ALL", "p25_ALL", "median_ALL", "p75_ALL", "p90_ALL")})
     info = [{"id": r.id, "name": r.name, "family": r.family, "expect": r.expect, "metric": r.metric,
@@ -165,7 +188,8 @@ def build(prep, graded, opps, universe, interval, demo=False):
     payload = {
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
                  "demo": demo, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": {c: config.horizons(c, interval) for c in prep}, "hlabels": {c: config.hlabels(c, interval) for c in prep},
-                 "counts": {cls: len(v) for cls, v in prep.items()}},
+                 "counts": {cls: len(v) for cls, v in prep.items()},
+                 "sentimiento": _sentiment(prep)},
         "opportunities": op, "assets": assets, "rules": rules, "ruleInfo": info, "streaks": streak_table(prep),
     }
     def clean(o):

@@ -14,22 +14,53 @@ BARS_PER_YEAR = {
 }
 
 
-def prepare(data, interval=config.INTERVAL):
-    """Añade indicadores, rendimientos futuros y las señales de cada regla."""
+def quality_bad(d):
+    """Datos poco fiables: precios tan redondeados que el cierre se repite (monedas de fracciones de céntimo).
+
+    Yahoo da, por ejemplo, 0,000001 varios días seguidos y luego 0,0000014: eso parecería un +40 % que
+    nunca ocurrió. Si más del 25 % de las últimas 365 velas tienen exactamente el mismo cierre que la
+    anterior, el activo se excluye de las estadísticas y de las conclusiones.
+    """
+    c = d["close"].iloc[-365:]
+    if len(c) < 30:
+        return False
+    return bool((c.diff().iloc[1:] == 0).mean() > 0.25)
+
+
+def prepare(data, interval=config.INTERVAL, sent=None):
+    """Añade indicadores, sentimiento, amplitud de mercado, rendimientos futuros y señales de cada regla."""
+    from . import sentiment
+    if sent is None:
+        sent = sentiment.load()
     out = {}
     for cls, assets in data.items():
         bpy = BARS_PER_YEAR.get((cls, interval), 252)
+        base = {sym: add_all(df, bpy) for sym, df in assets.items()}
+        bad = {sym for sym, d in base.items() if quality_bad(d)}
+        # Amplitud: % de activos de la clase por encima de su media de 200 (solo si hay al menos 20 con dato)
+        above = pd.DataFrame({sym: (d["close"] > d["sma200"]).astype(float).where(d["sma200"].notna())
+                              for sym, d in base.items() if sym not in bad})
+        cnt = above.notna().sum(axis=1)
+        breadth = (above.sum(axis=1) / cnt.where(cnt >= 20)) if len(above.columns) else pd.Series(dtype=float)
         out[cls] = {}
-        for sym, df in assets.items():
-            d = add_all(df, bpy)
+        for sym, d in base.items():
+            d["breadth"] = breadth.reindex(d.index).to_numpy()
+            sentiment.attach(d, cls, interval, sent)
             entry = d["open"].shift(-1)  # se entra en la apertura de la vela siguiente
+            new = {}
             for h in config.horizons(cls, interval):
-                d[f"fwd{h}"] = (d["close"].shift(-h) / entry - 1).replace([np.inf, -np.inf], np.nan)
+                new[f"fwd{h}"] = (d["close"].shift(-h) / entry - 1).replace([np.inf, -np.inf], np.nan)
             for r in RULES:
                 try:
-                    d["sig_" + r.id] = r.cond(d).fillna(False).astype(bool)
+                    new["sig_" + r.id] = r.cond(d).fillna(False).astype(bool)
                 except Exception:
-                    d["sig_" + r.id] = False
+                    new["sig_" + r.id] = pd.Series(False, index=d.index)
+            if sym in bad:
+                for k in new:
+                    new[k] = pd.Series(np.nan if k.startswith("fwd") else False, index=d.index)
+            d = pd.concat([d, pd.DataFrame(new, index=d.index)], axis=1)
+            if sym in bad:
+                d.attrs["bad"] = True
             out[cls][sym] = d
     return out
 
@@ -47,17 +78,32 @@ def _events(d, rid, h):
     return d.index[idx], f[idx]
 
 
-def _summ(x, base_mean, base_win, metric):
+def _summ(x, base_mean, base_win, metric, buckets=None):
+    """Resumen de los casos tras una señal.
+
+    El test estadístico NO trata cada caso como independiente: los casos que caen en el mismo
+    periodo (bloques de h velas) se promedian y cuentan como uno solo. Si 50 acciones dan la
+    señal el mismo día porque cae todo el mercado, es una sola apuesta, no 50.
+    nef = número de periodos independientes; meanb = rendimiento medio por periodo.
+    """
     x = np.asarray(x, float)
     if metric == "abs":
         x = np.abs(x)
     n = len(x)
     if n < 2:
-        return dict(n=n)
+        return dict(n=n, nef=n)
     mean = x.mean()
-    t, p = sps.ttest_1samp(x, base_mean)
     q = np.percentile(x, [10, 25, 50, 75, 90])
-    return dict(n=n, mean=mean, win=(x > 0).mean(), base_mean=base_mean, base_win=base_win,
+    if buckets is None:
+        xb = x
+    else:
+        xb = pd.Series(x).groupby(np.asarray(buckets)).mean().to_numpy()
+    nef = len(xb)
+    if nef >= 3 and np.std(xb) > 0:
+        t, p = sps.ttest_1samp(xb, base_mean)
+    else:
+        t, p = np.nan, np.nan
+    return dict(n=n, nef=nef, mean=mean, meanb=xb.mean(), win=(x > 0).mean(), base_mean=base_mean, base_win=base_win,
                 edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
 
 
@@ -77,10 +123,11 @@ def study(prep, interval=config.INTERVAL):
                 ev = [_events(d, r.id, h) for d in assets.values()]
                 dates = np.concatenate([e[0].to_numpy() for e in ev]) if ev else np.array([])
                 rets = np.concatenate([e[1] for e in ev]) if ev else np.array([])
+                bk = all_dates.searchsorted(dates) // h if len(dates) else np.array([], int)
                 for part in ("IS", "OOS", "ALL"):
                     msk = (dates < np.datetime64(cut)) if part == "IS" else (dates >= np.datetime64(cut)) if part == "OOS" else np.ones(len(dates), bool)
                     bm, bw, ba = base[part]
-                    s = _summ(rets[msk], ba if r.metric == "abs" else bm, bw, r.metric)
+                    s = _summ(rets[msk], ba if r.metric == "abs" else bm, bw, r.metric, bk[msk])
                     rows.append(dict(clase=cls, regla=r.id, h=h, parte=part, **s))
     res = pd.DataFrame(rows)
     return grade(res)
@@ -104,7 +151,7 @@ def _bh(p):
 def grade(res):
     from .knowledge import BY_ID
     w = res.pivot_table(index=["clase", "regla", "h"], columns="parte",
-                        values=["n", "mean", "win", "base_win", "edge", "p", "p25", "p75", "p10", "p90", "median"])
+                        values=["n", "nef", "mean", "meanb", "win", "base_win", "edge", "p", "p25", "p75", "p10", "p90", "median"])
     w.columns = [f"{a}_{b}" for a, b in w.columns]
     w = w.reset_index()
     w["p_adj"] = _bh(w["p_IS"].to_numpy())
@@ -118,9 +165,12 @@ def grade(res):
             trade_net = np.nan
             ok_cost = True
         else:
-            trade_net = d * r.get("mean_OOS", np.nan) - cost
+            # ganancia neta por operación fuera de muestra: la peor de las dos medias
+            # (por caso y por periodo independiente), para que unos pocos días de pánico no lo inflen
+            trade_net = min(d * r.get("mean_OOS", np.nan), d * r.get("meanb_OOS", np.nan)) - cost
             ok_cost = trade_net > 0
-        enough = r.get("n_IS", 0) >= config.MIN_EVENTS and r.get("n_OOS", 0) >= config.MIN_EVENTS // 2
+        enough = (r.get("n_IS", 0) >= config.MIN_EVENTS and r.get("n_OOS", 0) >= config.MIN_EVENTS // 2
+                  and r.get("nef_IS", 0) >= config.MIN_PERIODS and r.get("nef_OOS", 0) >= config.MIN_PERIODS // 2)
         if enough and r.p_adj < config.FDR_ALPHA and oos_same and ok_cost:
             g = "Validada"
         elif enough and r.get("p_IS", 1) < 0.10 and oos_same and ok_cost:

@@ -208,6 +208,37 @@ RULES = [
          lambda d: d.atr_pct_rank < 0.10,
          "Calma antes de la tormenta: ¿la compresión anticipa un movimiento fuerte?",
          "John Bollinger, 'squeeze'; agrupación de volatilidad"),
+
+    # ---------- Sentimiento (miedo y codicia de todo el mercado) ----------
+    # Son señales de mercado: se activan a la vez en muchos activos. Por eso las estadísticas
+    # cuentan los casos simultáneos como un solo periodo (ver stats._summ).
+    Rule("fng_miedo_extremo", "Miedo extremo (índice de miedo y codicia < 20)", "Sentimiento", "sube", "ret",
+         lambda d: d.fng < 20,
+         "«Compra cuando hay sangre en las calles»: con el pánico, muchos venden barato y luego el precio se recupera. "
+         "En cripto usa el índice de alternative.me (desde 2018); en acciones, el de CNN (historial corto).",
+         "Baker y Wurgler, 'Investor Sentiment and the Cross-Section of Stock Returns' (Journal of Finance, 2006); "
+         "Crypto Fear & Greed Index (alternative.me); CNN Business Fear & Greed Index"),
+    Rule("fng_codicia_extrema", "Codicia extrema (índice de miedo y codicia > 80)", "Sentimiento", "baja", "ret",
+         lambda d: d.fng > 80,
+         "Euforia generalizada: suele coincidir con techos o con correcciones en las semanas siguientes.",
+         "Baker y Wurgler (2006); Crypto Fear & Greed Index (alternative.me)"),
+    Rule("vix_panico", "VIX por encima de 30 (pánico en la bolsa)", "Sentimiento", "sube", "ret",
+         lambda d: d.vix > 30,
+         "El VIX es el «índice del miedo» de la bolsa de EE. UU. Por encima de 30 indica pánico; históricamente "
+         "las rentabilidades de los meses siguientes han sido mejores de lo normal.",
+         "Whaley, 'The Investor Fear Gauge' (Journal of Portfolio Management, 2000); Cboe VIX"),
+    Rule("vix_complacencia", "VIX por debajo de 13 (complacencia)", "Sentimiento", "baja", "ret",
+         lambda d: d.vix < 13,
+         "Con el VIX muy bajo nadie se protege: la teoría dice que el riesgo de caída está infravalorado.",
+         "Whaley (2000); Cboe VIX"),
+    Rule("amplitud_capitulacion", "Capitulación: menos del 15 % del top 100 sobre su media de 200", "Sentimiento", "sube", "ret",
+         lambda d: d.breadth < 0.15,
+         "Cuando casi todo el mercado está en tendencia bajista a la vez, suele estar cerca de un suelo.",
+         "Amplitud de mercado: Zweig, 'Winning on Wall Street' (1986); Fosback, 'Stock Market Logic' (1976)"),
+    Rule("amplitud_euforia", "Euforia: más del 90 % del top 100 sobre su media de 200", "Sentimiento", "baja", "ret",
+         lambda d: d.breadth > 0.90,
+         "Si prácticamente todo sube a la vez, quedan pocos compradores nuevos.",
+         "Zweig (1986); Fosback (1976)"),
 ]
 
 BY_ID = {r.id: r for r in RULES}

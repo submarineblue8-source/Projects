@@ -58,7 +58,7 @@ async function load() {
 const HL = (c, h) => (D && D.meta.hlabels && D.meta.hlabels[c] && D.meta.hlabels[c][h]) || `${h} vela${h > 1 ? 's' : ''}`;
 const PL = () => D && D.meta.hlabels ? [...new Set(Object.values(D.meta.hlabels).flatMap(o => Object.values(o)))] : [];
 const plazoChips = () => `<div class="chips" role="group" aria-label="Plazo"><span class="sm muted" style="align-self:center">⏱ Plazo:</span>${[['all', 'Todos'], ...PL().map(l => [l, l])].map(([k, n]) => `<button class="chip" data-plazo="${esc(k)}" aria-pressed="${S.plazo === k}">${esc(n)}</button>`).join('')}</div>`;
-const U = () => S.itv === '1h' ? {r1: 'última hora', r5: '5 h', r20: '20 h', unit: 'horas'} : {r1: 'hoy', r5: '5 días', r20: '20 días', unit: 'días'};
+const U = () => S.itv === '1h' ? {r1: 'última hora', r5: '5 h', r20: '20 h', unit: 'horas'} : {r1: 'último día', r5: '5 días', r20: '20 días', unit: 'días'};
 const inCls = c => S.cls === 'all' || S.cls === c;
 function spark(v, w = 100, h = 32) {
   if (!v || v.length < 2) return '';
@@ -129,7 +129,7 @@ const NOW = {
   rotura_con_volumen: i => `Máximo de 20 velas ${price(i.dc20_hi)} · volumen ${nf(i.vol_z)} σ · OBV ${i.obv > i.obv_ma ? 'sobre' : 'bajo'} su media`,
 };
 
-const FAMC = {Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'pink'};
+const FAMC = {Sentimiento: 'pink', Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'amber'};
 const famTag = f => `<span class="tag c-${FAMC[f] || 'blue'}">${esc(f)}</span>`;
 const mix = (v, p) => `color-mix(in srgb,var(--${v}) ${p}%,transparent)`;
 function meter(o) {
@@ -200,13 +200,15 @@ function bigChart(v, i) {
 }
 const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
 const bestRow = (c, id, pl = 'all') => (D.byRule[c + '|' + id] || []).filter(r => pl === 'all' || HL(c, r.h) === pl).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
-const FAMS = ['Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
-function trendCard(t) {
+const FAMS = ['Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
+function trendCard(t, v) {
   if (!t) return '';
   const up = t.items.filter(x => x.state > 0).length, dn = t.items.filter(x => x.state < 0).length;
+  const opp = v && v.d !== 'W' && ((v.d === 'L' && t.score < 0) || (v.d === 'S' && t.score > 0));
   return `<div class="card" style="gap:14px"><div class="row between"><h2>Tendencia</h2><span class="sm muted">${up} alcistas · ${dn} bajistas · ${t.n - up - dn} neutral${t.n - up - dn === 1 ? '' : 'es'}</span></div>
   ${trendGauge(t)}
   <p class="sm muted" style="text-align:center">Resumen de ${t.n} indicadores de tendencia. Describe la situación actual; no es una predicción.</p>
+  ${opp ? `<div class="banner" style="background:var(--bluebg);color:var(--ink)"><p><b>¿Por qué ${v.d === 'L' ? 'Largo con tendencia bajista' : 'Corto con tendencia alcista'}?</b> La tendencia describe lo que ha pasado; la conclusión, lo que pasó después en situaciones parecidas. En estos activos, ${v.d === 'L' ? 'tras caídas así el precio tendió a rebotar' : 'tras subidas así el precio tendió a corregir'} (es la idea de «comprar cuando hay miedo»). Es una apuesta a contracorriente: ${v.d === 'L' ? 'si la caída sigue, el stop es imprescindible' : 'si la subida sigue, el stop es imprescindible'}.</p></div>` : ''}
   <div class="tgrid">${t.items.map(x => `<div class="tli"><span class="ic ${x.state > 0 ? 'up' : x.state < 0 ? 'dn' : 'nt'}" aria-label="${x.state > 0 ? 'alcista' : x.state < 0 ? 'bajista' : 'neutral'}">${x.state > 0 ? '↑' : x.state < 0 ? '↓' : '–'}</span><span><b>${esc(x.label)}</b><br><span class="sm muted">${esc(x.detail)}</span></span></div>`).join('')}</div></div>`;
 }
 function ruleRow(c, a, info) {
@@ -221,6 +223,45 @@ function ruleRow(c, a, info) {
 }
 
 
+function concBanner() {
+  const out = [];
+  for (const c of ['acciones', 'cripto']) {
+    if (!inCls(c)) continue;
+    const L = D.assets.filter(a => a.clase === c && !a.bad), cnt = {};
+    for (const a of L) { const v = verdict(a); if (v.d === 'W') continue; const k = v.d + '|' + HL(c, v.b.h); cnt[k] = (cnt[k] || 0) + 1; }
+    const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
+    if (top && top[1] >= 10 && top[1] / L.length >= .3) {
+      const [d, pl] = top[0].split('|');
+      out.push(`<b>${top[1]} de ${L.length} ${c === 'cripto' ? 'criptomonedas' : 'acciones'}</b> dicen <b>${d === 'L' ? '↑ Largo' : '↓ Corto'} a ${pl}</b>`);
+    }
+  }
+  if (!out.length) return '';
+  return `<div class="warnbox">⚠ ${out.join(' y ')}. No son apuestas independientes: casi todas responden al mismo movimiento de todo el mercado, así que si se equivoca, se equivoca en todas a la vez. Si operas varias, trátalas como <b>una sola posición</b> y reparte ese riesgo entre ellas.</div>`;
+}
+const fgCol = v => v == null ? 'var(--muted)' : v < 25 ? 'var(--dn)' : v < 45 ? 'var(--orange)' : v <= 55 ? 'var(--amber)' : v <= 75 ? 'var(--teal)' : 'var(--up)';
+function sentCard() {
+  const M = D.meta.sentimiento; if (!M) return '';
+  const cell = (title, val, sub, col, pctv, src) => `<div class="kpi" style="gap:6px"><span class="muted xs">${title}</span><b style="color:${col}">${val}</b>${pctv != null ? `<div class="fgbar"><i style="left:${Math.max(0, Math.min(100, pctv))}%"></i></div>` : ''}<span class="xs muted">${sub}</span>${src ? `<span class="xs muted" style="opacity:.75">${src}</span>` : ''}</div>`;
+  const cells = [];
+  const fc = M.fng_cripto, fa = M.fng_acciones, vx = M.vix, am = M.amplitud || {};
+  if (inCls('cripto') && fc) cells.push(cell('Miedo y codicia · cripto', Math.round(fc.valor), fc.etiqueta, fgCol(fc.valor), fc.valor, `alternative.me · ${new Date(fc.fecha).toLocaleDateString('es-ES')}`));
+  if (inCls('acciones') && fa) cells.push(cell('Miedo y codicia · bolsa', Math.round(fa.valor), fa.etiqueta, fgCol(fa.valor), fa.valor, `CNN · ${new Date(fa.fecha).toLocaleDateString('es-ES')}`));
+  if (vx) cells.push(cell('VIX · miedo en la bolsa', nf(vx.valor, 1), vx.valor > 30 ? 'Pánico' : vx.valor > 20 ? 'Nervios' : vx.valor < 13 ? 'Complacencia' : 'Calma', vx.valor > 30 ? 'var(--dn)' : vx.valor > 20 ? 'var(--orange)' : 'var(--up)', Math.min(100, vx.valor / 50 * 100), 'Cboe vía Yahoo'));
+  for (const c of ['acciones', 'cripto']) { const b = am[c]; if (inCls(c) && b && b.valor != null) cells.push(cell(`Sobre su media de 200 · ${CLS[c].toLowerCase()}`, pct(b.valor, false, 0), b.valor < .15 ? 'Capitulación' : b.valor < .35 ? 'Mayoría bajista' : b.valor > .9 ? 'Euforia' : b.valor > .65 ? 'Mayoría alcista' : 'Mixto', fgCol(b.valor * 100), b.valor * 100, 'del top 100')); }
+  if (!cells.length) return '';
+  const notes = [];
+  for (const [rid, c] of [['fng_miedo_extremo', 'cripto'], ['fng_miedo_extremo', 'acciones'], ['vix_panico', 'acciones'], ['vix_panico', 'cripto'], ['amplitud_capitulacion', 'acciones'], ['amplitud_capitulacion', 'cripto'], ['fng_codicia_extrema', 'cripto'], ['amplitud_euforia', 'acciones']]) {
+    if (!inCls(c)) continue;
+    const on = D.assets.some(a => a.clase === c && a.signals.includes(rid)); if (!on) continue;
+    const b = bestRow(c, rid); const info = D.info[rid]; if (!b || !info) continue;
+    const ok = ['Validada', 'Prometedora'].includes(b.nota);
+    notes.push(`<li><b>${esc(info.name)}</b> en ${CLS[c].toLowerCase()} está activo. ${b.nota === 'Pocos datos' ? 'Aún hay pocos casos para medirlo.' : `Históricamente el precio subió el ${pct(b.win_OOS, false, 0)} de las veces en ${HL(c, b.h)} (normal ${pct(b.base_win_OOS, false, 0)}, ${Math.round(b.nef_ALL || 0)} periodos independientes): ${ok ? `<span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : 'sin ventaja demostrada tras costes.'}`}</li>`);
+  }
+  return `<div class="card" style="gap:12px"><div class="row between wrapr"><h2>Sentimiento del mercado</h2><span class="sm muted">0 = miedo extremo · 100 = codicia extrema</span></div><div class="g2 g4">${cells.join('')}</div>
+  ${notes.length ? `<ul class="sm" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${notes.join('')}</ul>` : ''}
+  <p class="xs muted">«Compra cuando hay miedo» es una idea contraria: funciona a medio plazo de media, pero el miedo puede durar semanas y el precio seguir cayendo antes de girar. El bot lo mide con los mismos filtros que el resto de señales.</p></div>`;
+}
+
 /* ---------- views ---------- */
 function vOpps() {
   const all0 = D.opportunities.filter(o => (S.plazo === 'all' || HL(o.clase, o.horizonte) === S.plazo) && inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
@@ -229,7 +270,7 @@ function vOpps() {
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
   const list = [...seen.values()];
   let h = `<div class="head"><h1>Oportunidades de hoy</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
-  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}`;
+  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentCard()}${concBanner()}`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que el bot no fuerce operaciones también es una señal.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
@@ -239,10 +280,11 @@ function vOpps() {
       <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${price(o.precio)}</span></div><div class="xs muted mono">${rankTxt(a)}</div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
       <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">⏱ ${HL(o.clase, o.horizonte)}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
       <p class="sig">${fam ? famTag(fam) + ' ' : ''}${esc(o.senal)}</p>
+      ${!isAbs && a && (() => { const v = verdict(a); return v.d !== 'W' && v.d !== (up ? 'L' : 'S') ? `<p class="sm">Ojo: sumando todas sus señales, la conclusión del activo es ${vpill(v)}. Esta señal sola apunta al otro lado.</p>` : ''; })()}
       ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida, false, up ? 'c-up' : 'c-dn')}${pbar('Normal', o.prob_normal, true)}</div>`}
       <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} en ${HL(o.clase, o.horizonte)} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
       ${o.extra.length ? `<p class="sm"><b>+${o.extra.length} señal${o.extra.length > 1 ? 'es' : ''} más:</b> <span class="muted">${esc(o.extra.slice(0, 3).map(x => x.senal).join(' · '))}${o.extra.length > 3 ? '…' : ''}</span></p>` : ''}
-      <p class="sm muted">${o.casos.toLocaleString('es-ES')} casos históricos${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
+      <p class="sm muted">${o.casos.toLocaleString('es-ES')} casos históricos${(() => { const r = (D.byRule[o.clase + '|' + o.regla] || []).find(x => x.h === o.horizonte); return r && r.nef_ALL ? ` en ${Math.round(r.nef_ALL).toLocaleString('es-ES')} periodos independientes` : ''; })()}${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
     </button>`;
   }).join('')}</div>`;
 }
@@ -314,7 +356,9 @@ function vSwing(head) {
   }).join('')}</div><p class="sm muted">Enfoque swing: la tendencia de meses marca la dirección y el retroceso de pocos días marca el momento de entrada. Mantén la operación de días a semanas, con un stop definido (por ejemplo, bajo el último mínimo o a 2 ATR) y arriesgando una parte pequeña del capital. Son probabilidades del pasado, no recomendaciones.</p>`;
 }
 
+const isContra = x => x.info.expect !== 'vol' && ((x.info.expect === 'sube') !== (x.b.direccion === 'alcista'));
 function verdict(a) {
+  if (a.bad) return {d: 'W', label: 'Sin datos fiables', t: {fav: [], con: [], score: 0}};
   const t = tradeScore(a, 'best');
   if (!t.top) return {d: 'W', label: 'Esperar', t};
   const b = t.top.b, val = t.fav.filter(x => x.b.nota === 'Validada').length;
@@ -328,8 +372,9 @@ function verdictCard(a) {
   const L = v.d === 'L', b = v.b, p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
   return `<div class="verdict ${L ? 'l' : 's'}"><span class="xs" style="opacity:.85;font-weight:600;letter-spacing:.02em">CONCLUSIÓN DEL ANÁLISIS</span>
   <div class="vtop"><span class="vbig">${L ? '↑ LARGO' : '↓ CORTO'}</span><span class="vtags"><span class="vt">⏱ ${HL(c, b.h)}</span><span class="vt">Confianza ${v.conf.toLowerCase()}</span></span></div>
-  <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Con las señales activas hoy, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal. Rango habitual del resultado: ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
-  <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${esc(v.t.fav.slice(0, 3).map(x => x.info.name).join(' · '))}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
+  <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Tras su señal principal, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal${b.nef_ALL ? ` (${Math.round(b.nef_ALL).toLocaleString('es-ES')} periodos independientes)` : ''}. Variación habitual del precio: de ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
+  <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${v.t.fav.slice(0, 3).map(x => esc(x.info.name) + (isContra(x) ? ' <span class="ctr">⟲ a contracorriente</span>' : '')).join(' · ')}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
+  ${v.t.fav.some(isContra) ? `<p class="xs" style="opacity:.92">⟲ <b>A contracorriente:</b> la señal ${L ? 'es bajista' : 'es alcista'} en teoría, pero en los datos el precio hizo lo contrario después (${L ? 'rebotó' : 'corrigió'}). Por eso ${L ? 'compra' : 'vende'} cuando el gráfico ${L ? 'parece malo' : 'parece bueno'}.</p>` : ''}
   <p class="xs" style="opacity:.8">Probabilidades del pasado, no una recomendación. Usa siempre un stop y arriesga poco por operación.</p></div>`;
 }
 
@@ -375,6 +420,7 @@ function vRank() {
   let h = `<div class="head"><h1>${S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja. El número grande de cada tarjeta es su puesto en este ranking, no su capitalización.</p></div>
   <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}</div>
   <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>${plazoChips()}`;
+  h += concBanner();
   if (S.rmode === 'swing') return vSwing(h);
   if (!rows.length) return h + `<div class="empty">Hoy no hay ${S.rmode === 'rev' ? 'reversiones' : 'operaciones'} con ventaja demostrada${S.side !== 'both' ? ' en ese lado' : ''}. No forzar operaciones también es una decisión.</div>`;
   return h + `<div class="rlist">${rows.map(({a, t}, k) => {
@@ -399,10 +445,11 @@ function vMarket() {
   const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
   return `<div class="head"><h1>Mercado</h1><p>Las ${D.assets.filter(a => a.clase === 'acciones').length} empresas de EE. UU. y las ${D.assets.filter(a => a.clase === 'cripto').length} criptomonedas que más valen, ordenadas de la 1 a la 100. Los datos de capitalización son de Nasdaq (acciones) y CoinGecko (cripto), sin stablecoins. Pulsa una para ver sus señales.</p></div>
+  ${sentCard()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los largos</option><option value="short">Primero los cortos</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? '1 h' : 'Hoy'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num">Qué hacer</span></div>
-  ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b><br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${vpill(verdict(a))}</span></button>`).join('')}</div>`;
+  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? 'Última hora' : 'Último día'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num">Qué hacer</span></div>
+  ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${vpill(verdict(a))}</span></button>`).join('')}</div>`;
 }
 
 const Z = (v, b) => Math.max(0, Math.min(100, (v - (b - .12)) / .24 * 100));
@@ -423,15 +470,15 @@ function vRules() {
     return {k, rows, best: rows[0]};
   }).filter(x => S.grade === 'all' || x.best.nota === S.grade);
   items.sort((a, b) => order[a.best.nota] - order[b.best.nota]);
-  return `<div class="head"><h1>Lo que ha aprendido el bot</h1><p>Cada idea clásica de trading puesta a prueba. Solo es «Validada» si gana fuera de muestra, después de costes y tras corregir por haber probado muchas reglas.</p></div>
+  return `<div class="head"><h1>Lo que ha aprendido el bot</h1><p>Cada idea clásica de trading puesta a prueba. Solo es «Validada» si gana fuera de muestra, después de costes y tras corregir por haber probado muchas reglas. Si una señal salta a la vez en muchos activos (por ejemplo, en una caída de todo el mercado), cuenta como un solo caso: así no se infla la confianza.</p></div>
   <div class="chips">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>
   <div class="grid">${items.map(({rows, best}) => {
     const info = D.info[best.regla], isAbs = info.metric === 'abs';
     return `<div class="card rule"><div class="row between wrapr"><span class="row" style="gap:6px">${famTag(info.family)}<span class="tag">${CLS[best.clase]}</span></span><span class="tag ${esc(best.nota)}">${esc(best.nota)}</span></div>
     <h2>${esc(info.name)}</h2><p class="sm muted">${esc(info.why)}</p>
     <div class="kv"><div><span>Los datos dicen</span><b style="font-family:Geist,system-ui,sans-serif">${esc(best.direccion)}</b></div><div><span>${isAbs ? 'Movimiento medio' : 'Prob. de subida'}</span><b>${isAbs ? pct(best.mean_OOS) : pct(best.win_OOS, false, 0)}</b></div><div><span>${isAbs ? 'Casos' : 'Normal'}</span><b>${isAbs ? (best.n_ALL || 0).toLocaleString('es-ES') : pct(best.base_win_OOS, false, 0)}</b></div></div>
-    <details><summary>Ver por horizonte y fuente ›</summary><table class="mini"><tr><th>Plazo</th><th>Nota</th><th>${isAbs ? 'Mov.' : 'Prob.'}</th><th>Medio</th><th>Neto</th><th>Casos</th></tr>
-    ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td style="font-family:Geist,sans-serif">${HL(r.clase, r.h)}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString('es-ES')}</td></tr>`).join('')}</table>
+    <details><summary>Ver por horizonte y fuente ›</summary><table class="mini"><tr><th>Plazo</th><th>Nota</th><th>${isAbs ? 'Mov.' : 'Prob.'}</th><th>Medio</th><th>Neto</th><th>Casos</th><th title="Casos simultáneos en varios activos cuentan como uno">Periodos</th></tr>
+    ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td style="font-family:Geist,sans-serif">${HL(r.clase, r.h)}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString('es-ES')}</td><td>${r.nef_ALL == null ? '–' : Math.round(r.nef_ALL).toLocaleString('es-ES')}</td></tr>`).join('')}</table>
     <p class="sm muted" style="margin-top:8px">Fuente: ${esc(info.source)}</p></details></div>`;
   }).join('')}</div>`;
 }
@@ -445,22 +492,22 @@ function vDrawer() {
     rows.sort((x, y) => order[x.nota] - order[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0));
     const b = rows[0], isAbs = info.metric === 'abs';
     return `<div class="card" style="gap:10px"><div>${famTag(info.family)}</div><div class="row between wrapr"><b>${esc(info.name)}</b>${b ? `<span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ''}</div><p class="sm muted">${esc(info.why)}</p>
-    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', b.win_OOS)}${pbar('Normal', b.base_win_OOS, true)}</div><span class="sm muted">En ${HL(c, b.h)} · datos: ${esc(b.direccion)}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
+    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Subió tras la señal', b.win_OOS)}${pbar('Subida normal', b.base_win_OOS, true)}</div><span class="sm muted">En ${HL(c, b.h)} · los datos dicen: <b>${b.direccion === 'alcista' ? '↑ sube' : '↓ baja'}</b>${(info.expect === 'sube') !== (b.direccion === 'alcista') ? ' <span class="ctr">⟲ al revés de la teoría</span>' : ''}${b.nef_ALL ? ` · ${Math.round(b.nef_ALL).toLocaleString('es-ES')} periodos independientes` : ''}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
     ${b && isAbs ? `<span class="sm muted">En ${HL(c, b.h)} · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
-  <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Puesto ${a.rank} de ${D.assets.filter(x => x.clase === c).length}${a.cap ? ' · capitalización ' + fcap(a.cap) : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
+  <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
   <div><div class="big">${price(a.price)}</div><div class="chg mono sm"><span class="${cls(a.r1)}">${pct(a.r1, true)} ${U().r1}</span><span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
-  ${verdictCard(a)}
+  ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : verdictCard(a)}
   <div class="chart">${bigChart(a.spark, a.ind)}</div><p class="xs muted" style="margin-top:-12px">Últimas 90 ${U().unit} · <span style="color:var(--blue)">- - -</span> media de 200</p>
-  <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Tendencia</span><b style="font-family:Geist,system-ui,sans-serif">${a.trend == null ? '–' : a.trend ? 'Alcista' : 'Bajista'}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
-  ${trendCard(a.trend)}
+  <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
+  ${trendCard(a.trend, a.bad ? null : verdict(a))}
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Indicadores clave</h2><p class="sm muted">Dónde está cada indicador ahora mismo y qué significa.</p><div class="meters">${keyMeters(a)}</div></div>
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Señales activas</h2>${sigs || '<div class="empty">Ninguna señal activa en la última vela.</div>'}</div>
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Todas las señales explicadas</h2><p class="sm muted">Cada idea que analiza el bot, su valor ahora mismo en ${esc(a.symbol)} y lo que pasó históricamente cuando se activó.</p>
   ${FAMS.map(f => { const rs = D.ruleInfo.filter(r => r.family === f); if (!rs.length) return ''; const act = rs.filter(r => a.signals.includes(r.id)).length;
     return `<details class="fam" ${f === 'Tendencia' ? 'open' : ''}><summary><span><span class="fdot" style="background:var(--${FAMC[f]})"></span><b>${esc(f)}</b> <span class="muted sm">· ${rs.length} señales</span></span><span class="row" style="gap:8px">${act ? `<span class="tag act">${act} activa${act > 1 ? 's' : ''}</span>` : ''}<span class="chev">›</span></span></summary>${rs.slice().sort((x, y) => a.signals.includes(y.id) - a.signals.includes(x.id)).map(r => ruleRow(c, a, r)).join('')}</details>`; }).join('')}</div>
-  <p class="sm muted">«Tendencia» compara el precio con su media de 200 velas. Las probabilidades se miden en todos los activos de ${CLS[c].toLowerCase()}.</p></aside>`;
+  <p class="sm muted">Las probabilidades se miden en todos los activos de ${CLS[c].toLowerCase()}, contando como un solo caso las señales que se dieron a la vez en varios activos.</p></aside>`;
 }
 
 function render() {

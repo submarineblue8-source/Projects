@@ -34,5 +34,6 @@ COSTS = {"acciones": 0.0020, "cripto": 0.0040}
 
 OOS_FRACTION = 0.30            # el 30 % final de la historia se reserva para validar
 MIN_EVENTS = 30                # mínimo de casos para sacar conclusiones
+MIN_PERIODS = 20               # mínimo de periodos independientes (casos simultáneos cuentan como uno)
 MIN_EVENTS_ASSET = 15          # mínimo de casos en un activo concreto
 FDR_ALPHA = 0.05               # control de falsos descubrimientos (Benjamini-Hochberg)

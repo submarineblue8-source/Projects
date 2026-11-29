@@ -62,3 +62,31 @@ Además, cada activo tiene un **resumen de tendencia**: 11 indicadores votan alc
 - Liu, Y. y Tsyvinski, A. (2021). Risks and returns of cryptocurrency. *Review of Financial Studies*.
 - Mandelbrot, B. (1963). The variation of certain speculative prices. *Journal of Business*.
 - Hsu, P. H. y Kuan, C. M. (2005). Reexamining the profitability of technical analysis with data snooping checks. *Journal of Financial Econometrics*.
+
+## Sentimiento: miedo y codicia
+
+| Señal | Teoría | Datos |
+|---|---|---|
+| Miedo extremo (índice < 20) | Comprar con pánico: sube a medio plazo | Cripto: alternative.me (desde 2018). Bolsa: CNN (historial corto, crece cada día) |
+| Codicia extrema (índice > 80) | Euforia: suele corregir | Igual |
+| VIX > 30 | Pánico en la bolsa: mejores rentabilidades después | Cboe VIX vía Yahoo |
+| VIX < 13 | Complacencia: riesgo infravalorado | Cboe VIX |
+| Capitulación (< 15 % del top 100 sobre su media de 200) | Suelo cercano | Calculado con nuestros datos |
+| Euforia (> 90 % sobre su media de 200) | Pocos compradores nuevos | Calculado con nuestros datos |
+
+Fuentes: Baker y Wurgler, *Investor Sentiment and the Cross-Section of Stock Returns* (Journal of Finance, 2006);
+Whaley, *The Investor Fear Gauge* (Journal of Portfolio Management, 2000); Zweig, *Winning on Wall Street* (1986).
+La evidencia para cripto es mixta: hay análisis que encuentran rentabilidades a 90 días bajas tras miedo extremo
+y otros que ven mejor resultado que comprar y mantener. Por eso el bot lo mide en vez de darlo por bueno.
+
+## Cómo evita el bot engañarse (revisión del 29/11/2026)
+
+- **Casos simultáneos = un caso.** Si una señal salta el mismo periodo en 50 activos (una caída de todo el
+  mercado), el test estadístico los promedia y cuenta como uno. Para validar hacen falta al menos 20 periodos
+  independientes en la parte de aprendizaje y 10 en la de prueba, y la ganancia tras costes debe salir positiva
+  tanto por caso como por periodo.
+- **Datos poco fiables fuera.** Monedas de fracciones de céntimo cuyo precio Yahoo redondea (el cierre se repite
+  más del 25 % de los días) se excluyen de las estadísticas, las rachas y las conclusiones.
+- **Sesgo de supervivencia (no corregido).** El top 100 es el de hoy: las empresas que cayeron y no se recuperaron
+  ya no están. Eso hace que «comprar tras una caída» parezca mejor de lo que es. La sección Seguimiento,
+  que mide predicciones reales hacia delante, es la prueba que no tiene este sesgo.
