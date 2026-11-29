@@ -1,32 +1,32 @@
-$GEV: 1h data not available for startTime=1711546200 and endTime=1795986397. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795988344. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1795986397. The requested range must be within the last 730 days.
-$GEV: 1h data not available for startTime=1711546200 and endTime=1795986416. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795988344. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795988361. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1795986416. The requested range must be within the last 730 days.
-$GEV: 1h data not available for startTime=1711546200 and endTime=1795986416. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795988361. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795988361. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1795986416. The requested range must be within the last 730 days.
-$UNI-USD: No data found, symbol may be delisted
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795988361. The requested range must be within the last 730 days.
 $HYPE-USD: No data found, symbol may be delisted
 
-2 Failed downloads:
-['UNI-USD', 'HYPE-USD']: No data found, symbol may be delisted
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
 $TAO-USD: No data found, symbol may be delisted
-$PEPE-USD: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
 $MORPHO-USD: No data found, symbol may be delisted
 $SUI-USD: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
 
-4 Failed downloads:
-['TAO-USD', 'PEPE-USD', 'MORPHO-USD', 'SUI-USD']: No data found, symbol may be delisted
-$POL-USD: No data found, symbol may be delisted
+5 Failed downloads:
+['TAO-USD', 'UNI-USD', 'MORPHO-USD', 'SUI-USD', 'PEPE-USD']: No data found, symbol may be delisted
 $STX-USD: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
 
 2 Failed downloads:
-['POL-USD', 'STX-USD']: No data found, symbol may be delisted
+['STX-USD', 'POL-USD']: No data found, symbol may be delisted
 $APT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -122,26 +122,31 @@ Descarto JUP-USD: el precio no coincide con CoinGecko (otra moneda con el mismo 
 Descarto ARB-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
 Descarto AERO-USD: el precio no coincide con CoinGecko (otra moneda con el mismo código)
 Descargados 199 activos.
-Foto del día guardada: 2026-11-29T21.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-
-Reglas con ventaja validada: 7
-Señales activas hoy: 16
-   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   BEAM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto  EURCV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto    OZO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto   LUNC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto   KITE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto    HTX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-  cripto    LEO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento         24          NaN          NaN
-acciones   TMUS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    PEP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    MCD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    KOF Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     PM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     PG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-
-Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
-Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
+  Sentimiento · miedo y codicia cripto: 3220 días, último 2026-11-29 = 11
+  Sentimiento · miedo y codicia acciones (CNN): 250 días, último 2026-11-27 = 25
+  Sentimiento · VIX: 2517 días, último 2026-11-27 = 24
+Traceback (most recent call last):
+  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 100, in <module>
+    main()
+  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 96, in main
+    analyze(uni, data.load(uni, a.intervalo), a.intervalo)
+  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 19, in analyze
+    prep = stats.prepare(dat, interval)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Projects/Projects/tradebot/bot/stats.py", line 48, in prepare
+    sentiment.attach(d, cls, interval, sent)
+  File "/home/runner/work/Projects/Projects/tradebot/bot/sentiment.py", line 118, in attach
+    vals = s.reindex(s.index.union(day - lag)).ffill(limit=4).reindex(day - lag)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py", line 6035, in reindex
+    return super().reindex(
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/generic.py", line 5544, in reindex
+    return self._reindex_axes(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/generic.py", line 5566, in _reindex_axes
+    new_index, indexer = ax.reindex(
+                         ^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 4450, in reindex
+    raise ValueError("cannot reindex on an axis with duplicate labels")
+ValueError: cannot reindex on an axis with duplicate labels
