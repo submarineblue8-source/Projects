@@ -156,3 +156,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .rlist{display:flex;flex-direction:column;gap:12px}
 .rnum{font-family:"Geist Mono",monospace;font-size:26px;font-weight:600;color:var(--blue);min-width:2ch;line-height:1.1}
 .sbar{height:8px;border-radius:99px;background:var(--sub);overflow:hidden}.sbar i{display:block;height:100%;border-radius:99px}.sbar i.up{background:var(--up)}.sbar i.dn{background:var(--dn)}
+.tp{white-space:nowrap}
+@media(max-width:720px){.tp.hm{display:none}}
