@@ -19,7 +19,7 @@ const I = {
 };
 
 let D = null;
-const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'swing', side: 'both', plazo: 'all', itv: '1d', grade: 'all', asset: null};
+const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', grade: 'all', asset: null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -224,7 +224,7 @@ function vOpps() {
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que el bot no fuerce operaciones también es una señal.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
-    const dirTag = isAbs ? `<span class="tag c-pink">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'solid-up' : 'solid-dn'}">${up ? '↑ Alcista' : '↓ Bajista'}</span>`;
+    const dirTag = isAbs ? `<span class="tag c-pink">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'solid-up' : 'solid-dn'}">${up ? '↑ Largo' : '↓ Corto'}</span>`;
     const fam = (D.info[o.regla] || {}).family;
     return `<button class="card ${isAbs ? 'd-vol' : up ? 'd-up' : 'd-dn'}" data-asset="${esc(o.clase)}|${esc(o.activo)}">
       <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${price(o.precio)}</span></div><div class="xs muted mono">${rankTxt(a)}</div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
@@ -304,6 +304,25 @@ function vSwing(head) {
       </div></div></button>`;
   }).join('')}</div><p class="sm muted">Enfoque swing: la tendencia de meses marca la dirección y el retroceso de pocos días marca el momento de entrada. Mantén la operación de días a semanas, con un stop definido (por ejemplo, bajo el último mínimo o a 2 ATR) y arriesgando una parte pequeña del capital. Son probabilidades del pasado, no recomendaciones.</p>`;
 }
+
+function verdict(a) {
+  const t = tradeScore(a, 'best');
+  if (!t.top) return {d: 'W', label: 'Esperar', t};
+  const b = t.top.b, val = t.fav.filter(x => x.b.nota === 'Validada').length;
+  const conf = val >= 1 && t.fav.length >= 2 && !t.con.length ? 'Alta' : val >= 1 || t.fav.length >= 2 ? 'Media' : 'Baja';
+  return {d: t.dir, label: t.dir === 'L' ? 'Largo' : 'Corto', t, b, conf};
+}
+const vpill = v => v.d === 'W' ? '<span class="vp w">–</span>' : `<span class="vp ${v.d === 'L' ? 'l' : 's'}">${v.d === 'L' ? '↑ Largo' : '↓ Corto'}</span>`;
+function verdictCard(a) {
+  const v = verdict(a), c = a.clase;
+  if (v.d === 'W') return `<div class="verdict w"><div class="vtop"><span class="vbig">⏸ Esperar</span></div><p>Hoy no hay ninguna señal con ventaja demostrada (después de costes) en ${esc(a.symbol)}, ni para largo ni para corto. Según los datos, lo prudente es no operar y esperar a que aparezca una.</p></div>`;
+  const L = v.d === 'L', b = v.b, p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
+  return `<div class="verdict ${L ? 'l' : 's'}"><span class="xs" style="opacity:.85;font-weight:600;letter-spacing:.02em">CONCLUSIÓN DEL ANÁLISIS</span>
+  <div class="vtop"><span class="vbig">${L ? '↑ LARGO' : '↓ CORTO'}</span><span class="vtags"><span class="vt">⏱ ${HL(c, b.h)}</span><span class="vt">Confianza ${v.conf.toLowerCase()}</span></span></div>
+  <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Con las señales activas hoy, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal. Rango habitual del resultado: ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
+  <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${esc(v.t.fav.slice(0, 3).map(x => x.info.name).join(' · '))}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
+  <p class="xs" style="opacity:.8">Probabilidades del pasado, no una recomendación. Usa siempre un stop y arriesga poco por operación.</p></div>`;
+}
 function vRank() {
   const rows = D.assets.filter(a => inCls(a.clase)).map(a => ({a, t: tradeScore(a, S.rmode)}))
     .filter(x => x.t.score > 0 && x.t.top && (S.side === 'both' || (S.side === 'L') === (x.t.dir === 'L')))
@@ -333,13 +352,14 @@ function vRank() {
 function vMarket() {
   const q = S.q.trim().toLowerCase();
   let list = D.assets.filter(a => inCls(a.clase) && (!q || a.symbol.toLowerCase().includes(q) || (a.name || '').toLowerCase().includes(q)));
-  const key = {signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
+  const vs = a => { const v = verdict(a); return v.d === 'W' ? 0 : v.t.score; };
+  const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
   return `<div class="head"><h1>Mercado</h1><p>Las ${D.assets.filter(a => a.clase === 'acciones').length} empresas de EE. UU. y las ${D.assets.filter(a => a.clase === 'cripto').length} criptomonedas que más valen, ordenadas de la 1 a la 100. Pulsa una para ver sus señales.</p></div>
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
-  <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? '1 h' : 'Hoy'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num" title="Señales activas">Señ.</span></div>
-  ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b><br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num"><span class="count ${a.signals.length ? 'on' : ''}">${a.signals.length}</span></span></button>`).join('')}</div>`;
+  <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los largos</option><option value="short">Primero los cortos</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
+  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? '1 h' : 'Hoy'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num">Qué hacer</span></div>
+  ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b><br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${vpill(verdict(a))}</span></button>`).join('')}</div>`;
 }
 
 const Z = (v, b) => Math.max(0, Math.min(100, (v - (b - .12)) / .24 * 100));
@@ -388,6 +408,7 @@ function vDrawer() {
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
   <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Puesto ${a.rank} de ${D.assets.filter(x => x.clase === c).length}${a.cap ? ' · capitalización ' + fcap(a.cap) : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
   <div><div class="big">${price(a.price)}</div><div class="chg mono sm"><span class="${cls(a.r1)}">${pct(a.r1, true)} ${U().r1}</span><span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
+  ${verdictCard(a)}
   <div class="chart">${bigChart(a.spark, a.ind)}</div><p class="xs muted" style="margin-top:-12px">Últimas 90 ${U().unit} · <span style="color:var(--blue)">- - -</span> media de 200</p>
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Tendencia</span><b style="font-family:Geist,system-ui,sans-serif">${a.trend == null ? '–' : a.trend ? 'Alcista' : 'Bajista'}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
   ${trendCard(a.trend)}
