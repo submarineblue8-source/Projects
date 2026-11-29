@@ -14,10 +14,14 @@ def _path(cls, ticker, interval):
 
 
 def download(universe, interval=config.INTERVAL, years=config.YEARS):
+    """Descarga velas. En cripto comprueba que el precio de Yahoo coincide con el de CoinGecko
+    (el mismo símbolo puede ser otra moneda en Yahoo) y se queda con las N_CRYPTO primeras válidas."""
     import yfinance as yf
     period = PERIOD.get(interval) or f"{years}y"
     ok = 0
+    limits = {"acciones": config.N_STOCKS, "cripto": config.N_CRYPTO}
     for cls, items in universe.items():
+        kept = []
         tickers = [x["ticker"] for x in items]
         for i in range(0, len(tickers), 25):
             chunk = tickers[i:i + 25]
@@ -31,10 +35,22 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
                     if len(sub) < 250 and interval == "1d":
                         continue
                     sub.columns = ["open", "high", "low", "close", "volume"]
+                    item = next(x for x in items if x["ticker"] == t)
+                    ref = item.get("ref_price")
+                    if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15:
+                        print(f"Descarto {t}: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)")
+                        continue
+                    if len(kept) >= limits.get(cls, 10**9):
+                        continue
                     sub.to_csv(_path(cls, t, interval))
+                    kept.append(item)
                     ok += 1
                 except Exception:
                     pass
+        universe[cls] = kept
+    if config.DATA_DIR.exists():
+        import json
+        (config.DATA_DIR / "universo.json").write_text(json.dumps(universe, indent=1, ensure_ascii=False))
     return ok
 
 

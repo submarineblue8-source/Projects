@@ -123,7 +123,7 @@ def grade(res):
         enough = r.get("n_IS", 0) >= config.MIN_EVENTS and r.get("n_OOS", 0) >= config.MIN_EVENTS // 2
         if enough and r.p_adj < config.FDR_ALPHA and oos_same and ok_cost:
             g = "Validada"
-        elif enough and r.get("p_IS", 1) < 0.10 and oos_same:
+        elif enough and r.get("p_IS", 1) < 0.10 and oos_same and ok_cost:
             g = "Prometedora"
         elif not enough:
             g = "Pocos datos"
