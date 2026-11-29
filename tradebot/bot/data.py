@@ -99,7 +99,10 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
             got.update(_fetch(yf, tickers[i:i + 20], period, interval, threads=False))
             time.sleep(0.5)
         kept = []
-        for item in items:
+        print(f"{cls}: {len(got)} de {len(tickers)} descargados de Yahoo; comprobando uno a uno…", flush=True)
+        for n_item, item in enumerate(items, 1):
+            if n_item % 10 == 0:
+                print(f"  {cls}: {n_item}/{len(items)} revisados, {len(kept)} válidos", flush=True)
             if len(kept) >= limits.get(cls, 10**9):
                 break
             options = [item["ticker"]] + ALT_TICKERS.get(item["symbol"], []) if cls == "cripto" else [item["ticker"]]

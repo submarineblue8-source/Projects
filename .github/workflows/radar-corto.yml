@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      PYTHONUNBUFFERED: "1"
       COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}   # opcional: clave Demo gratuita de CoinGecko
     defaults:
       run:

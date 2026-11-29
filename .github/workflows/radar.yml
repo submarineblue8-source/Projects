@@ -25,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
+      PYTHONUNBUFFERED: "1"   # que el registro salga en directo (si no, Python lo guarda hasta el final)
       COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}   # opcional: clave Demo gratuita de CoinGecko
     defaults:
       run:
@@ -41,11 +42,6 @@ jobs:
         run: |
           set -o pipefail
           python main.py todo 2>&1 | tee web/data/ultimo_registro.txt
-      - name: Ejecutar el bot con velas de 1 hora (plazos cortos)
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          python main.py todo --intervalo 1h --reusar 2>&1 | tee web/data/ultimo_registro_1h.txt
       - name: Guardar los resultados para la web
         if: always()
         run: |
