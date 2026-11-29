@@ -49,7 +49,9 @@ def prepare(data, interval=config.INTERVAL, sent=None):
             entry = d["open"].shift(-1)  # se entra en la apertura de la vela siguiente
             new = {}
             for h in config.horizons(cls, interval):
-                new[f"fwd{h}"] = (d["close"].shift(-h) / entry - 1).replace([np.inf, -np.inf], np.nan)
+                # Recorte de valores imposibles (errores de la fuente, p. ej. un precio que se multiplica por 60):
+                # como mucho -95 % o +300 % en el plazo. Solo afecta a las estadísticas.
+                new[f"fwd{h}"] = (d["close"].shift(-h) / entry - 1).replace([np.inf, -np.inf], np.nan).clip(-0.95, 3.0)
             for r in RULES:
                 try:
                     new["sig_" + r.id] = r.cond(d).fillna(False).astype(bool)

@@ -20,6 +20,9 @@ from . import config
 from .knowledge import BY_ID
 
 DATA = config.ROOT / "web" / "data"
+# Versión del método de análisis. v1: hasta el 29/11/2026 (casos simultáneos contados por separado).
+# v2: casos simultáneos = un periodo, datos redondeados excluidos, señales de sentimiento.
+METHOD = "v2"
 CSV = DATA / "predicciones.csv"
 
 
@@ -115,7 +118,7 @@ def snapshot(prep, graded, interval):
     now = dt.datetime.now(dt.timezone.utc)
     stamp = now.date().isoformat() if interval == "1d" else now.strftime("%Y-%m-%dT%H")
     p = hd / f"{stamp}.json"
-    p.write_text(json.dumps(_clean({"fecha": stamp, "intervalo": interval, "items": items}), ensure_ascii=False,
+    p.write_text(json.dumps(_clean({"fecha": stamp, "intervalo": interval, "metodo": METHOD, "items": items}), ensure_ascii=False,
                             separators=(",", ":")), encoding="utf-8")
     return p
 
@@ -133,7 +136,7 @@ def evaluate(prep, interval):
             continue
         for it in snap.get("items", []):
             d = prep.get(it["clase"], {}).get(it["symbol"])
-            rec = dict(it, foto=snap["fecha"], estado="sin datos")
+            rec = dict(it, foto=snap["fecha"], metodo=snap.get("metodo", "v1"), estado="sin datos")
             if d is not None:
                 idx = int(d.index.searchsorted(pd.Timestamp(it["fecha_vela"]), side="right")) - 1
                 if idx >= 0:
@@ -152,7 +155,8 @@ def evaluate(prep, interval):
                         rec.update(estado="pendiente", actual=cur, rend=r, rend_op=sign * r - cost,
                                    velas_pasadas=int(len(d) - 1 - idx), velas_total=it["h"])
             preds.append(rec)
-    res = [p for p in preds if p["estado"] == "resuelta"]
+    allres = [p for p in preds if p["estado"] == "resuelta"]
+    res = [p for p in allres if p["metodo"] == METHOD]
 
     def agg(rows):
         if not rows:
@@ -165,9 +169,11 @@ def evaluate(prep, interval):
     groups = {}
     for key in ("plazo", "conf", "clase", "dir"):
         groups[key] = {k: agg([r for r in res if r.get(key) == k]) for k in sorted({r.get(key) for r in res})}
+    groups["metodo"] = {k: agg([r for r in allres if r["metodo"] == k]) for k in sorted({r["metodo"] for r in allres})}
     out = {"intervalo": interval, "actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
            "fotos": sorted({p["foto"] for p in preds}), "total": len(preds), "resueltas": len(res),
-           "pendientes": sum(1 for p in preds if p["estado"] == "pendiente"),
+           "pendientes": sum(1 for p in preds if p["estado"] == "pendiente" and p["metodo"] == METHOD),
+           "metodo": METHOD,
            "global": agg(res), "por": groups, "predicciones": preds[-1500:]}
 
     p = out_path(interval)
@@ -176,7 +182,7 @@ def evaluate(prep, interval):
     return p
 
 
-COLS = ["intervalo", "foto", "clase", "symbol", "dir", "plazo", "h", "conf", "senal", "prob", "normal", "a_favor",
+COLS = ["intervalo", "metodo", "foto", "clase", "symbol", "dir", "plazo", "h", "conf", "senal", "prob", "normal", "a_favor",
         "en_contra", "puntuacion", "fecha_vela", "precio", "estado", "fecha_salida", "salida", "actual",
         "velas_pasadas", "velas_total", "rend", "rend_op", "acierto"]
 

@@ -387,7 +387,8 @@ function vTrack() {
   if (TRKS[m] === undefined || TRKS[m] === 'loading') return head + `<div class="empty">Cargando seguimiento…</div>`;
   const TRK = TRKS[m];
   if (!TRK || !TRK.total) return head + `<div class="empty">${CP ? 'Aún no hay predicciones de corto plazo. La primera foto se guarda en la próxima pasada del bot (cada 2 horas) y las de 1 hora se comprueban en la siguiente.' : 'Aún no hay predicciones guardadas. La primera foto se guarda en la próxima ejecución del bot; las de 1 día se comprueban al día siguiente y las de 1 mes, a los 30 días.'}</div>`;
-  const preds = TRK.predicciones.filter(p => inCls(p.clase));
+  const MET = TRK.metodo, preds = TRK.predicciones.filter(p => inCls(p.clase) && (!MET || p.metodo === MET));
+  const allRes = TRK.predicciones.filter(p => inCls(p.clase) && p.estado === 'resuelta');
   const res = preds.filter(p => p.estado === 'resuelta'), pend = preds.filter(p => p.estado === 'pendiente');
   const hit = res.length ? res.filter(p => p.acierto).length / res.length : null;
   const esp = res.length ? res.reduce((a, p) => a + (p.prob || 0), 0) / res.length : null;
@@ -398,16 +399,17 @@ function vTrack() {
   ${kpi('Aciertos reales', hit == null ? '–' : pct(hit, false, 0), esp == null ? 'aún sin comprobar' : `el bot esperaba ${pct(esp, false, 0)}`, hit == null ? '' : hit >= esp ? 'var(--up)' : 'var(--dn)')}
   ${kpi('Resultado medio por operación', rm == null ? '–' : pct(rm, true, 2), 'después de costes', rm == null ? '' : rm >= 0 ? 'var(--up)' : 'var(--dn)')}</div>`;
   if (res.length) {
-    const grp = (key, title) => { const ks = [...new Set(res.map(p => p[key]))];
-      return `<div class="card" style="gap:12px"><h2>${title}</h2>${ks.map(k => { const r = res.filter(p => p[key] === k), a = r.filter(p => p.acierto).length / r.length, e = r.reduce((x, p) => x + (p.prob || 0), 0) / r.length;
-        return `<div class="col" style="gap:4px"><div class="row between sm"><b>${esc(k === 'L' ? 'Largos' : k === 'S' ? 'Cortos' : CLS[k] || k)}</b><span class="muted">${r.length} · aciertos <b style="color:${a >= e ? 'var(--up)' : 'var(--dn)'}">${pct(a, false, 0)}</b> (esperado ${pct(e, false, 0)})</span></div><div class="cmp"><i style="width:${a * 100}%;background:${a >= e ? 'var(--up)' : 'var(--dn)'}"></i><u style="left:${e * 100}%"></u></div></div>`; }).join('')}</div>`; };
-    h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por confianza')}${grp('dir', 'Largos y cortos')}</div>`;
+    const grp = (key, title, src = res) => { const ks = [...new Set(src.map(p => p[key]))].sort();
+      return `<div class="card" style="gap:12px"><h2>${title}</h2>${ks.map(k => { const r = src.filter(p => p[key] === k), a = r.filter(p => p.acierto).length / r.length, e = r.reduce((x, p) => x + (p.prob || 0), 0) / r.length;
+        return `<div class="col" style="gap:4px"><div class="row between sm"><b>${esc(k === 'L' ? 'Largos' : k === 'S' ? 'Cortos' : k === 'v1' ? 'Método anterior (v1)' : k === 'v2' ? 'Método actual (v2)' : CLS[k] || k)}</b><span class="muted">${r.length} · aciertos <b style="color:${a >= e ? 'var(--up)' : 'var(--dn)'}">${pct(a, false, 0)}</b> (esperado ${pct(e, false, 0)})</span></div><div class="cmp"><i style="width:${a * 100}%;background:${a >= e ? 'var(--up)' : 'var(--dn)'}"></i><u style="left:${e * 100}%"></u></div></div>`; }).join('')}</div>`; };
+    h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por confianza')}${grp('dir', 'Largos y cortos')}${new Set(allRes.map(p => p.metodo)).size > 1 ? grp('metodo', 'Método anterior frente al actual', allRes) : ''}</div>`;
   } else h += `<div class="banner" style="background:var(--bluebg);color:var(--blue)"><p>Todavía no se ha cumplido el plazo de ninguna predicción. ${CP ? 'Las de 1 hora se comprueban en la siguiente pasada del bot.' : 'Las primeras comprobaciones llegan al día siguiente de la primera foto.'}</p></div>`;
   const row = p => { const L = p.dir === 'L', r = p.rend_op;
     return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.fecha_vela).toLocaleString('es-ES', CP ? {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'} : {day: 'numeric', month: 'short'})} · ${p.conf === 'Experimental' ? '<span class="tag" style="padding:0 6px">exp.</span> ' : ''}${esc(p.senal)}</span></span>
       <span>${vpill({d: p.dir})}<br><span class="xs muted">⏱ ${esc(p.plazo)}</span></span>
       <span class="num">${p.estado === 'resuelta' ? `<span class="${p.acierto ? 'up' : 'dn'}" style="font-weight:700">${p.acierto ? '✓ Acierto' : '✗ Fallo'}</span>` : `<span class="xs muted">${p.velas_pasadas}/${p.velas_total} velas</span>`}<br><span class="${r >= 0 ? 'up' : 'dn'}">${pct(r, true, 1)}</span></span></button>`; };
   if (pend.length) h += `<div class="sec"><h2>En curso (${pend.length})</h2><p class="sm muted">Resultado provisional si cerraras hoy, ya con costes.</p><div class="list">${pend.slice().sort((a, b) => (b.velas_pasadas / b.velas_total) - (a.velas_pasadas / a.velas_total)).slice(0, 60).map(row).join('')}</div></div>`;
+  if (MET && TRK.predicciones.some(p => p.metodo !== MET)) h += `<p class="sm muted">Las predicciones del método anterior (v1, hasta el 29/11/2026 por la noche) se siguen comprobando para compararlas, pero no cuentan en los totales de arriba.</p>`;
   if (res.length) h += `<div class="sec"><h2>Comprobadas (${res.length})</h2><div class="list">${res.slice().reverse().slice(0, 60).map(row).join('')}</div></div>`;
   return h + `<p class="sm muted">Se acierta si el precio se movió en la dirección prevista al cumplirse el plazo. El resultado incluye comisiones (${pct(D.meta.costs.acciones, false, 1)} en acciones y ${pct(D.meta.costs.cripto, false, 1)} en cripto). Con pocas predicciones los porcentajes cambian mucho: hacen falta semanas para sacar conclusiones. Todas las predicciones están en <a href="https://github.com/submarineblue8-source/Projects/blob/main/tradebot/web/data/predicciones.csv" target="_blank" rel="noopener">predicciones.csv</a> (se abre con Excel).</p>`;
 }

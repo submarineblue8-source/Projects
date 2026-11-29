@@ -115,7 +115,8 @@ def attach(d, cls, interval, sent):
             d[col] = float("nan")
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()
-        vals = s.reindex(s.index.union(day - lag)).ffill(limit=4).reindex(day - lag)
+        days = (day - lag).unique()
+        vals = s.reindex(s.index.union(days)).ffill(limit=4).reindex(day - lag)
         d[col] = vals.to_numpy()
     return d
 
