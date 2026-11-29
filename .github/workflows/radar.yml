@@ -23,7 +23,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: tradebot
@@ -39,12 +39,18 @@ jobs:
         run: |
           set -o pipefail
           python main.py todo 2>&1 | tee web/data/ultimo_registro.txt
+      - name: Ejecutar el bot con velas de 1 hora (plazos cortos)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python main.py todo --intervalo 1h --reusar 2>&1 | tee web/data/ultimo_registro_1h.txt
       - name: Guardar los resultados para la web
         if: always()
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           git add web/data/latest.json web/data/ultimo_registro.txt
+          git add web/data/latest_1h.json web/data/ultimo_registro_1h.txt 2>/dev/null || true
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Radar: datos del $(date -u +%F) [skip netlify]"
           git pull --rebase

@@ -1,6 +1,9 @@
 {
 const RAW = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/main/tradebot/web/data/latest.json';
-const SOURCES = [RAW, 'data/latest.json'];
+const FILE = itv => itv === '1d' ? 'latest.json' : `latest_${itv}.json`;
+const SOURCES = itv => [RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
+const CACHE = {};
+let LOADING = false;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0 ? '+' : '') + (x * 100).toFixed(d).replace('.', ',') + ' %';
@@ -16,14 +19,16 @@ const I = {
 };
 
 let D = null;
-const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', grade: 'all', asset: null};
+const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', grade: 'all', asset: null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 const themeBtn = () => { $('#theme').innerHTML = dark() ? I.sun : I.moon; $('#theme').setAttribute('aria-label', dark() ? 'Modo día' : 'Modo noche'); };
 
 async function load() {
-  const got = await Promise.all(SOURCES.map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
+  if (CACHE[S.itv] !== undefined) { D = CACHE[S.itv]; return render(); }
+  LOADING = true; render();
+  const got = await Promise.all(SOURCES(S.itv).map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
   const ok = got.filter(Boolean).sort((a, b) => (b.meta.generated > a.meta.generated) - (b.meta.generated < a.meta.generated) || (a.meta.demo - b.meta.demo));
   D = ok[0] || null;
   if (D) {
@@ -36,9 +41,15 @@ async function load() {
       list.forEach((a, k) => a.rank = k + 1);
     }
   }
+  CACHE[S.itv] = D;
+  LOADING = false;
   render();
 }
 
+const HL = (c, h) => (D && D.meta.hlabels && D.meta.hlabels[c] && D.meta.hlabels[c][h]) || `${h} vela${h > 1 ? 's' : ''}`;
+const PL = () => D && D.meta.hlabels ? [...new Set(Object.values(D.meta.hlabels).flatMap(o => Object.values(o)))] : [];
+const plazoChips = () => `<div class="chips" role="group" aria-label="Plazo"><span class="sm muted" style="align-self:center">⏱ Plazo:</span>${[['all', 'Todos'], ...PL().map(l => [l, l])].map(([k, n]) => `<button class="chip" data-plazo="${esc(k)}" aria-pressed="${S.plazo === k}">${esc(n)}</button>`).join('')}</div>`;
+const U = () => S.itv === '1h' ? {r1: 'última hora', r5: '5 h', r20: '20 h', unit: 'horas'} : {r1: 'hoy', r5: '5 días', r20: '20 días', unit: 'días'};
 const inCls = c => S.cls === 'all' || S.cls === c;
 function spark(v, w = 100, h = 32) {
   if (!v || v.length < 2) return '';
@@ -177,7 +188,7 @@ function bigChart(v, i) {
   <polygon points="0,${h} ${pts.join(' ')} ${w},${h}" fill="url(#${id})"/>${sma}<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
-const bestRow = (c, id) => (D.byRule[c + '|' + id] || []).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
+const bestRow = (c, id, pl = 'all') => (D.byRule[c + '|' + id] || []).filter(r => pl === 'all' || HL(c, r.h) === pl).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
 const FAMS = ['Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
 function trendCard(t) {
   if (!t) return '';
@@ -193,7 +204,7 @@ function ruleRow(c, a, info) {
   return `<div class="rr ${on ? 'on' : ''}"><div class="row between wrapr" style="align-items:flex-start"><b>${esc(info.name)}</b><span class="tag ${on ? 'act' : ''}">${on ? 'Activa' : 'No activa'}</span></div>
   ${now ? `<p class="sm mono-ish">${esc(now)}</p>` : ''}
   <p class="sm muted">${esc(info.why)}</p>
-  ${b ? `<div class="row wrapr sm" style="gap:6px 10px"><span class="tag ${esc(b.nota)}">${esc(b.nota)}</span><span class="muted">${isAbs ? `Movimiento medio a ${b.h} vela${b.h > 1 ? 's' : ''}: ${pct(b.mean_OOS)}` : `Tras la señal, subió el ${pct(b.win_OOS, false, 0)} de las veces a ${b.h} vela${b.h > 1 ? 's' : ''} (normal ${pct(b.base_win_OOS, false, 0)})`}</span></div>` : ''}
+  ${b ? `<div class="row wrapr sm" style="gap:6px 10px"><span class="tag ${esc(b.nota)}">${esc(b.nota)}</span><span class="muted">${isAbs ? `Movimiento medio en ${HL(c, b.h)}: ${pct(b.mean_OOS)}` : `Tras la señal, subió el ${pct(b.win_OOS, false, 0)} de las veces en ${HL(c, b.h)} (normal ${pct(b.base_win_OOS, false, 0)})`}</span></div>` : ''}
   ${st && !isAbs ? `<p class="sm muted">En ${esc(a.symbol)}: subió el ${pct(st[1], false, 0)} de ${st[0]} veces, media ${pct(st[2], true)}</p>` : ''}
   <p class="xs muted">Fuente: ${esc(info.source)}</p></div>`;
 }
@@ -201,13 +212,13 @@ function ruleRow(c, a, info) {
 
 /* ---------- views ---------- */
 function vOpps() {
-  const all0 = D.opportunities.filter(o => inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
+  const all0 = D.opportunities.filter(o => (S.plazo === 'all' || HL(o.clase, o.horizonte) === S.plazo) && inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
     .sort((a, b) => (a.metrica === 'abs') - (b.metrica === 'abs') || b.score - a.score);
   const seen = new Map();
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
   const list = [...seen.values()];
   let h = `<div class="head"><h1>Oportunidades de hoy</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
-  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>`;
+  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que el bot no fuerce operaciones también es una señal.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
@@ -215,10 +226,10 @@ function vOpps() {
     const fam = (D.info[o.regla] || {}).family;
     return `<button class="card ${isAbs ? 'd-vol' : up ? 'd-up' : 'd-dn'}" data-asset="${esc(o.clase)}|${esc(o.activo)}">
       <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${price(o.precio)}</span></div><div class="xs muted mono">${rankTxt(a)}</div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
-      <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">${o.horizonte} vela${o.horizonte > 1 ? 's' : ''}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
+      <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">⏱ ${HL(o.clase, o.horizonte)}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
       <p class="sig">${fam ? famTag(fam) + ' ' : ''}${esc(o.senal)}</p>
       ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida, false, up ? 'c-up' : 'c-dn')}${pbar('Normal', o.prob_normal, true)}</div>`}
-      <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} a ${o.horizonte} vela${o.horizonte > 1 ? 's' : ''} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} en ${HL(o.clase, o.horizonte)} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
       ${o.extra.length ? `<p class="sm"><b>+${o.extra.length} señal${o.extra.length > 1 ? 'es' : ''} más:</b> <span class="muted">${esc(o.extra.slice(0, 3).map(x => x.senal).join(' · '))}${o.extra.length > 3 ? '…' : ''}</span></p>` : ''}
       <p class="sm muted">${o.casos.toLocaleString('es-ES')} casos históricos${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
     </button>`;
@@ -235,7 +246,7 @@ function tradeScore(a, mode) {
     const info = D.info[id];
     if (!info || info.metric !== 'ret') continue;
     if (mode === 'rev' && !['Reversión', 'Rachas'].includes(info.family)) continue;
-    const b = bestRow(a.clase, id);
+    const b = bestRow(a.clase, id, S.plazo);
     if (!b || !['Validada', 'Prometedora'].includes(b.nota) || !(b.neto_oos > 0)) continue;
     const w = (b.nota === 'Validada' ? 1 : .5) * Math.abs(b.mean_OOS || 0) / Math.sqrt(b.h);
     (b.direccion === 'alcista' ? L : Sh).push({id, info, b, w, st: a.rs && a.rs[id]});
@@ -252,19 +263,19 @@ function vRank() {
   const chip = (k, v, n) => `<button class="chip" data-${k}="${v}" aria-pressed="${S[k === 'rmode' ? 'rmode' : 'side'] === v}">${n}</button>`;
   let h = `<div class="head"><h1>${S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja.</p></div>
   <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}</div>
-  <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>`;
+  <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>${plazoChips()}`;
   if (!rows.length) return h + `<div class="empty">Hoy no hay ${S.rmode === 'rev' ? 'reversiones' : 'operaciones'} con ventaja demostrada${S.side !== 'both' ? ' en ese lado' : ''}. No forzar operaciones también es una decisión.</div>`;
   return h + `<div class="rlist">${rows.map(({a, t}, k) => {
-    const L = t.dir === 'L', b = t.top.b, isUp = L;
+    const L = t.dir === 'L', b = t.top.b, c = a.clase;
     const p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
     return `<button class="card rrow ${L ? 'd-up' : 'd-dn'}" data-asset="${esc(a.clase)}|${esc(a.symbol)}">
       <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum">${k + 1}</span>
       <div style="flex:1;display:flex;flex-direction:column;gap:8px">
         <div class="row between wrapr" style="align-items:flex-start"><div><div class="sym">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name && a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[a.clase]} ${rankTxt(a)}</div></div>
-        <span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></div>
+        <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${HL(c, b.h)}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></span></div>
         <div class="sbar" role="img" aria-label="Fuerza relativa ${Math.round(t.score / mx * 100)} %"><i class="${L ? 'up' : 'dn'}" style="width:${Math.max(6, t.score / mx * 100)}%"></i></div>
         <p class="sm"><b>${t.fav.length} señal${t.fav.length > 1 ? 'es' : ''} a favor</b>${t.con.length ? ` · <span class="muted">${t.con.length} en contra</span>` : ''} · ${famTag(t.top.info.family)} ${esc(t.top.info.name)}</p>
-        <p class="sm muted">Tras esta señal, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces a ${b.h} vela${b.h > 1 ? 's' : ''} (normal ${pct(base, false, 0)}) · rango habitual ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}</p>
+        <p class="sm muted">Tras esta señal, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)} (normal ${pct(base, false, 0)}) · rango habitual ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}</p>
         ${a.trend ? `<p class="xs muted">Tendencia actual: <span class="tp ${tcls(a.trend, 'nt')}">${esc(a.trend.label)}</span></p>` : ''}
       </div></div></button>`;
   }).join('')}</div><p class="sm muted">Cómo se calcula: cada señal activa que ha superado la validación y gana después de costes suma a favor del largo o del corto según lo que hizo el precio históricamente; pesan más las validadas y las de mayor rendimiento. Es una ordenación de probabilidades del pasado, no una recomendación.</p>`;
@@ -277,17 +288,17 @@ function vMarket() {
   return `<div class="head"><h1>Mercado</h1><p>Las ${D.assets.filter(a => a.clase === 'acciones').length} empresas de EE. UU. y las ${D.assets.filter(a => a.clase === 'cripto').length} criptomonedas que más valen, ordenadas de la 1 a la 100. Pulsa una para ver sus señales.</p></div>
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">Hoy</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num" title="Señales activas">Señ.</span></div>
+  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? '1 h' : 'Hoy'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num" title="Señales activas">Señ.</span></div>
   ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b><br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num"><span class="count ${a.signals.length ? 'on' : ''}">${a.signals.length}</span></span></button>`).join('')}</div>`;
 }
 
 const Z = (v, b) => Math.max(0, Math.min(100, (v - (b - .12)) / .24 * 100));
 function vStreaks() {
   const parts = Object.entries(D.streaks).filter(([c]) => inCls(c));
-  return `<div class="head"><h1>¿Tras varias velas rojas viene una verde?</h1><p>Probabilidad de que la siguiente vela sea verde según la racha anterior, medida en todos los activos. La línea negra marca la probabilidad normal; verde si la supera y rojo si queda por debajo (escala ampliada ±12 puntos): si la barra no se aleja claramente de ella, la racha no da ventaja.</p></div>
+  return `<div class="head"><h1>${S.itv === '1h' ? '¿Tras varias horas en rojo viene una verde?' : '¿Tras varios días en rojo viene uno verde?'}</h1><p>Probabilidad de que la siguiente vela sea verde según la racha anterior, medida en todos los activos. La línea negra marca la probabilidad normal; verde si la supera y rojo si queda por debajo (escala ampliada ±12 puntos): si la barra no se aleja claramente de ella, la racha no da ventaja.</p></div>
   ${parts.map(([c, t]) => `<div style="display:flex;flex-direction:column;gap:12px"><div class="row between"><h2>${CLS[c]}</h2><span class="sm muted">Normal: <span class="mono">${pct(t.base, false, 1)}</span> verdes</span></div>
   <div class="list">${t.rows.map(r => `<div class="st"><span>${r.n}${r.mas ? ' o más' : ''} ${r.n === 1 && !r.mas ? r.tipo.slice(0, -1) : r.tipo}</span><div class="t" role="img" aria-label="${pct(r.prob)} frente a ${pct(t.base)}"><i class="${r.prob > t.base + .005 ? 'g' : r.prob < t.base - .005 ? 'r' : 'n'}" style="width:${Z(r.prob, t.base)}%"></i><u style="left:${Z(t.base, t.base)}%;background:var(--ink)"></u></div><span class="num">${pct(r.prob, false, 1)}</span><span class="num hm sm muted">${r.casos.toLocaleString('es-ES')}</span></div>`).join('')}</div></div>`).join('')}
-  <p class="sm muted">Velas ${esc(D.meta.interval === '1d' ? 'diarias' : D.meta.interval)}. Para velas de 5 minutos o de 1 hora usa en tu ordenador: <span class="mono">python main.py rachas BTC-USD --intervalo 5m</span></p>`;
+  <p class="sm muted">Velas ${S.itv === '1h' ? 'de 1 hora: cada vela roja es una hora en negativo (por ejemplo, «1 roja» = los últimos 60 minutos en rojo)' : 'diarias'}. Para velas de 5 minutos usa en tu ordenador: <span class="mono">python main.py rachas BTC-USD --intervalo 5m</span></p>`;
 }
 
 function vRules() {
@@ -306,8 +317,8 @@ function vRules() {
     return `<div class="card rule"><div class="row between wrapr"><span class="row" style="gap:6px">${famTag(info.family)}<span class="tag">${CLS[best.clase]}</span></span><span class="tag ${esc(best.nota)}">${esc(best.nota)}</span></div>
     <h2>${esc(info.name)}</h2><p class="sm muted">${esc(info.why)}</p>
     <div class="kv"><div><span>Los datos dicen</span><b style="font-family:Geist,system-ui,sans-serif">${esc(best.direccion)}</b></div><div><span>${isAbs ? 'Movimiento medio' : 'Prob. de subida'}</span><b>${isAbs ? pct(best.mean_OOS) : pct(best.win_OOS, false, 0)}</b></div><div><span>${isAbs ? 'Casos' : 'Normal'}</span><b>${isAbs ? (best.n_ALL || 0).toLocaleString('es-ES') : pct(best.base_win_OOS, false, 0)}</b></div></div>
-    <details><summary>Ver por horizonte y fuente ›</summary><table class="mini"><tr><th>Velas</th><th>Nota</th><th>${isAbs ? 'Mov.' : 'Prob.'}</th><th>Medio</th><th>Neto</th><th>Casos</th></tr>
-    ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td>${r.h}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString('es-ES')}</td></tr>`).join('')}</table>
+    <details><summary>Ver por horizonte y fuente ›</summary><table class="mini"><tr><th>Plazo</th><th>Nota</th><th>${isAbs ? 'Mov.' : 'Prob.'}</th><th>Medio</th><th>Neto</th><th>Casos</th></tr>
+    ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td style="font-family:Geist,sans-serif">${HL(r.clase, r.h)}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString('es-ES')}</td></tr>`).join('')}</table>
     <p class="sm muted" style="margin-top:8px">Fuente: ${esc(info.source)}</p></details></div>`;
   }).join('')}</div>`;
 }
@@ -321,13 +332,13 @@ function vDrawer() {
     rows.sort((x, y) => order[x.nota] - order[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0));
     const b = rows[0], isAbs = info.metric === 'abs';
     return `<div class="card" style="gap:10px"><div>${famTag(info.family)}</div><div class="row between wrapr"><b>${esc(info.name)}</b>${b ? `<span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ''}</div><p class="sm muted">${esc(info.why)}</p>
-    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', b.win_OOS)}${pbar('Normal', b.base_win_OOS, true)}</div><span class="sm muted">A ${b.h} vela${b.h > 1 ? 's' : ''} · datos: ${esc(b.direccion)}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
-    ${b && isAbs ? `<span class="sm muted">A ${b.h} velas · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
+    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', b.win_OOS)}${pbar('Normal', b.base_win_OOS, true)}</div><span class="sm muted">En ${HL(c, b.h)} · datos: ${esc(b.direccion)}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
+    ${b && isAbs ? `<span class="sm muted">En ${HL(c, b.h)} · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
   <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Puesto ${a.rank} de ${D.assets.filter(x => x.clase === c).length}${a.cap ? ' · capitalización ' + fcap(a.cap) : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
-  <div><div class="big">${price(a.price)}</div><div class="chg mono sm"><span class="${cls(a.r1)}">${pct(a.r1, true)} hoy</span><span class="${cls(a.r5)}">${pct(a.r5, true)} 5 velas</span><span class="${cls(a.r20)}">${pct(a.r20, true)} 20 velas</span></div></div>
-  <div class="chart">${bigChart(a.spark, a.ind)}</div><p class="xs muted" style="margin-top:-12px">Últimas 90 velas · <span style="color:var(--blue)">- - -</span> media de 200</p>
+  <div><div class="big">${price(a.price)}</div><div class="chg mono sm"><span class="${cls(a.r1)}">${pct(a.r1, true)} ${U().r1}</span><span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
+  <div class="chart">${bigChart(a.spark, a.ind)}</div><p class="xs muted" style="margin-top:-12px">Últimas 90 ${U().unit} · <span style="color:var(--blue)">- - -</span> media de 200</p>
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Tendencia</span><b style="font-family:Geist,system-ui,sans-serif">${a.trend == null ? '–' : a.trend ? 'Alcista' : 'Bajista'}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
   ${trendCard(a.trend)}
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Indicadores clave</h2><p class="sm muted">Dónde está cada indicador ahora mismo y qué significa.</p><div class="meters">${keyMeters(a)}</div></div>
@@ -342,18 +353,19 @@ function render() {
   themeBtn();
   $('#cls').innerHTML = [['all', 'Todo'], ['acciones', 'Acciones'], ['cripto', 'Cripto']].map(([k, n]) => `<button data-cls="${k}" aria-pressed="${S.cls === k}">${n}</button>`).join('');
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${n}</button>`).join('');
-  if (!D) { $('#app').innerHTML = `<div class="empty pad">No se han podido cargar los datos. Comprueba la conexión y recarga.</div>`; return; }
+  const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días</button></div></div>`;
+  if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
-  $('#app').innerHTML = demo + ({opps: vOpps, rank: vRank, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab])();
+  $('#app').innerHTML = bar + demo + ({opps: vOpps, rank: vRank, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab])();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   document.body.style.overflow = S.asset ? 'hidden' : '';
   const g = new Date(D.meta.generated);
-  $('#stamp').textContent = `Actualizado el ${g.toLocaleString('es-ES', {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos`;
+  $('#stamp').textContent = `Actualizado el ${g.toLocaleString('es-ES', {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos`;
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-asset],[data-close],#theme');
+  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
   if (t.dataset.tab) { e.preventDefault(); S.tab = t.dataset.tab; S.asset = null; history.replaceState(null, '', '#' + S.tab); scrollTo(0, 0); }
@@ -361,6 +373,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.grade) S.grade = t.dataset.grade;
   else if (t.dataset.rmode) S.rmode = t.dataset.rmode;
   else if (t.dataset.side) S.side = t.dataset.side;
+  else if (t.dataset.plazo) S.plazo = t.dataset.plazo;
+  else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = CACHE[S.itv] || null; render(); return load(); } }
   else if (t.dataset.asset) S.asset = t.dataset.asset;
   else if (t.hasAttribute('data-close')) S.asset = null;
   render();

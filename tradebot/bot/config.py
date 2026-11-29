@@ -12,8 +12,22 @@ YEARS = 10                     # años de historia para velas diarias
 N_STOCKS = 100                 # las 100 acciones más valiosas
 N_CRYPTO = 100                 # las 100 criptomonedas más valiosas (sin stablecoins)
 
-# Horizontes (en velas) a los que se mide qué pasa después de cada señal
-HORIZONS = [1, 5, 10, 20]
+# Horizontes (en velas) a los que se mide qué pasa después de cada señal, con su plazo en tiempo real.
+# Las acciones cotizan 5 días por semana (~7 velas de 1 hora por día); la cripto, todos los días y a todas horas.
+HORIZONS = {
+    ("acciones", "1d"): [(1, "1 día"), (5, "1 semana"), (10, "2 semanas"), (20, "1 mes")],
+    ("cripto", "1d"): [(1, "1 día"), (7, "1 semana"), (14, "2 semanas"), (30, "1 mes")],
+    ("acciones", "1h"): [(1, "1 hora"), (4, "4 horas"), (7, "1 día"), (14, "2 días")],
+    ("cripto", "1h"): [(1, "1 hora"), (4, "4 horas"), (24, "1 día"), (72, "3 días")],
+}
+
+
+def horizons(cls, interval):
+    return [h for h, _ in HORIZONS.get((cls, interval), HORIZONS[(cls, "1d")])]
+
+
+def hlabels(cls, interval):
+    return {str(h): lab for h, lab in HORIZONS.get((cls, interval), HORIZONS[(cls, "1d")])}
 
 # Costes de ida y vuelta (comisión + spread + deslizamiento), en tanto por uno
 COSTS = {"acciones": 0.0020, "cripto": 0.0040}

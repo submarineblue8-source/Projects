@@ -102,8 +102,13 @@ def add_all(df, bars_per_year=252):
     df["ichi_a"] = ((tenkan + kijun) / 2).shift(26)
     df["ichi_b"] = ((h.rolling(52).max() + l.rolling(52).min()) / 2).shift(26)
     df["tenkan"], df["kijun"] = tenkan, kijun
-    df["aroon_up"] = 100 * h.rolling(26).apply(lambda x: x.argmax(), raw=True) / 25
-    df["aroon_dn"] = 100 * l.rolling(26).apply(lambda x: x.argmin(), raw=True) / 25
+    if len(df) >= 26:
+        from numpy.lib.stride_tricks import sliding_window_view as _sw
+        pad = np.full(25, np.nan)
+        df["aroon_up"] = np.concatenate([pad, _sw(h.to_numpy(), 26).argmax(axis=1) * 100 / 25])
+        df["aroon_dn"] = np.concatenate([pad, _sw(l.to_numpy(), 26).argmin(axis=1) * 100 / 25])
+    else:
+        df["aroon_up"] = df["aroon_dn"] = np.nan
     df["mom_3m"] = c.pct_change(max(bars_per_year // 4, 5))
     df["mom_12m"] = c.pct_change(bars_per_year)
     obv = (np.sign(c.diff().fillna(0)) * v).cumsum()

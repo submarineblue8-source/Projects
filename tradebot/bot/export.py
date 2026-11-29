@@ -164,7 +164,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
         op.append(row)
     payload = {
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
-                 "demo": demo, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": config.HORIZONS,
+                 "demo": demo, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": {c: config.horizons(c, interval) for c in prep}, "hlabels": {c: config.hlabels(c, interval) for c in prep},
                  "counts": {cls: len(v) for cls, v in prep.items()}},
         "opportunities": op, "assets": assets, "rules": rules, "ruleInfo": info, "streaks": streak_table(prep),
     }
@@ -183,6 +183,6 @@ def build(prep, graded, opps, universe, interval, demo=False):
 
     payload = clean(payload)
     WEB_DATA.mkdir(parents=True, exist_ok=True)
-    p = WEB_DATA / "latest.json"
+    p = WEB_DATA / ("latest.json" if interval == "1d" else f"latest_{interval}.json")
     p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return p

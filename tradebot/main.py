@@ -17,7 +17,7 @@ from bot import config, data, export, report, scanner, stats, universe
 
 def analyze(uni, dat, interval, demo=False):
     prep = stats.prepare(dat, interval)
-    graded = stats.study(prep)
+    graded = stats.study(prep, interval)
     opps = scanner.scan(prep, graded)
     n = {k: len(v) for k, v in dat.items()}
     meta = (f"Generado el {dt.datetime.now():%d/%m/%Y %H:%M} · velas {interval} · "
@@ -64,6 +64,7 @@ def main():
     ap.add_argument("ticker", nargs="?", default="BTC-USD")
     ap.add_argument("--intervalo", default=config.INTERVAL)
     ap.add_argument("--anios", type=int, default=config.YEARS)
+    ap.add_argument("--reusar", action="store_true", help="usa el universo ya calculado (para la pasada por horas)")
     a = ap.parse_args()
 
     if a.orden == "demo":
@@ -73,8 +74,10 @@ def main():
     if a.orden == "rachas":
         return rachas(a.ticker, a.intervalo)
     if a.orden in ("todo", "actualizar"):
-        print("Buscando las acciones y criptomonedas más valiosas…")
-        uni = universe.build()
+        uni = universe.load() if a.reusar else None
+        if not uni:
+            print("Buscando las acciones y criptomonedas más valiosas…")
+            uni = universe.build()
         print(f"{len(uni['acciones'])} acciones y {len(uni['cripto'])} criptomonedas. Descargando velas…")
         print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.")
         if a.orden == "actualizar":

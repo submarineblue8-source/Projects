@@ -23,7 +23,7 @@ def prepare(data, interval=config.INTERVAL):
         for sym, df in assets.items():
             d = add_all(df, bpy)
             entry = d["open"].shift(-1)  # se entra en la apertura de la vela siguiente
-            for h in config.HORIZONS:
+            for h in config.horizons(cls, interval):
                 d[f"fwd{h}"] = (d["close"].shift(-h) / entry - 1).replace([np.inf, -np.inf], np.nan)
             for r in RULES:
                 try:
@@ -61,14 +61,14 @@ def _summ(x, base_mean, base_win, metric):
                 edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
 
 
-def study(prep):
+def study(prep, interval=config.INTERVAL):
     rows = []
     for cls, assets in prep.items():
         if not assets:
             continue
         all_dates = pd.DatetimeIndex(sorted(set().union(*[d.index for d in assets.values()])))
         cut = all_dates[int(len(all_dates) * (1 - config.OOS_FRACTION))]
-        for h in config.HORIZONS:
+        for h in config.horizons(cls, interval):
             base = {}
             for part, sel in (("IS", lambda ix: ix < cut), ("OOS", lambda ix: ix >= cut), ("ALL", lambda ix: ix == ix)):
                 vals = np.concatenate([d.loc[sel(d.index), f"fwd{h}"].dropna().to_numpy() for d in assets.values()])
