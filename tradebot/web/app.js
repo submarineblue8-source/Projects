@@ -259,7 +259,7 @@ function sentCard() {
   }
   return `<div class="card" style="gap:12px"><div class="row between wrapr"><h2>Sentimiento del mercado</h2><span class="sm muted">0 = miedo extremo · 100 = codicia extrema</span></div><div class="g2 g4">${cells.join('')}</div>
   ${notes.length ? `<ul class="sm" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${notes.join('')}</ul>` : ''}
-  <p class="xs muted">«Compra cuando hay miedo» es una idea contraria: funciona a medio plazo de media, pero el miedo puede durar semanas y el precio seguir cayendo antes de girar. El bot lo mide con los mismos filtros que el resto de señales.</p></div>`;
+  <p class="xs muted">«Compra cuando hay miedo» es una idea muy popular, pero no siempre se cumple: el miedo puede durar semanas y el precio seguir cayendo antes de girar. Arriba tienes lo que pasó de verdad en el historial, medido con los mismos filtros que el resto de señales.</p></div>`;
 }
 
 /* ---------- views ---------- */
