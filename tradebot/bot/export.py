@@ -23,7 +23,7 @@ def _spark(close, n=90):
     v = close.dropna().to_numpy()[-n:]
     if len(v) == 0:
         return []
-    return [round(float(a), 6 if a < 1 else 2) for a in v]
+    return [float(f"{a:.6g}") for a in v]
 
 
 def streak_table(prep, max_len=8):
@@ -59,7 +59,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
             sigs = [r.id for r in RULES if bool(last.get("sig_" + r.id, False))]
             assets.append({
                 "clase": cls, "symbol": sym, "name": names.get(cls, {}).get(sym, sym), "cap": caps.get(cls, {}).get(sym, 0),
-                "price": _f(last.close, 6), "r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20),
+                "price": float(f"{float(last.close):.6g}"), "r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20),
                 "rsi": _f(last.rsi14, 1), "trend": bool(last.close > last.sma200) if not math.isnan(last.sma200) else None,
                 "nearHi": _f(last.near_hi), "atr": _f(last.atr_pct), "signals": sigs, "spark": _spark(d["close"]),
                 "date": d.index[-1].date().isoformat(),
@@ -76,8 +76,10 @@ def build(prep, graded, opps, universe, interval, demo=False):
              "why": r.why, "source": r.source} for r in RULES]
     op = []
     for _, r in opps.iterrows():
-        op.append({k: (_f(v) if isinstance(v, (float, np.floating)) else (v.item() if hasattr(v, "item") else v))
-                   for k, v in r.items() if k not in ("porque", "fuente")})
+        row = {k: (_f(v) if isinstance(v, (float, np.floating)) else (v.item() if hasattr(v, "item") else v))
+               for k, v in r.items() if k not in ("porque", "fuente")}
+        row["precio"] = float(f"{float(r.precio):.6g}")
+        op.append(row)
     payload = {
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
                  "demo": demo, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": config.HORIZONS,

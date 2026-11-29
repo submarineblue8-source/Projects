@@ -4,7 +4,7 @@ const SOURCES = [RAW, 'data/latest.json'];
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0 ? '+' : '') + (x * 100).toFixed(d).replace('.', ',') + ' %';
-const price = x => x == null ? '–' : x >= 1000 ? x.toLocaleString('es-ES', {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString('es-ES', {maximumFractionDigits: 2}) : x.toLocaleString('es-ES', {maximumSignificantDigits: 4});
+const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString('es-ES', {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString('es-ES', {maximumFractionDigits: 2}) : x.toLocaleString('es-ES', {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
 const TABS = [['opps', 'Oportunidades'], ['market', 'Mercado'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
@@ -59,19 +59,20 @@ const asset = (c, s) => D.assets.find(a => a.clase === c && a.symbol === s);
 
 /* ---------- views ---------- */
 function vOpps() {
-  const list = D.opportunities.filter(o => inCls(o.clase) && (S.grade === 'all' || o.nota === S.grade));
+  const list = D.opportunities.filter(o => inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
+    .sort((a, b) => (a.metrica === 'abs') - (b.metrica === 'abs') || b.score - a.score);
   let h = `<div class="head"><h1>Oportunidades de hoy</h1><p>Señales activas en la última vela que han demostrado ventaja en el historial. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
-  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>`;
+  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que el bot no fuerce operaciones también es una señal.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
     const dirTag = isAbs ? `<span class="tag">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'up' : 'dn'}">${up ? '↑ Alcista' : '↓ Bajista'}</span>`;
     return `<button class="card" data-asset="${esc(o.clase)}|${esc(o.activo)}">
       <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${price(o.precio)}</span></div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
-      <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">${o.horizonte} velas</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
+      <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">${o.horizonte} vela${o.horizonte > 1 ? 's' : ''}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
       <p class="sig">${esc(o.senal)}</p>
       ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida)}${pbar('Normal', o.prob_normal, true)}</div>`}
-      <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} a ${o.horizonte} velas · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} a ${o.horizonte} vela${o.horizonte > 1 ? 's' : ''} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
       <p class="sm muted">${o.casos.toLocaleString('es-ES')} casos históricos${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
     </button>`;
   }).join('')}</div>`;
@@ -129,7 +130,7 @@ function vDrawer() {
     rows.sort((x, y) => order[x.nota] - order[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0));
     const b = rows[0], isAbs = info.metric === 'abs';
     return `<div class="card" style="gap:10px"><div class="row between wrapr"><b>${esc(info.name)}</b>${b ? `<span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ''}</div><p class="sm muted">${esc(info.why)}</p>
-    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', b.win_OOS)}${pbar('Normal', b.base_win_OOS, true)}</div><span class="sm muted">A ${b.h} velas · datos: ${esc(b.direccion)}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
+    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', b.win_OOS)}${pbar('Normal', b.base_win_OOS, true)}</div><span class="sm muted">A ${b.h} vela${b.h > 1 ? 's' : ''} · datos: ${esc(b.direccion)}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
     ${b && isAbs ? `<span class="sm muted">A ${b.h} velas · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
