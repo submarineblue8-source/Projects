@@ -25,6 +25,12 @@ def analyze(uni, dat, interval, demo=False):
             f"{int(config.OOS_FRACTION * 100)} % final reservado para validar")
     path = report.build(graded, opps, meta)
     web = export.build(prep, graded, opps, uni, interval, demo=demo)
+    if not demo:
+        from bot import tracking
+        snap = tracking.snapshot(prep, graded, interval)
+        seg = tracking.evaluate(prep, interval)
+        if snap:
+            print(f"Foto del día guardada: {snap.name} · seguimiento: {seg}")
     val = graded[graded.nota == "Validada"]
     print(f"\nReglas con ventaja validada: {val[['clase', 'regla']].drop_duplicates().shape[0]}")
     print(f"Señales activas hoy: {len(opps)}")

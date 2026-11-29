@@ -3,6 +3,13 @@ const RAW = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/ma
 const FILE = itv => itv === '1d' ? 'latest.json' : `latest_${itv}.json`;
 const SOURCES = itv => [RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
 const CACHE = {};
+let TRK = undefined;
+async function loadTrack() {
+  const urls = [RAW.replace('latest.json', 'seguimiento.json'), 'data/seguimiento.json'];
+  const got = await Promise.all(urls.map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
+  TRK = got.filter(Boolean).sort((a, b) => (b.actualizado > a.actualizado) - (b.actualizado < a.actualizado))[0] || null;
+  render();
+}
 let LOADING = false;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,7 +17,7 @@ const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0
 const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString('es-ES', {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString('es-ES', {maximumFractionDigits: 2}) : x.toLocaleString('es-ES', {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
-const TABS = [['opps', 'Oportunidades'], ['rank', 'Ranking'], ['market', 'Mercado'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
+const TABS = [['opps', 'Oportunidades'], ['rank', 'Ranking'], ['market', 'Mercado'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
 const I = {
   sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -323,6 +330,35 @@ function verdictCard(a) {
   <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${esc(v.t.fav.slice(0, 3).map(x => x.info.name).join(' · '))}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
   <p class="xs" style="opacity:.8">Probabilidades del pasado, no una recomendación. Usa siempre un stop y arriesga poco por operación.</p></div>`;
 }
+
+function vTrack() {
+  if (TRK === undefined) { loadTrack(); return `<div class="empty">Cargando seguimiento…</div>`; }
+  const head = `<div class="head"><h1>¿Acierta el bot?</h1><p>Cada día se guarda una foto de las conclusiones (largo o corto, plazo y precio de entrada). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.</p></div>`;
+  if (!TRK || !TRK.total) return head + `<div class="empty">Aún no hay predicciones guardadas. La primera foto se guarda en la próxima ejecución del bot; las de 1 día se comprueban al día siguiente y las de 1 mes, a los 30 días.</div>`;
+  const preds = TRK.predicciones.filter(p => inCls(p.clase));
+  const res = preds.filter(p => p.estado === 'resuelta'), pend = preds.filter(p => p.estado === 'pendiente');
+  const hit = res.length ? res.filter(p => p.acierto).length / res.length : null;
+  const esp = res.length ? res.reduce((a, p) => a + (p.prob || 0), 0) / res.length : null;
+  const rm = res.length ? res.reduce((a, p) => a + p.rend_op, 0) / res.length : null;
+  const kpi = (lab, val, sub, col) => `<div class="kpi"><span class="muted xs">${lab}</span><b style="color:${col || 'var(--ink)'}">${val}</b><span class="xs muted">${sub || '&nbsp;'}</span></div>`;
+  let h = head + `<div class="g2 g4">${kpi('Predicciones guardadas', preds.length.toLocaleString('es-ES'), `${TRK.fotos.length} foto${TRK.fotos.length > 1 ? 's' : ''} desde el ${new Date(TRK.fotos[0]).toLocaleDateString('es-ES')}`)}
+  ${kpi('Ya comprobadas', res.length.toLocaleString('es-ES'), `${pend.length} pendientes`)}
+  ${kpi('Aciertos reales', hit == null ? '–' : pct(hit, false, 0), esp == null ? 'aún sin comprobar' : `el bot esperaba ${pct(esp, false, 0)}`, hit == null ? '' : hit >= esp ? 'var(--up)' : 'var(--dn)')}
+  ${kpi('Resultado medio por operación', rm == null ? '–' : pct(rm, true, 2), 'después de costes', rm == null ? '' : rm >= 0 ? 'var(--up)' : 'var(--dn)')}</div>`;
+  if (res.length) {
+    const grp = (key, title) => { const ks = [...new Set(res.map(p => p[key]))];
+      return `<div class="card" style="gap:12px"><h2>${title}</h2>${ks.map(k => { const r = res.filter(p => p[key] === k), a = r.filter(p => p.acierto).length / r.length, e = r.reduce((x, p) => x + (p.prob || 0), 0) / r.length;
+        return `<div class="col" style="gap:4px"><div class="row between sm"><b>${esc(k === 'L' ? 'Largos' : k === 'S' ? 'Cortos' : CLS[k] || k)}</b><span class="muted">${r.length} · aciertos <b style="color:${a >= e ? 'var(--up)' : 'var(--dn)'}">${pct(a, false, 0)}</b> (esperado ${pct(e, false, 0)})</span></div><div class="cmp"><i style="width:${a * 100}%;background:${a >= e ? 'var(--up)' : 'var(--dn)'}"></i><u style="left:${e * 100}%"></u></div></div>`; }).join('')}</div>`; };
+    h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por confianza')}${grp('dir', 'Largos y cortos')}</div>`;
+  } else h += `<div class="banner" style="background:var(--bluebg);color:var(--blue)"><p>Todavía no se ha cumplido el plazo de ninguna predicción. Las primeras comprobaciones llegan al día siguiente de la primera foto.</p></div>`;
+  const row = p => { const L = p.dir === 'L', r = p.rend_op;
+    return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.foto).toLocaleDateString('es-ES', {day: 'numeric', month: 'short'})} · ${esc(p.senal)}</span></span>
+      <span>${vpill({d: p.dir})}<br><span class="xs muted">⏱ ${esc(p.plazo)}</span></span>
+      <span class="num">${p.estado === 'resuelta' ? `<span class="${p.acierto ? 'up' : 'dn'}" style="font-weight:700">${p.acierto ? '✓ Acierto' : '✗ Fallo'}</span>` : `<span class="xs muted">${p.velas_pasadas}/${p.velas_total} velas</span>`}<br><span class="${r >= 0 ? 'up' : 'dn'}">${pct(r, true, 1)}</span></span></button>`; };
+  if (pend.length) h += `<div class="sec"><h2>En curso (${pend.length})</h2><p class="sm muted">Resultado provisional si cerraras hoy, ya con costes.</p><div class="list">${pend.slice().sort((a, b) => (b.velas_pasadas / b.velas_total) - (a.velas_pasadas / a.velas_total)).slice(0, 60).map(row).join('')}</div></div>`;
+  if (res.length) h += `<div class="sec"><h2>Comprobadas (${res.length})</h2><div class="list">${res.slice().reverse().slice(0, 60).map(row).join('')}</div></div>`;
+  return h + `<p class="sm muted">Se acierta si el precio se movió en la dirección prevista al cumplirse el plazo. El resultado incluye comisiones (${pct(D.meta.costs.acciones, false, 1)} en acciones y ${pct(D.meta.costs.cripto, false, 1)} en cripto). Con pocas predicciones los porcentajes cambian mucho: hacen falta semanas para sacar conclusiones.</p>`;
+}
 function vRank() {
   const rows = D.assets.filter(a => inCls(a.clase)).map(a => ({a, t: tradeScore(a, S.rmode)}))
     .filter(x => x.t.score > 0 && x.t.top && (S.side === 'both' || (S.side === 'L') === (x.t.dir === 'L')))
@@ -427,7 +463,7 @@ function render() {
   const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
-  $('#app').innerHTML = bar + demo + ({opps: vOpps, rank: vRank, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab])();
+  $('#app').innerHTML = (S.tab === 'track' ? '' : bar) + demo + ({opps: vOpps, rank: vRank, track: vTrack, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab])();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   document.body.style.overflow = S.asset ? 'hidden' : '';

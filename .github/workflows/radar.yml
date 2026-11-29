@@ -50,6 +50,7 @@ jobs:
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
           git add web/data/latest.json web/data/ultimo_registro.txt
+          git add web/data/historial web/data/seguimiento.json 2>/dev/null || true
           git add web/data/latest_1h.json web/data/ultimo_registro_1h.txt 2>/dev/null || true
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Radar: datos del $(date -u +%F) [skip netlify]"
