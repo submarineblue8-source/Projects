@@ -1,27 +1,27 @@
-$GEV: 1h data not available for startTime=1711546200 and endTime=1795984275. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795985936. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1795984275. The requested range must be within the last 730 days.
-$GEV: 1h data not available for startTime=1711546200 and endTime=1795984294. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795985936. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795985951. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1795984294. The requested range must be within the last 730 days.
-$GEV: 1h data not available for startTime=1711546200 and endTime=1795984295. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795985951. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1795985952. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1795984295. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1795985952. The requested range must be within the last 730 days.
+$UNI-USD: No data found, symbol may be delisted
 $HYPE-USD: No data found, symbol may be delisted
 
-1 Failed download:
-['HYPE-USD']: No data found, symbol may be delisted
-$SUI-USD: No data found, symbol may be delisted
-$MORPHO-USD: No data found, symbol may be delisted
-$UNI-USD: No data found, symbol may be delisted
+2 Failed downloads:
+['UNI-USD', 'HYPE-USD']: No data found, symbol may be delisted
 $TAO-USD: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
 $PEPE-USD: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
 
-5 Failed downloads:
-['SUI-USD', 'MORPHO-USD', 'UNI-USD', 'TAO-USD', 'PEPE-USD']: No data found, symbol may be delisted
+4 Failed downloads:
+['TAO-USD', 'SUI-USD', 'PEPE-USD', 'MORPHO-USD']: No data found, symbol may be delisted
 $STX-USD: No data found, symbol may be delisted
 $POL-USD: No data found, symbol may be delisted
 
