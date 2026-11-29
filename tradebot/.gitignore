@@ -1,5 +1,6 @@
 /data/*
 !/data/sentimiento/
+!/data/coingecko/
 /resultados/
 __pycache__/
 *.pyc

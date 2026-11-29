@@ -35,7 +35,9 @@ def _get(path, params):
         _last[0] = time.time()
         r = requests.get(BASE + path, params=params, headers=headers, timeout=40)
         if r.status_code == 429:
-            time.sleep(30 * (intento + 1))
+            if intento >= 2:
+                break
+            time.sleep(40 * (intento + 1))
             continue
         r.raise_for_status()
         return r.json()
@@ -51,6 +53,54 @@ def daily(cg_id, days=365):
     js = _get(f"/coins/{cg_id}/market_chart", {"vs_currency": "usd", "days": days, "interval": "daily",
                                                 "precision": "full"})
     return from_chart(js)
+
+
+CACHE = None  # se fija al importar config (abajo)
+
+
+def cached_daily(item):
+    """Velas diarias con caché en data/coingecko/<id>.csv (se guarda en el repositorio).
+
+    - Si la caché llega hasta ayer: no se llama a CoinGecko; el cierre provisional de hoy es el precio
+      actual que ya vino en el ranking (/coins/markets).
+    - Si faltan días: se piden solo esos días (una llamada).
+    - Si no hay caché: se descarga el año completo (solo la primera vez).
+    """
+    from . import config
+    cache_dir = config.DATA_DIR / "coingecko"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cid = item["cg_id"]
+    p = cache_dir / f"{cid}.csv"
+    today = pd.Timestamp.utcnow().tz_localize(None).normalize()
+    old = None
+    if p.exists():
+        try:
+            old = pd.read_csv(p, index_col=0, parse_dates=True)[["close", "volume"]]
+        except Exception:
+            old = None
+    if old is not None and len(old) and old.index[-1] >= today - pd.Timedelta(days=1):
+        closed = old
+    else:
+        gap = 365 if old is None or not len(old) else int((today - old.index[-1]).days) + 2
+        js = _get(f"/coins/{cid}/market_chart", {"vs_currency": "usd", "days": min(365, max(2, gap)),
+                                                 "interval": "daily", "precision": "full"})
+        new = from_chart(js)
+        if new is None:
+            return None
+        new = new[new.index < today][["close", "volume"]]
+        closed = new if old is None else pd.concat([old[~old.index.isin(new.index)], new]).sort_index()
+        closed = closed[closed.index >= today - pd.Timedelta(days=400)]
+        closed.to_csv(p)
+    df = closed[closed.index < today].copy()
+    ref = item.get("ref_price")
+    if ref:
+        df.loc[today] = [float(ref), float(item.get("volume_24h") or (df["volume"].iloc[-1] if len(df) else 0))]
+    df = df.sort_index()
+    df["open"] = df["close"].shift().fillna(df["close"])
+    df["high"] = df[["open", "close"]].max(axis=1)
+    df["low"] = df[["open", "close"]].min(axis=1)
+    df.index.name = "Date"
+    return df[["open", "high", "low", "close", "volume"]]
 
 
 def from_chart(js):

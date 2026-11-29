@@ -19,7 +19,7 @@ const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0
 const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString('es-ES', {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString('es-ES', {maximumFractionDigits: 2}) : x.toLocaleString('es-ES', {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
-const TABS = [['opps', 'Oportunidades'], ['rank', 'Ranking'], ['market', 'Mercado'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
+const TABS = [['opps', 'Oportunidades'], ['rank', 'Ranking'], ['market', 'Mercado'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
 const I = {
   sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -28,7 +28,7 @@ const I = {
 };
 
 let D = null;
-const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', grade: 'all', asset: null};
+const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', mh: '6 meses', grade: 'all', asset: null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -52,6 +52,7 @@ async function load() {
   }
   CACHE[S.itv] = D;
   LOADING = false;
+  if (MAC === undefined) loadMacro();
   render();
   if (!LIVE) pollLive();
 }
@@ -130,7 +131,7 @@ const NOW = {
   rotura_con_volumen: i => `Máximo de 20 velas ${price(i.dc20_hi)} · volumen ${nf(i.vol_z)} σ · OBV ${i.obv > i.obv_ma ? 'sobre' : 'bajo'} su media`,
 };
 
-const FAMC = {Sentimiento: 'pink', Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'amber'};
+const FAMC = {Macro: 'teal', Sentimiento: 'pink', Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'amber'};
 const famTag = f => `<span class="tag c-${FAMC[f] || 'blue'}">${esc(f)}</span>`;
 const mix = (v, p) => `color-mix(in srgb,var(--${v}) ${p}%,transparent)`;
 function meter(o) {
@@ -201,7 +202,7 @@ function bigChart(v, i) {
 }
 const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
 const bestRow = (c, id, pl = 'all') => (D.byRule[c + '|' + id] || []).filter(r => pl === 'all' || HL(c, r.h) === pl).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
-const FAMS = ['Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
+const FAMS = ['Macro', 'Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
 function trendCard(t, v) {
   if (!t) return '';
   const up = t.items.filter(x => x.state > 0).length, dn = t.items.filter(x => x.state < 0).length;
@@ -290,6 +291,7 @@ function liveStrip() {
 function patchLive() {
   const el = $('#live'); if (el) el.innerHTML = liveStrip();
   if (!D) return;
+  if (!document.querySelectorAll) return;
   const byKey = new Map(D.assets.map(a => [lvKey(a), a]));
   document.querySelectorAll('[data-lp]').forEach(n => { const a = byKey.get(n.dataset.lp); if (a) n.textContent = price(curPrice(a)); });
   document.querySelectorAll('[data-lc]').forEach(n => { const a = byKey.get(n.dataset.lc); if (!a) return; const x = lcTxt(a, n.dataset.long === '1'); n.textContent = x.t; n.className = x.c; });
@@ -309,6 +311,113 @@ async function pollLive() {
 setInterval(pollLive, 60000);
 setInterval(() => { if (LIVE) { const el = $('#live'); if (el) el.innerHTML = liveStrip(); } }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLive(); });
+
+/* ---------- macro ---------- */
+let MAC;
+async function loadMacro() {
+  MAC = 'loading';
+  const got = await Promise.all([RAW.replace('latest.json', 'macro.json'), 'data/macro.json'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
+  MAC = got.filter(Boolean).sort((a, b) => (b.actualizado > a.actualizado) - (b.actualizado < a.actualizado))[0] || null;
+  render();
+}
+function macroLine(L) {
+  if (!MAC || MAC === 'loading' || !MAC.regimen) return '';
+  const r = MAC.regimen, sc = MAC.puntuacion, s = `${sc > 0 ? '+' : ''}${sc}`;
+  const txt = r === 'neutral' ? 'neutral: ni empuja ni frena' : (r === 'a favor') === L ? `${r}: acompaña a esta operación` : `${r}: esta operación va contra el viento macro, más riesgo`;
+  return `<p class="xs" style="opacity:.92">🌐 <b>Macro ${s}</b> · ${txt}. <a href="#macro" data-tab="macro" style="color:inherit">Ver Macro</a></p>`;
+}
+const ptsTag = p => `<span class="mpt ${p > 0 ? 'up' : p < 0 ? 'dn' : 'nt'}">${p > 0 ? '+1 a favor' : p < 0 ? '−1 en contra' : '0 neutral'}</span>`;
+const regCol = r => r === 'a favor' ? 'var(--up)' : r === 'en contra' ? 'var(--dn)' : 'var(--amber)';
+const fmtV = (v, u, d = 2) => v == null ? '–' : u === '%' ? pct(v, true, 1) : nf(v, d) + (u ? ' ' + u : '');
+const bn = v => v == null ? '–' : (Math.abs(v) >= 1000 ? nf(v / 1000, 2) + ' bill. $' : nf(v, 0) + ' mil M$');
+const fdate = d => d ? new Date(d).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const mv = n => { const a = Math.abs(n), w = a === 1 ? (n > 0 ? 'subida' : 'bajada') : (n > 0 ? 'subidas' : 'bajadas'); return n === 0 ? 'sin cambios' : `${nf(a, 1)} ${w}`; };
+function scoreGauge(sc, max) {
+  const t = Math.max(-1, Math.min(1, sc / Math.max(4, max * .6))), ang = Math.PI * (1 - (t + 1) / 2);
+  const cx = 110, cy = 100, r = 80, x = cx + r * .82 * Math.cos(ang), y = cy - r * .82 * Math.sin(ang);
+  const seg = (a0, a1, col) => { const p = a => [cx + r * Math.cos(Math.PI * (1 - a)), cy - r * Math.sin(Math.PI * (1 - a))]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `<path d="M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}" stroke="var(--${col})" stroke-width="14" fill="none" stroke-linecap="butt"/>`; };
+  return `<svg viewBox="0 0 220 112" style="width:220px;max-width:100%" role="img" aria-label="Puntuación macro ${sc}">${seg(0, .33, 'dn')}${seg(.335, .665, 'amber')}${seg(.67, 1, 'up')}<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/></svg>`;
+}
+function bars(rows, fmt) {
+  if (!rows || !rows.length) return '';
+  const mx = Math.max(...rows.map(r => Math.abs(r[1]))) || 1;
+  return `<div class="mbars">${rows.map(([d, v]) => `<div title="${esc(fdate(d))}: ${esc(fmt(v))}"><i class="${v >= 0 ? 'up' : 'dn'}" style="height:${Math.max(3, Math.abs(v) / mx * 100)}%"></i></div>`).join('')}</div>`;
+}
+function vMacro() {
+  if (MAC === undefined) loadMacro();
+  if (MAC === undefined || MAC === 'loading') return `<div class="empty">Cargando datos macro…</div>`;
+  const head = `<div class="head"><h1>Macro</h1><p>El contexto que mueve a todo el mercado a la vez: cuánto dinero hay en el sistema, qué hará la Fed con los tipos, cómo van la inflación y el empleo, y si el crédito y el dólar acompañan. Si un activo cae y la macro acompaña, la caída tiene más papeletas de ser una oportunidad; si la macro va en contra, de seguir.</p></div>`;
+  if (!MAC) return head + `<div class="empty">Aún no hay datos macro. Se generan en la próxima ejecución diaria del bot.</div>`;
+  const M = MAC, F = M.fed || {}, sc = M.puntuacion, reg = M.regimen;
+  let h = head;
+  // veredicto
+  const comps = M.componentes || [];
+  const fav = comps.filter(c => c.puntos > 0), con = comps.filter(c => c.puntos < 0);
+  h += `<div class="card mverd" style="border-color:${regCol(reg)}"><div class="row wrapr" style="gap:18px;align-items:center">${scoreGauge(sc ?? 0, M.puntuacion_max || 10)}
+    <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px"><span class="xs muted" style="font-weight:600;letter-spacing:.03em">VIENTO MACRO HOY</span>
+    <span class="vbig" style="color:${regCol(reg)}">${reg === 'a favor' ? '↑ A favor' : reg === 'en contra' ? '↓ En contra' : '→ Neutral'}</span>
+    <span class="sm"><b>Puntuación ${sc > 0 ? '+' : ''}${sc ?? '–'}</b> <span class="muted">de −${M.puntuacion_max} a +${M.puntuacion_max} · ${fav.length} a favor · ${con.length} en contra</span></span>
+    ${fav.length ? `<span class="sm"><b class="up">A favor:</b> ${esc(fav.map(c => c.nombre).join(' · '))}</span>` : ''}
+    ${con.length ? `<span class="sm"><b class="dn">En contra:</b> ${esc(con.map(c => c.nombre).join(' · '))}</span>` : ''}</div>
+    <div style="width:220px;max-width:100%"><span class="xs muted">Puntuación histórica (8 indicadores con historial largo), 3 años</span><div style="height:60px">${spark((M.puntuacion_hist || []).map(x => x[1]), 220, 60)}</div></div></div></div>`;
+  // ¿caída + macro?
+  const H = M.historia || {};
+  const pick = (asset, g) => ((H[asset] || {}).filas || []).find(r => r.plazo === S.mh && r.grupo === g);
+  const gNow = reg === 'a favor' ? 'Caída de más del 10 % + macro a favor' : reg === 'en contra' ? 'Caída de más del 10 % + macro en contra' : 'Caída de más del 10 % + macro neutral';
+  const lines = ['^GSPC', 'BTC-USD'].map(a => { const r = pick(a, gNow), b = pick(a, 'Todos los meses'); return r ? `<li><b>${esc(H[a].nombre)}:</b> subió en ${S.mh} el <b>${pct(r.sube, false, 0)}</b> de las veces (normal ${pct(b ? b.sube : r.normal_sube, false, 0)}), resultado medio ${pct(r.media, true, 1)} y peor caso ${pct(r.peor, true, 0)} · ${r.n} meses, ~${r.independientes} periodos independientes</li>` : ''; }).join('');
+  if (lines) h += `<div class="banner" style="background:var(--bluebg);color:var(--ink);flex-direction:column;align-items:flex-start;gap:6px"><p><b>Tu idea, medida: comprar una caída de más del 10 % con la macro ${reg || 'como hoy'}.</b> Lo que pasó después en el historial:</p><ul class="sm" style="margin:0;padding-left:18px">${lines}</ul><p class="xs muted">Más abajo, la tabla completa. Con pocos periodos independientes, un porcentaje alto puede ser casualidad.</p></div>`;
+  // Fed
+  const nextM = (F.reuniones || []).find(d => new Date(d + 'T23:59:00') >= new Date());
+  const days = nextM ? Math.ceil((new Date(nextM) - new Date()) / 864e5) : null;
+  const path = F.camino || [];
+  const n0 = path[0];
+  const most = n0 ? Object.entries(n0.probs).sort((a, b) => b[1] - a[1])[0] : null;
+  const mvTxt = k => +k === 0 ? 'mantener' : (+k > 0 ? 'subir ' : 'bajar ') + Math.abs(+k) + ' pb';
+  const last = path.at(-1);
+  h += `<div class="sec"><h2>La Fed y los tipos de interés</h2><div class="grid">
+  <div class="card" style="gap:10px"><span class="xs muted">TIPO OFICIAL HOY</span><div class="big" style="font-size:30px">${F.suelo != null ? nf(F.suelo, 2) + '–' + nf(F.techo, 2) + ' %' : '–'}</div><span class="sm muted">Tipo efectivo ${F.efectivo != null ? nf(F.efectivo, 2) + ' %' : '–'}</span>
+   ${nextM ? `<span class="sm">Próxima decisión: <b>${fdate(nextM)}</b> (${days === 0 ? 'hoy' : days === 1 ? 'mañana' : 'en ' + days + ' días'})</span>` : ''}
+   ${most ? `<div class="kpi" style="gap:4px"><span class="xs muted">Lo que descuenta el mercado (futuros de la Fed)</span><b style="font-size:20px;color:${+most[0] > 0 ? 'var(--dn)' : +most[0] < 0 ? 'var(--up)' : 'var(--ink)'}">${pct(most[1], false, 0)} ${esc(mvTxt(most[0]))}</b><span class="xs muted">${Object.entries(n0.probs).map(([k, v]) => `${esc(mvTxt(k))} ${pct(v, false, 0)}`).join(' · ')}</span></div>` : ''}
+   ${F.kalshi ? `<div class="kpi" style="gap:4px"><span class="xs muted">Apuestas en ${esc(F.kalshi.fuente)} · ${esc(F.kalshi.evento || '')}</span>${F.kalshi.opciones.slice(0, 4).map(o => `<div class="row between sm"><span>${esc(o.opcion)}</span><b>${pct(o.prob, false, 0)}</b></div>`).join('')}</div>` : ''}
+  </div>
+  <div class="card" style="gap:10px"><h2 style="font-size:16px">Camino esperado de los tipos</h2>
+   ${path.length ? `<p class="sm muted">Calculado como hace la herramienta FedWatch de CME, con los futuros de fondos federales. ${last ? `En total, hasta ${fdate(last.fecha)} el mercado descuenta <b>${esc(mv(Math.round(last.acumulado_movimientos * 2) / 2))}</b> de 0,25 puntos.` : ''}</p>
+   <table class="mini"><tr><th>Reunión</th><th>Tipo esperado</th><th>Cambio</th><th>Acumulado</th></tr>${path.map(p => `<tr><td style="font-family:Geist,sans-serif">${fdate(p.fecha)}</td><td>${nf(p.tipo_esperado, 2)} %</td><td class="${p.cambio_pb > 2 ? 'dn' : p.cambio_pb < -2 ? 'up' : ''}">${p.cambio_pb > 0 ? '+' : ''}${nf(p.cambio_pb, 0)} pb</td><td>${esc(mv(Math.round(p.acumulado_movimientos * 2) / 2))}</td></tr>`).join('')}</table>`
+   : F.aprox_letras ? `<p class="sm">Sin futuros disponibles hoy. Aproximación con las letras del Tesoro frente al tipo oficial (en movimientos de 0,25):</p>${Object.entries(F.aprox_letras).map(([k, v]) => `<div class="row between sm"><span>${esc(k)}</span><b class="${v > .3 ? 'dn' : v < -.3 ? 'up' : ''}">${esc(mv(Math.round(v * 2) / 2))}</b></div>`).join('')}` : '<p class="sm muted">Sin datos.</p>'}
+   ${F.dots && F.dots.length ? `<p class="sm"><b>Previsión de la propia Fed</b> (mediana, fin de año): ${F.dots.map(d => `${d.anio}: ${nf(d.mediana, 2)} %`).join(' · ')}</p>` : ''}
+   <p class="xs muted">Subir tipos encarece el dinero y suele pesar sobre bolsa y cripto; bajarlos, lo contrario. Lo que mueve los precios es la sorpresa frente a lo descontado.</p></div>
+  </div></div>`;
+  // componentes
+  h += `<div class="sec"><h2>Los ${comps.length} indicadores del modelo</h2><p class="sm muted">Cada uno suma +1 si favorece comprar activos de riesgo, −1 si va en contra y 0 si es neutral. Reglas fijas y públicas, no opiniones.</p><div class="grid">${comps.map(c => `<div class="card" style="gap:8px"><div class="row between wrapr"><b>${esc(c.nombre)}</b>${ptsTag(c.puntos)}</div>
+    <div class="row between" style="align-items:flex-end"><span class="big" style="font-size:24px">${fmtV(c.valor, c.unidad)}</span><div style="width:120px;height:34px">${spark((c.hist || []).map(x => x[1]), 120, 34)}</div></div>
+    <p class="sm muted">${esc(c.porque)}</p><p class="xs muted">Fuente: ${esc(c.fuente)}</p></div>`).join('')}</div></div>`;
+  // liquidez, inflación, empleo
+  const L = M.liquidez || {}, I = M.inflacion || {}, E = M.empleo || {};
+  const kv = (lab, val, sub, col) => `<div class="row between sm" style="gap:10px"><span>${lab}${sub ? `<br><span class="xs muted">${sub}</span>` : ''}</span><b style="color:${col || 'inherit'};white-space:nowrap">${val}</b></div>`;
+  h += `<div class="sec"><div class="grid">
+  <div class="card" style="gap:8px"><h2 style="font-size:16px">Liquidez</h2><div class="row between" style="align-items:flex-end"><span class="big" style="font-size:26px">${bn(L.neta)}</span><span class="${cls(L.cambio_13s)} mono sm">${pct(L.cambio_13s, true, 1)} en 13 semanas</span></div><div style="height:50px">${spark((L.hist || []).map(x => x[1]), 300, 50)}</div>
+   ${kv('Balance de la Fed', bn(L.balance && L.balance.valor / 1000), fdate(L.balance && L.balance.fecha))}${kv('− Cuenta del Tesoro (TGA)', bn(L.tga && L.tga.valor / 1000))}${kv('− Repos inversos (RRP)', bn(L.rrp && L.rrp.valor))}${kv('Reservas de los bancos', bn(L.reservas && L.reservas.valor / 1000))}${kv('Masa monetaria M2, último año', pct(L.m2_anual, true, 1), '', L.m2_anual > 0 ? 'var(--up)' : 'var(--dn)')}
+   <p class="xs muted">Liquidez neta = balance de la Fed − cuenta del Tesoro − repos inversos: el dinero que de verdad circula por los mercados.</p></div>
+  <div class="card" style="gap:8px"><h2 style="font-size:16px">Inflación</h2>${kv('IPC general, último año', pct(I.ipc, false, 1))}${kv('IPC subyacente (sin energía ni alimentos)', pct(I.ipc_sub, false, 1), `últimos 3 meses anualizado: ${pct(I.ipc_sub_3m, false, 1)}`, I.ipc_sub_3m > I.ipc_sub ? 'var(--dn)' : 'var(--up)')}${kv('PCE subyacente (la que mira la Fed)', pct(I.pce_sub, false, 1), `3 meses anualizado: ${pct(I.pce_sub_3m, false, 1)}`)}${kv('Inflación esperada a 5 años', I.esperada_5a && I.esperada_5a.valor != null ? nf(I.esperada_5a.valor, 2) + ' %' : '–')}
+   <div style="height:50px">${spark(((I.hist_ipc_sub || {}).hist || []).map(x => x[1]), 300, 50)}</div><p class="xs muted">Objetivo de la Fed: 2 %. Si la de 3 meses va por encima de la anual, la inflación está acelerando.</p></div>
+  <div class="card" style="gap:8px"><h2 style="font-size:16px">Empleo y crecimiento</h2>${kv('Tasa de paro', E.paro && E.paro.valor != null ? nf(E.paro.valor, 1) + ' %' : '–', fdate(E.paro && E.paro.fecha))}${kv('Regla de Sahm', E.sahm && E.sahm.valor != null ? nf(E.sahm.valor, 2) : '–', '≥ 0,5 = señal de recesión', E.sahm && E.sahm.valor >= .5 ? 'var(--dn)' : 'var(--up)')}${kv('Peticiones semanales de paro', E.peticiones && E.peticiones.valor != null ? nf(E.peticiones.valor / 1000, 0) + ' mil' : '–')}${kv('PIB del trimestre en tiempo real (GDPNow)', E.gdpnow && E.gdpnow.valor != null ? nf(E.gdpnow.valor, 1) + ' %' : '–')}${kv('Probabilidad de recesión (modelo)', E.recesion && E.recesion.valor != null ? nf(E.recesion.valor, 1) + ' %' : '–')}${kv('Confianza del consumidor', E.consumidor && E.consumidor.valor != null ? nf(E.consumidor.valor, 1) : '–')}
+   ${E.nominas && E.nominas.length ? `<span class="xs muted">Empleos creados cada mes (miles), último año</span>${bars(E.nominas, v => nf(v, 0) + ' mil')}` : ''}</div>
+  </div></div>`;
+  // mercados
+  const MK = M.mercados || {}, MT = M.materias || {};
+  const mk = (k, lab, u = ' %') => MK[k] && MK[k].valor != null ? kv(lab, nf(MK[k].valor, 2) + u) : '';
+  h += `<div class="sec"><div class="grid"><div class="card" style="gap:8px"><h2 style="font-size:16px">Bonos, crédito y dólar</h2>${mk('DGS2', 'Bono a 2 años')}${mk('DGS10', 'Bono a 10 años')}${mk('T10Y2Y', 'Curva 10 años − 2 años', ' p. p.')}${mk('T10Y3M', 'Curva 10 años − 3 meses', ' p. p.')}${mk('DFII10', 'Tipo real a 10 años')}${mk('BAMLH0A0HYM2', 'Diferencial bonos basura', ' p. p.')}${mk('BAMLC0A0CM', 'Diferencial grado de inversión', ' p. p.')}${mk('NFCI', 'Condiciones financieras (NFCI)', '')}${mk('DTWEXBGS', 'Dólar amplio', '')}</div>
+  <div class="card" style="gap:8px"><h2 style="font-size:16px">Materias primas y volatilidad</h2>${Object.values(MT).map(x => `<div class="row between sm" style="gap:10px;align-items:center"><span style="flex:1">${esc(x.nombre)}</span><span style="width:80px;height:24px">${spark(x.hist.map(y => y[1]), 80, 24)}</span><b class="mono" style="width:80px;text-align:right">${nf(x.valor, 2)}</b><span class="mono ${cls(x.cambio_3m)}" style="width:70px;text-align:right">${pct(x.cambio_3m, true, 1)}</span></div>`).join('')}<p class="xs muted">Cambio de 3 meses. El cobre sube con el crecimiento y el oro con el miedo: si la relación cobre/oro cae, el mercado espera menos crecimiento.</p></div></div></div>`;
+  // historia
+  const hz = ['1 mes', '3 meses', '6 meses', '12 meses'];
+  h += `<div class="sec"><h2>¿Qué pasó después? Historial por viento macro</h2><p class="sm muted">Cada fila agrupa los cierres de mes con esa situación y mide qué hizo el precio en el plazo elegido. «Caída» = más de un 10 % por debajo del máximo del último año. La puntuación histórica usa los 8 indicadores con datos desde 2003, cada uno con el retraso con el que se publica.</p>
+  <div class="chips">${hz.map(k => `<button class="chip" data-mh="${k}" aria-pressed="${S.mh === k}">${k}</button>`).join('')}</div>
+  <div class="grid">${['^GSPC', 'BTC-USD'].filter(a => H[a]).map(a => `<div class="card" style="gap:8px"><h2 style="font-size:16px">${esc(H[a].nombre)} <span class="xs muted">desde ${fdate(H[a].desde)}</span></h2>
+    <table class="mini"><tr><th style="text-align:left">Situación</th><th>Sube</th><th>Media</th><th>Peor</th><th title="Meses · periodos independientes aproximados">Casos</th></tr>
+    ${H[a].filas.filter(r => r.plazo === S.mh).map(r => `<tr><td style="font-family:Geist,sans-serif;text-align:left">${esc(r.grupo)}</td><td class="${r.sube > r.normal_sube + .05 ? 'up' : r.sube < r.normal_sube - .05 ? 'dn' : ''}">${pct(r.sube, false, 0)}</td><td class="${cls(r.media)}">${pct(r.media, true, 1)}</td><td class="dn">${pct(r.peor, true, 0)}</td><td>${r.n} · ~${r.independientes}</td></tr>`).join('')}</table></div>`).join('')}</div>
+  <p class="xs muted">Lo que dicen los estudios: el S&P 500 subió de media en el año siguiente a la primera bajada de tipos, pero cuando hubo recesión cayó (Ned Davis Research, Carson Group, Goldman Sachs). Las correcciones del 10–20 % tardaron de media unos 8 meses en recuperarse (Invesco). Ninguna combinación garantiza no perder: en 2008 la Fed bajaba tipos y la bolsa siguió cayendo meses.</p></div>`;
+  return h + `<p class="sm muted">Datos: FRED (Reserva Federal de St. Louis), Yahoo Finance, CME (futuros de fondos federales)${F.kalshi ? ' y Kalshi' : ''}. Actualizado ${new Date(M.actualizado).toLocaleString('es-ES', {dateStyle: 'medium', timeStyle: 'short'})}.</p>`;
+}
 
 /* ---------- views ---------- */
 function vOpps() {
@@ -423,6 +532,7 @@ function verdictCard(a) {
   <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Tras su señal principal, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal${b.nef_ALL ? ` (${Math.round(b.nef_ALL).toLocaleString('es-ES')} periodos independientes)` : ''}. Variación habitual del precio: de ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
   <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${v.t.fav.slice(0, 3).map(x => esc(x.info.name) + (isContra(x) ? ' <span class="ctr">⟲ a contracorriente</span>' : '')).join(' · ')}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
   ${v.t.fav.some(isContra) ? `<p class="xs" style="opacity:.92">⟲ <b>A contracorriente:</b> la señal ${L ? 'es bajista' : 'es alcista'} en teoría, pero en los datos el precio hizo lo contrario después (${L ? 'rebotó' : 'corrigió'}). Por eso ${L ? 'compra' : 'vende'} cuando el gráfico ${L ? 'parece malo' : 'parece bueno'}.</p>` : ''}
+  ${macroLine(L)}
   <p class="xs" style="opacity:.8">Probabilidades del pasado, no una recomendación. Usa siempre un stop y arriesga poco por operación.</p></div>`;
 }
 
@@ -567,7 +677,7 @@ function render() {
   const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
-  $('#app').innerHTML = (S.tab === 'track' ? '' : bar) + demo + ({opps: vOpps, rank: vRank, track: vTrack, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab])();
+  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' ? '' : bar) + demo + ({opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab] || vOpps)();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   const lvEl = $('#live'); if (lvEl) lvEl.innerHTML = liveStrip();
@@ -577,7 +687,7 @@ function render() {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-asset],[data-close],#theme');
+  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
   if (t.dataset.tab) { e.preventDefault(); S.tab = t.dataset.tab; S.asset = null; history.replaceState(null, '', '#' + S.tab); scrollTo(0, 0); }
@@ -585,6 +695,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.grade) S.grade = t.dataset.grade;
   else if (t.dataset.rmode) S.rmode = t.dataset.rmode;
   else if (t.dataset.tm) S.tm = t.dataset.tm;
+  else if (t.dataset.mh) S.mh = t.dataset.mh;
   else if (t.dataset.side) S.side = t.dataset.side;
   else if (t.dataset.plazo) S.plazo = t.dataset.plazo;
   else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = CACHE[S.itv] || null; render(); return load(); } }

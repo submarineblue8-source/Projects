@@ -58,7 +58,8 @@ def top_crypto(n=config.N_CRYPTO):
             if sym in SKIP_CRYPTO or "usd" in sym or _is_stable(c):
                 continue
             out.append({"symbol": sym.upper(), "ticker": f"{sym.upper()}-USD", "name": c.get("name"), "cg_id": c.get("id"),
-                        "market_cap": c.get("market_cap") or 0, "ref_price": c.get("current_price")})
+                        "market_cap": c.get("market_cap") or 0, "ref_price": c.get("current_price"),
+                        "volume_24h": c.get("total_volume")})
         if len(out) >= n * 1.9:
             break
         time.sleep(2)

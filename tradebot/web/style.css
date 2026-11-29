@@ -194,3 +194,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @keyframes lpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 50%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .lfut{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.lf{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.ldot{animation:none}}
+.mpt{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.mpt.up{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}.mpt.dn{background:color-mix(in srgb,var(--dn) 14%,transparent);color:var(--dn)}.mpt.nt{background:var(--line);color:var(--muted)}
+.mverd{border-width:2px}
+.mbars{display:flex;align-items:flex-end;gap:3px;height:56px}.mbars>div{flex:1;height:100%;display:flex;align-items:flex-end}.mbars i{display:block;width:100%;border-radius:3px 3px 0 0}.mbars i.up{background:var(--up)}.mbars i.dn{background:var(--dn)}
+.mini td{white-space:nowrap}.mini td:first-child{white-space:normal}

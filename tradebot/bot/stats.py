@@ -29,7 +29,7 @@ def quality_bad(d):
 
 def prepare(data, interval=config.INTERVAL, sent=None):
     """Añade indicadores, sentimiento, amplitud de mercado, rendimientos futuros y señales de cada regla."""
-    from . import sentiment
+    from . import sentiment, macro
     if sent is None:
         sent = sentiment.load()
     out = {}
@@ -46,6 +46,7 @@ def prepare(data, interval=config.INTERVAL, sent=None):
         for sym, d in base.items():
             d["breadth"] = breadth.reindex(d.index).to_numpy()
             sentiment.attach(d, cls, interval, sent)
+            macro.attach(d, interval)
             entry = d["open"].shift(-1)  # se entra en la apertura de la vela siguiente
             new = {}
             for h in config.horizons(cls, interval):

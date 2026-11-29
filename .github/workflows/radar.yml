@@ -23,7 +23,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}   # opcional: clave Demo gratuita de CoinGecko
     defaults:
@@ -54,7 +54,7 @@ jobs:
           git add web/data/latest.json web/data/ultimo_registro.txt
           git add web/data/historial web/data/seguimiento.json 2>/dev/null || true
           git add web/data/historial_1h web/data/seguimiento_1h.json web/data/predicciones.csv 2>/dev/null || true
-          git add data/sentimiento 2>/dev/null || true
+          git add data/sentimiento data/coingecko web/data/macro.json 2>/dev/null || true
           git add web/data/latest_1h.json web/data/ultimo_registro_1h.txt 2>/dev/null || true
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Radar: datos del $(date -u +%F) [skip netlify]"

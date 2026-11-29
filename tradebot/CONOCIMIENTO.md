@@ -90,3 +90,28 @@ y otros que ven mejor resultado que comprar y mantener. Por eso el bot lo mide e
 - **Sesgo de supervivencia (no corregido).** El top 100 es el de hoy: las empresas que cayeron y no se recuperaron
   ya no están. Eso hace que «comprar tras una caída» parezca mejor de lo que es. La sección Seguimiento,
   que mide predicciones reales hacia delante, es la prueba que no tiene este sesgo.
+
+## Macro
+
+Puntuación de 10 indicadores (+1 a favor de comprar riesgo, −1 en contra, 0 neutral). Reglas en `bot/macro.py`.
+
+| Indicador | A favor | En contra | Fuente |
+|---|---|---|---|
+| Liquidez neta (balance Fed − TGA − RRP), 13 semanas | > +2 % | < −2 % | FRED |
+| Bono a 1 año − tipo oficial (lo que espera el mercado) | < −0,25 (bajadas) | > +0,25 (subidas) | FRED |
+| IPC subyacente | < 3 % y bajando | > 3,5 % o acelerando | FRED |
+| Regla de Sahm | < 0,3 | ≥ 0,5 | FRED (Claudia Sahm) |
+| Curva 10 años − 3 meses | > 0,5 | invertida o recién desinvertida | FRED |
+| Condiciones financieras (NFCI) | < −0,4 | > 0 | Fed de Chicago |
+| Dólar amplio, 3 meses | < −2 % | > +3 % | FRED |
+| Tipo real a 10 años, 3 meses | baja > 0,3 | sube > 0,3 | FRED |
+| Diferencial de bonos basura | < 4 y bajando | > 5,5 o +1 en 3 meses | ICE BofA vía FRED |
+| GDPNow | > 2 % | < 0,5 % | Fed de Atlanta |
+
+- Expectativas de la Fed por reunión: método FedWatch de CME con los futuros de fondos federales (ZQ);
+  probabilidades de Kalshi si su API responde; previsiones de la propia Fed (mediana del «dot plot»).
+- Cada dato se usa con su retraso de publicación (p. ej., el IPC ~45 días) para no mirar al futuro.
+- Estudio histórico del S&P 500 (desde 2003) y bitcoin: rentabilidad a 1, 3, 6 y 12 meses por viento macro y
+  tras caídas de más del 10 %, con muestras mensuales y periodos independientes aproximados.
+- Evidencia: tras la primera bajada de tipos la bolsa sube de media, pero cae si hay recesión (Ned Davis Research,
+  Carson Group, Goldman Sachs); las correcciones del 10–20 % tardan de media ~8 meses en recuperarse (Invesco).

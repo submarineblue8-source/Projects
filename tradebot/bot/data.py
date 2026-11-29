@@ -47,7 +47,7 @@ def _crypto_daily(yf, item, options, got, period, interval):
     import time
     from . import coingecko
     try:
-        cg = coingecko.daily(item["cg_id"])
+        cg = coingecko.cached_daily(item)
     except Exception as e:
         cg = None
         print(f"  {item['symbol']}: CoinGecko no responde ({type(e).__name__}); se usa Yahoo")

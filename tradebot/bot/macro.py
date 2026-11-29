@@ -1,0 +1,543 @@
+"""Macro: liquidez, tipos de interés, inflación, empleo, crédito, dólar y materias primas.
+
+Fuentes gratuitas y sin clave:
+- FRED (Reserva Federal de St. Louis), descarga CSV pública: fred.stlouisfed.org/graph/fredgraph.csv?id=SERIE
+- Yahoo Finance: S&P 500, bitcoin, futuros de fondos federales (ZQ), dólar, petróleo, oro, cobre, MOVE.
+- Kalshi (mercado de predicción regulado por la CFTC): probabilidades de la próxima decisión de la Fed.
+
+Cada indicador se puntúa +1 (viento a favor para comprar riesgo), 0 o -1 (en contra) con reglas
+fijas y explicadas. La suma es la «puntuación macro». Para el estudio histórico se reconstruye
+la puntuación de cada día usando solo datos que ya se habían publicado (retrasos de publicación).
+"""
+import datetime as dt
+import io
+import json
+import math
+
+import numpy as np
+import pandas as pd
+
+from . import config
+
+DIR = config.DATA_DIR / "macro"
+OUT = config.ROOT / "web" / "data" / "macro.json"
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"}
+
+# serie FRED -> (nombre, retraso de publicación en días)
+FRED = {
+    # Liquidez
+    "WALCL": ("Balance de la Fed (millones $)", 6),
+    "WTREGEN": ("Cuenta del Tesoro en la Fed, TGA (millones $)", 6),
+    "RRPONTSYD": ("Repos inversos de la Fed, RRP (miles de millones $)", 1),
+    "WRESBAL": ("Reservas de los bancos (millones $)", 6),
+    "M2SL": ("Masa monetaria M2 (miles de millones $)", 30),
+    # Tipos
+    "DFF": ("Tipo efectivo de fondos federales (%)", 1),
+    "DFEDTARU": ("Techo del rango objetivo de la Fed (%)", 1),
+    "DGS3MO": ("Letra a 3 meses (%)", 1),
+    "DGS6MO": ("Letra a 6 meses (%)", 1),
+    "DGS1": ("Bono a 1 año (%)", 1),
+    "DGS2": ("Bono a 2 años (%)", 1),
+    "DGS10": ("Bono a 10 años (%)", 1),
+    "T10Y2Y": ("Curva 10 años − 2 años (p. p.)", 1),
+    "T10Y3M": ("Curva 10 años − 3 meses (p. p.)", 1),
+    "DFII10": ("Tipo real a 10 años (%)", 1),
+    "T5YIE": ("Inflación esperada a 5 años (%)", 1),
+    "FEDTARMD": ("Mediana de previsiones de la Fed para fin de año (%)", 1),
+    # Inflación
+    "CPIAUCSL": ("IPC general (índice)", 45),
+    "CPILFESL": ("IPC subyacente (índice)", 45),
+    "PCEPILFE": ("PCE subyacente (índice)", 60),
+    # Empleo y crecimiento
+    "UNRATE": ("Tasa de paro (%)", 40),
+    "PAYEMS": ("Empleo no agrícola (miles)", 40),
+    "ICSA": ("Peticiones semanales de paro", 6),
+    "SAHMREALTIME": ("Regla de Sahm (p. p.)", 40),
+    "GDPNOW": ("Previsión del PIB en tiempo real, Fed de Atlanta (%)", 1),
+    "RECPROUSM156N": ("Probabilidad de recesión, modelo Chauvet-Piger (%)", 75),
+    "UMCSENT": ("Confianza del consumidor, U. de Michigan", 30),
+    # Crédito y condiciones financieras
+    "BAMLH0A0HYM2": ("Diferencial de bonos basura, high yield (p. p.)", 1),
+    "BAMLC0A0CM": ("Diferencial de bonos corporativos con grado de inversión (p. p.)", 1),
+    "NFCI": ("Índice de condiciones financieras de la Fed de Chicago", 7),
+    "DTWEXBGS": ("Índice amplio del dólar", 1),
+}
+YAHOO = {"^GSPC": "S&P 500", "BTC-USD": "Bitcoin", "DX-Y.NYB": "Índice del dólar (DXY)", "CL=F": "Petróleo WTI",
+         "GC=F": "Oro", "HG=F": "Cobre", "^MOVE": "Volatilidad de los bonos (MOVE)"}
+
+# Calendario oficial de reuniones de la Fed (federalreserve.gov, revisado el 12/11/2026).
+# Fecha = día del anuncio. La reunión del 27/10/2027 es de estrategia y no lleva decisión de tipos.
+FOMC = ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15",
+        "2027-11-17", "2028-01-26"]
+MONTH_CODE = "FGHJKMNQUVXZ"
+
+
+# ------------------------------------------------------------------ descarga
+def _fred(sid):
+    import requests
+    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, headers=UA, timeout=60)
+    r.raise_for_status()
+    df = pd.read_csv(io.StringIO(r.text), na_values=".")
+    df.columns = ["date", "v"]
+    s = pd.Series(pd.to_numeric(df["v"], errors="coerce").to_numpy(), index=pd.to_datetime(df["date"])).dropna()
+    return s.sort_index()
+
+
+def _save(name, s):
+    DIR.mkdir(parents=True, exist_ok=True)
+    s.rename("v").to_frame().to_csv(DIR / f"{name.replace('^', '_').replace('=', '_')}.csv")
+
+
+def _yahoo(tickers, period="max"):
+    import yfinance as yf
+    out = {}
+    for t in tickers:
+        try:
+            df = yf.download(t, period=period, interval="1d", auto_adjust=True, progress=False, threads=False)
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+            s = df["Close"].dropna()
+            if len(s):
+                s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+                out[t] = s.astype(float)
+        except Exception:
+            pass
+    return out
+
+
+def fed_futures():
+    """Precio de los futuros de fondos federales a 30 días (ZQ) de los próximos 16 meses."""
+    today = dt.date.today()
+    tick = {}
+    for k in range(16):
+        y, m = today.year + (today.month - 1 + k) // 12, (today.month - 1 + k) % 12 + 1
+        tick[f"ZQ{MONTH_CODE[m - 1]}{y % 100:02d}.CBT"] = (y, m)
+    got = _yahoo(list(tick), period="10d")
+    return {f"{y}-{m:02d}": float(100 - s.iloc[-1]) for t, (y, m) in tick.items() if (s := got.get(t)) is not None}
+
+
+def kalshi():
+    """Probabilidades de la próxima decisión de la Fed en Kalshi (si su API pública responde)."""
+    import requests
+    base = "https://api.elections.kalshi.com/trade-api/v2/events"
+    for series in ("KXFEDDECISION", "KXFED"):
+        try:
+            r = requests.get(base, params={"series_ticker": series, "status": "open", "with_nested_markets": "true"},
+                             headers=UA, timeout=30)
+            if not r.ok:
+                continue
+            evs = r.json().get("events", [])
+            if not evs:
+                continue
+            ev = sorted(evs, key=lambda e: e.get("strike_date") or e.get("close_time") or "9999")[0]
+            opts = []
+            for m in ev.get("markets", []):
+                p = m.get("last_price_dollars") or m.get("yes_bid_dollars")
+                p = float(p) if p not in (None, "") else (m.get("last_price") or m.get("yes_bid") or 0) / 100
+                opts.append({"opcion": m.get("yes_sub_title") or m.get("subtitle") or m.get("title"), "prob": round(p, 3)})
+            opts = [o for o in opts if o["opcion"]]
+            if opts:
+                return {"fuente": "Kalshi", "serie": series, "evento": ev.get("title"),
+                        "opciones": sorted(opts, key=lambda o: -o["prob"])[:6]}
+        except Exception:
+            continue
+    return None
+
+
+def update():
+    ok = 0
+    for sid in FRED:
+        try:
+            _save(sid, _fred(sid))
+            ok += 1
+        except Exception as e:
+            print(f"  Macro · FRED {sid}: no disponible ({type(e).__name__})")
+    for t, s in _yahoo(list(YAHOO)).items():
+        _save(t, s)
+    try:
+        fut = fed_futures()
+        (DIR / "futuros_fed.json").write_text(json.dumps(fut))
+    except Exception as e:
+        print(f"  Macro · futuros de la Fed: no disponibles ({type(e).__name__})")
+    try:
+        k = kalshi()
+        if k:
+            (DIR / "kalshi.json").write_text(json.dumps(k, ensure_ascii=False))
+    except Exception:
+        pass
+    print(f"  Macro: {ok} de {len(FRED)} series de FRED descargadas")
+
+
+def load():
+    out = {}
+    for name in list(FRED) + list(YAHOO):
+        p = DIR / f"{name.replace('^', '_').replace('=', '_')}.csv"
+        if p.exists():
+            try:
+                out[name] = pd.read_csv(p, index_col=0, parse_dates=True).iloc[:, 0].astype(float).dropna().sort_index()
+            except Exception:
+                pass
+    return out
+
+
+# ------------------------------------------------------------------ cálculos
+def _known(s, lag):
+    """Serie tal como se conocía cada día: se desplaza por el retraso de publicación y se rellena hacia delante."""
+    if s is None or s.empty:
+        return None
+    x = s.copy()
+    x.index = x.index + pd.Timedelta(days=lag)
+    return x[~x.index.duplicated(keep="last")]
+
+
+def daily_panel(S, start="2003-01-01"):
+    """Tabla diaria con cada indicador tal como se conocía ese día."""
+    idx = pd.date_range(start, pd.Timestamp.today().normalize(), freq="D")
+    cols = {}
+    for sid, (_, lag) in FRED.items():
+        k = _known(S.get(sid), lag)
+        if k is not None:
+            cols[sid] = k.reindex(k.index.union(idx)).ffill().reindex(idx)
+    for t in YAHOO:
+        k = _known(S.get(t), 1 if t not in ("^GSPC", "BTC-USD") else 0)
+        if k is not None:
+            cols[t] = k.reindex(k.index.union(idx)).ffill(limit=5).reindex(idx)
+    P = pd.DataFrame(cols, index=idx)
+    # liquidez neta = balance de la Fed − TGA − RRP (todo en miles de millones)
+    if {"WALCL", "WTREGEN"} <= set(P):
+        rrp = P["RRPONTSYD"].fillna(0) if "RRPONTSYD" in P else 0
+        P["liq"] = P["WALCL"] / 1000 - P["WTREGEN"] / 1000 - rrp
+    return P
+
+
+def _chg(s, days):
+    return s - s.shift(days)
+
+
+def _pct(s, days):
+    return s / s.shift(days) - 1
+
+
+def components(P):
+    """Cada indicador del modelo macro: valor diario y puntuación (+1, 0, −1)."""
+    C = {}
+
+    def add(key, name, value, score, why, src, unit=""):
+        C[key] = {"name": name, "value": value, "score": score, "why": why, "src": src, "unit": unit}
+
+    if "liq" in P:
+        ch = _pct(P["liq"], 91)
+        add("liquidez", "Liquidez neta de la Fed", ch,
+            np.select([ch > 0.02, ch < -0.02], [1, -1], 0),
+            "Balance de la Fed − cuenta del Tesoro − repos inversos, cambio en 13 semanas. Más liquidez suele empujar acciones y cripto.",
+            "FRED: WALCL, WTREGEN, RRPONTSYD", "%")
+    if {"DGS1", "DFF"} <= set(P):
+        sp = P["DGS1"] - P["DFF"]  # >0: el mercado espera subidas en 12 meses; <0: bajadas
+        add("fed", "Lo que espera el mercado de la Fed (12 meses)", sp,
+            np.select([sp < -0.25, sp > 0.25], [1, -1], 0),
+            "Bono a 1 año menos el tipo oficial: si está por debajo, el mercado espera bajadas (a favor); por encima, subidas (en contra).",
+            "FRED: DGS1, DFF", "p. p.")
+    if "CPILFESL" in P:
+        yoy = _pct(P["CPILFESL"], 365)
+        ann3 = (P["CPILFESL"] / P["CPILFESL"].shift(91)) ** 4 - 1
+        add("inflacion", "Inflación subyacente (IPC)", yoy,
+            np.select([(yoy < 0.03) & (ann3 < yoy), (yoy > 0.035) | (ann3 > yoy + 0.005)], [1, -1], 0),
+            "Bajando y por debajo del 3 %: la Fed tiene margen para bajar tipos. Alta o acelerando: tendrá que subirlos.",
+            "FRED: CPILFESL", "%")
+    if "SAHMREALTIME" in P:
+        s = P["SAHMREALTIME"]
+        add("empleo", "Regla de Sahm (empleo)", s, np.select([s < 0.3, s >= 0.5], [1, -1], 0),
+            "Sube cuando el paro empieza a crecer. A partir de 0,5 históricamente ha marcado el inicio de recesiones.",
+            "FRED: SAHMREALTIME (Claudia Sahm)", "p. p.")
+    if "T10Y3M" in P:
+        c = P["T10Y3M"]
+        was_inv = c.rolling(365, min_periods=30).min() < 0
+        add("curva", "Curva de tipos 10 años − 3 meses", c,
+            np.select([c < 0, (c >= 0) & was_inv, c > 0.5], [-1, -1, 1], 0),
+            "Invertida (negativa) o recién desinvertida tras estar invertida: históricamente precede a recesiones.",
+            "FRED: T10Y3M", "p. p.")
+    if "NFCI" in P:
+        n = P["NFCI"]
+        add("condiciones", "Condiciones financieras (Fed de Chicago)", n, np.select([n < -0.4, n > 0], [1, -1], 0),
+            "Negativo = crédito fácil y barato; positivo = condiciones más duras que la media.", "FRED: NFCI")
+    if "DTWEXBGS" in P:
+        d = _pct(P["DTWEXBGS"], 91)
+        add("dolar", "Dólar (3 meses)", d, np.select([d < -0.02, d > 0.03], [1, -1], 0),
+            "Un dólar que se debilita suele favorecer a la bolsa global y a la cripto; uno que se dispara, lo contrario.",
+            "FRED: DTWEXBGS", "%")
+    if "DFII10" in P:
+        r = _chg(P["DFII10"], 91)
+        add("tipo_real", "Tipo real a 10 años (3 meses)", r, np.select([r < -0.3, r > 0.3], [1, -1], 0),
+            "Si el tipo real cae, el dinero sin rentabilidad pesa menos y los activos de riesgo suben; si sube, lo contrario.",
+            "FRED: DFII10", "p. p.")
+    if "BAMLH0A0HYM2" in P:
+        h = P["BAMLH0A0HYM2"]
+        add("credito", "Diferencial de bonos basura", h,
+            np.select([(h < 4) & (_chg(h, 91) <= 0), (h > 5.5) | (_chg(h, 91) > 1)], [1, -1], 0),
+            "Lo que pagan de más las empresas con peor nota. Si se dispara, el mercado teme impagos.",
+            "FRED: BAMLH0A0HYM2 (ICE BofA)", "p. p.")
+    if "GDPNOW" in P:
+        g = P["GDPNOW"]
+        add("crecimiento", "PIB en tiempo real (GDPNow)", g, np.select([g > 2, g < 0.5], [1, -1], 0),
+            "Estimación de la Fed de Atlanta del crecimiento del trimestre en curso (anualizado).", "FRED: GDPNOW", "% anual")
+    return C
+
+
+HIST_KEYS = ["liquidez", "fed", "inflacion", "empleo", "curva", "condiciones", "dolar", "tipo_real"]
+
+
+def score_series(C, keys=HIST_KEYS):
+    """Puntuación macro diaria con los componentes que tienen historial largo (el crédito y el GDPNow, no)."""
+    cols = [pd.Series(C[k]["score"], index=C[k]["value"].index).where(C[k]["value"].notna()) for k in keys if k in C]
+    if not cols:
+        return None
+    M = pd.concat(cols, axis=1)
+    return M.sum(axis=1, min_count=max(4, len(cols) - 2))
+
+
+def regime(x):
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return None
+    return "a favor" if x >= 2 else "en contra" if x <= -2 else "neutral"
+
+
+# ------------------------------------------------------------------ expectativas de tipos
+def fed_path(fut, effr, upper):
+    """Probabilidades por reunión al estilo FedWatch (CME) a partir de los futuros ZQ.
+
+    El precio de cada mes = 100 − tipo medio esperado ese mes. En un mes con reunión el día d de N días,
+    tipo_tras = (medio_mes − d/N · tipo_antes) / (1 − d/N). Si el mes siguiente no tiene reunión,
+    su futuro da directamente el tipo tras la reunión.
+    """
+    if not fut or effr is None:
+        return None
+    out, before = [], float(effr)
+    meet = {m[:7]: pd.Timestamp(m) for m in FOMC if pd.Timestamp(m) >= pd.Timestamp.today().normalize()}
+    for ym, day in sorted(meet.items()):
+        if ym not in fut:
+            break
+        nxt = (day + pd.offsets.MonthBegin(1)).strftime("%Y-%m")
+        n = day.days_in_month
+        frac = (day.day) / n  # el nuevo tipo rige desde el día siguiente al anuncio
+        if nxt in fut and nxt not in meet:
+            after = fut[nxt]
+        elif frac < 0.97:
+            after = (fut[ym] - frac * before) / (1 - frac)
+        else:
+            after = fut.get(nxt, fut[ym])
+        move = after - before
+        k = move / 0.25
+        lo = math.floor(k)
+        p_hi = k - lo
+        probs = {int(lo): 1 - p_hi, int(lo) + 1: p_hi}
+        probs = {k2: round(v, 3) for k2, v in probs.items() if v > 0.005}
+        total = (after - effr) / 0.25
+        out.append({"fecha": day.date().isoformat(), "tipo_esperado": round(after, 3), "cambio_pb": round(move * 100, 1),
+                    "probs": {str(k2 * 25): v for k2, v in probs.items()},
+                    "acumulado_movimientos": round(total, 2),
+                    "techo_esperado": round(upper + round(total) * 0.25, 2) if upper is not None else None})
+        before = after
+    return out
+
+
+# ------------------------------------------------------------------ estudio histórico
+def study(P, C, score):
+    """¿Qué pasó después en el S&P 500 y en bitcoin según el viento macro y si venían de una caída?
+
+    Muestras mensuales (último día de cada mes) para no contar el mismo episodio muchas veces.
+    """
+    res = {}
+    for asset, name in (("^GSPC", "S&P 500"), ("BTC-USD", "Bitcoin")):
+        if asset not in P or score is None:
+            continue
+        px = P[asset].dropna()
+        m = px.resample("ME").last()
+        sc = score.reindex(px.index).ffill().resample("ME").last()
+        dd = (px / px.rolling(365, min_periods=200).max() - 1).resample("ME").last()
+        rows = []
+        for h, lab in ((1, "1 mes"), (3, "3 meses"), (6, "6 meses"), (12, "12 meses")):
+            fwd = m.shift(-h) / m - 1
+            df = pd.DataFrame({"r": fwd, "s": sc, "dd": dd}).dropna()
+            if df.empty:
+                continue
+            base = df["r"]
+            groups = {
+                "Todos los meses": df,
+                "Macro a favor": df[df.s >= 2],
+                "Macro neutral": df[(df.s > -2) & (df.s < 2)],
+                "Macro en contra": df[df.s <= -2],
+                "Caída de más del 10 % + macro a favor": df[(df.dd <= -0.10) & (df.s >= 2)],
+                "Caída de más del 10 % + macro neutral": df[(df.dd <= -0.10) & (df.s > -2) & (df.s < 2)],
+                "Caída de más del 10 % + macro en contra": df[(df.dd <= -0.10) & (df.s <= -2)],
+            }
+            for g, sub in groups.items():
+                if len(sub) == 0:
+                    continue
+                # muestras solapadas cuando h > 1: el número de periodos independientes es ~n/h
+                rows.append({"plazo": lab, "grupo": g, "n": int(len(sub)), "independientes": int(max(1, round(len(sub) / h))),
+                             "sube": round(float((sub.r > 0).mean()), 3), "media": round(float(sub.r.mean()), 4),
+                             "mediana": round(float(sub.r.median()), 4), "peor": round(float(sub.r.min()), 4),
+                             "mejor": round(float(sub.r.max()), 4), "normal_sube": round(float((base > 0).mean()), 3)})
+        res[asset] = {"nombre": name, "desde": str(m.index[0].date()), "filas": rows}
+    return res
+
+
+# ------------------------------------------------------------------ exportar
+def _last(s):
+    s = s.dropna() if s is not None else None
+    return (float(s.iloc[-1]), str(s.index[-1].date())) if s is not None and len(s) else (None, None)
+
+
+def _hist(s, n=156, step=7):
+    s = s.dropna() if s is not None else None
+    if s is None or s.empty:
+        return []
+    x = s.iloc[::-1].iloc[::step].iloc[::-1].iloc[-n:]
+    return [[str(i.date()), round(float(v), 4)] for i, v in x.items()]
+
+
+def build():
+    S = load()
+    if not S:
+        return None
+    P = daily_panel(S)
+    C = components(P)
+    score = score_series(C)
+    full = score_series(C, keys=list(C))
+    today = P.index[-1]
+
+    comp = []
+    for k, c in C.items():
+        v = c["value"].dropna()
+        if v.empty:
+            continue
+        sc = pd.Series(c["score"], index=c["value"].index)
+        comp.append({"key": k, "nombre": c["name"], "valor": round(float(v.iloc[-1]), 4), "unidad": c["unit"],
+                     "puntos": int(sc.loc[v.index[-1]]), "porque": c["why"], "fuente": c["src"],
+                     "hist": _hist(c["value"], 104, 7)})
+
+    def raw(sid):
+        v, d = _last(S.get(sid))
+        return {"valor": v, "fecha": d, "nombre": FRED.get(sid, (YAHOO.get(sid, sid),))[0]}
+
+    def yoy(sid, months=12):
+        s = S.get(sid)
+        if s is None or len(s) < months + 1:
+            return None
+        return round(float(s.iloc[-1] / s.iloc[-1 - months] - 1), 4)
+
+    def ann3(sid):
+        s = S.get(sid)
+        if s is None or len(s) < 4:
+            return None
+        return round(float((s.iloc[-1] / s.iloc[-4]) ** 4 - 1), 4)
+
+    effr, _ = _last(S.get("DFF"))
+    upper, _ = _last(S.get("DFEDTARU"))
+    fut = {}
+    try:
+        fut = json.loads((DIR / "futuros_fed.json").read_text())
+    except Exception:
+        pass
+    path = fed_path(fut, effr, upper)
+    approx = None
+    if not path and effr is not None:
+        approx = {k: round((v - effr) / 0.25, 2) for k, v in
+                  (("3 meses", _last(S.get("DGS3MO"))[0]), ("6 meses", _last(S.get("DGS6MO"))[0]),
+                   ("12 meses", _last(S.get("DGS1"))[0])) if v is not None}
+    kal = None
+    try:
+        kal = json.loads((DIR / "kalshi.json").read_text())
+    except Exception:
+        pass
+    sep = S.get("FEDTARMD")
+    dots = [{"anio": int(i.year), "mediana": round(float(v), 3)} for i, v in sep.items() if i.year >= today.year] if sep is not None else []
+
+    liq = P["liq"].dropna() if "liq" in P else None
+    def series_block(sid, transform=None, n=104, step=7):
+        s = S.get(sid)
+        if s is None:
+            return None
+        if transform == "yoy":
+            s = (s / s.shift(12) - 1).dropna()
+            step = 1
+            n = 36
+        return {"nombre": FRED.get(sid, (YAHOO.get(sid, sid),))[0], "ultimo": _last(s)[0], "fecha": _last(s)[1],
+                "hist": _hist(s, n, step)}
+
+    payems = S.get("PAYEMS")
+    nfp = [[str(i.date()), round(float(v))] for i, v in (payems.diff().dropna().iloc[-13:]).items()] if payems is not None else []
+    out = {
+        "actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+        "puntuacion": None if full is None or full.dropna().empty else int(full.dropna().iloc[-1]),
+        "puntuacion_max": len(C),
+        "regimen": regime(None if full is None or full.dropna().empty else float(full.dropna().iloc[-1])),
+        "puntuacion_hist": _hist(score, 156, 7) if score is not None else [],
+        "componentes": comp,
+        "fed": {"efectivo": effr, "techo": upper, "suelo": None if upper is None else upper - 0.25,
+                "reuniones": FOMC, "camino": path, "aprox_letras": approx, "kalshi": kal, "dots": dots,
+                "futuros": fut},
+        "liquidez": {"neta": None if liq is None or liq.empty else round(float(liq.iloc[-1]), 1),
+                     "cambio_13s": None if liq is None or len(liq) < 92 else round(float(liq.iloc[-1] / liq.iloc[-92] - 1), 4),
+                     "hist": _hist(liq, 156, 7), "balance": raw("WALCL"), "tga": raw("WTREGEN"), "rrp": raw("RRPONTSYD"),
+                     "reservas": raw("WRESBAL"), "m2_anual": yoy("M2SL")},
+        "inflacion": {"ipc": yoy("CPIAUCSL"), "ipc_sub": yoy("CPILFESL"), "ipc_sub_3m": ann3("CPILFESL"),
+                      "pce_sub": yoy("PCEPILFE"), "pce_sub_3m": ann3("PCEPILFE"), "esperada_5a": raw("T5YIE"),
+                      "hist_ipc_sub": series_block("CPILFESL", "yoy"), "hist_pce_sub": series_block("PCEPILFE", "yoy")},
+        "empleo": {"paro": raw("UNRATE"), "sahm": raw("SAHMREALTIME"), "peticiones": raw("ICSA"), "nominas": nfp,
+                   "gdpnow": raw("GDPNOW"), "recesion": raw("RECPROUSM156N"), "consumidor": raw("UMCSENT"),
+                   "hist_paro": series_block("UNRATE", n=60, step=1)},
+        "mercados": {k: raw(k) for k in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M", "DFII10", "BAMLH0A0HYM2", "BAMLC0A0CM",
+                                         "NFCI", "DTWEXBGS")},
+        "materias": {},
+        "historia": study(P, C, score),
+    }
+    for t in ("DX-Y.NYB", "CL=F", "GC=F", "HG=F", "^MOVE"):
+        s = S.get(t)
+        if s is not None and len(s) > 70:
+            out["materias"][t] = {"nombre": YAHOO[t], "valor": round(float(s.iloc[-1]), 4),
+                                  "cambio_3m": round(float(s.iloc[-1] / s.iloc[-64] - 1), 4), "hist": _hist(s, 104, 5)}
+    if "HG=F" in S and "GC=F" in S:
+        r = (S["HG=F"] / S["GC=F"]).dropna()
+        if len(r) > 70:
+            out["materias"]["cobre_oro"] = {"nombre": "Cobre / oro (×1000)", "valor": round(float(r.iloc[-1] * 1000), 4),
+                                            "cambio_3m": round(float(r.iloc[-1] / r.iloc[-64] - 1), 4),
+                                            "hist": [[d, v * 1000] for d, v in _hist(r, 104, 5)]}
+
+    def clean(o):
+        if isinstance(o, dict):
+            return {str(k): clean(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [clean(v) for v in o]
+        if isinstance(o, (np.integer,)):
+            return int(o)
+        if isinstance(o, (float, np.floating)):
+            return None if (math.isnan(o) or math.isinf(o)) else float(o)
+        return o
+
+    OUT.write_text(json.dumps(clean(out), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return OUT, P, score
+
+
+def attach(d, interval, cache={}):
+    """Añade a las velas de un activo la puntuación macro tal como se conocía cada día."""
+    if "score" not in cache:
+        try:
+            S = load()
+            P = daily_panel(S)
+            cache["score"] = score_series(components(P))
+        except Exception:
+            cache["score"] = None
+    sc = cache["score"]
+    if sc is None:
+        d["macro"] = np.nan
+        return d
+    day = d.index.normalize() - pd.Timedelta(days=0 if interval == "1d" else 1)
+    d["macro"] = sc.reindex(sc.index.union(day.unique())).ffill().reindex(day).to_numpy()
+    return d
+
+
+if __name__ == "__main__":
+    update()
+    r = build()
+    print(r[0] if r else "sin datos")

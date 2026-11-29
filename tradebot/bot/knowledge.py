@@ -239,6 +239,25 @@ RULES = [
          lambda d: d.breadth > 0.90,
          "Si prácticamente todo sube a la vez, quedan pocos compradores nuevos.",
          "Zweig (1986); Fosback (1976)"),
+
+    # ---------- Macro (liquidez, Fed, inflación, empleo, curva, crédito, dólar, tipo real) ----------
+    # «macro» es la puntuación macro del día (ver bot/macro.py), con los datos que ya se conocían.
+    Rule("macro_a_favor", "Macro a favor (puntuación ≥ +2)", "Macro", "sube", "ret",
+         lambda d: d.macro >= 2,
+         "Liquidez creciendo, Fed con margen para bajar tipos, inflación contenida y sin señales de recesión.",
+         "Ned Davis Research y Northern Trust sobre ciclos de bajadas de tipos; Fed de Chicago (NFCI); Sahm (2019)"),
+    Rule("macro_en_contra", "Macro en contra (puntuación ≤ −2)", "Macro", "baja", "ret",
+         lambda d: d.macro <= -2,
+         "Fed subiendo tipos o esperada al alza, liquidez cayendo, curva invertida o empleo empeorando.",
+         "Estrella y Mishkin (1998) sobre la curva de tipos; Sahm (2019)"),
+    Rule("caida_macro_a_favor", "Caída de más del 10 % con la macro a favor", "Macro", "sube", "ret",
+         lambda d: (d.close / d.close.rolling(252, min_periods=120).max() - 1 < -0.10) & (d.macro >= 2),
+         "La idea de comprar caídas cuando el contexto acompaña: correcciones sin recesión suelen recuperarse.",
+         "Invesco: recuperación media de 8 meses en correcciones del 10-20 %; estudios sobre bajadas de tipos sin recesión"),
+    Rule("caida_macro_en_contra", "Caída de más del 10 % con la macro en contra", "Macro", "baja", "ret",
+         lambda d: (d.close / d.close.rolling(252, min_periods=120).max() - 1 < -0.10) & (d.macro <= -2),
+         "Caídas con la Fed endureciendo o la economía girando suelen alargarse («no luches contra la Fed»).",
+         "Martin Zweig, 'Winning on Wall Street' (1986): «Don't fight the Fed»"),
 ]
 
 BY_ID = {r.id: r for r in RULES}

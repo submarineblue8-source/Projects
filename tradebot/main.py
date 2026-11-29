@@ -25,6 +25,14 @@ def analyze(uni, dat, interval, demo=False):
             f"{int(config.OOS_FRACTION * 100)} % final reservado para validar")
     path = report.build(graded, opps, meta)
     web = export.build(prep, graded, opps, uni, interval, demo=demo)
+    if interval == "1d" and not demo:
+        try:
+            from bot import macro
+            r = macro.build()
+            if r:
+                print(f"Macro: {r[0]}")
+        except Exception as e:
+            print(f"Macro: no se pudo generar ({type(e).__name__}: {e})")
     if not demo:
         from bot import tracking
         snap = tracking.snapshot(prep, graded, interval)
@@ -88,6 +96,9 @@ def main():
         print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.")
         from bot import sentiment
         sentiment.update()
+        if a.intervalo == "1d":
+            from bot import macro
+            macro.update()
         if a.orden == "actualizar":
             return
     uni = universe.load()
