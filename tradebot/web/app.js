@@ -19,7 +19,7 @@ const I = {
 };
 
 let D = null;
-const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', grade: 'all', asset: null};
+const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'swing', side: 'both', plazo: 'all', itv: '1d', grade: 'all', asset: null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -115,10 +115,12 @@ const NOW = {
   aroon_alcista: i => `Aroon arriba ${nf(i.aroon_up, 0)} / abajo ${nf(i.aroon_dn, 0)}`,
   maximos_crecientes: i => i.hh_hl ? 'Máximos y mínimos de 20 velas crecientes' : i.lh_ll ? 'Máximos y mínimos decrecientes' : 'Sin patrón claro de máximos y mínimos',
   minimos_decrecientes: i => i.lh_ll ? 'Máximos y mínimos de 20 velas decrecientes' : i.hh_hl ? 'Máximos y mínimos crecientes' : 'Sin patrón claro de máximos y mínimos',
+  swing_largo: i => `Precio ${i.close > i.sma200 ? 'sobre' : 'bajo'} la SMA200 · 3 meses ${pct(i.mom_3m, true)} · 12 meses ${pct(i.mom_12m, true)} · RSI(2) ${nf(i.rsi2, 0)} · ${streakTxt(i).toLowerCase()}`,
+  swing_corto: i => `Precio ${i.close > i.sma200 ? 'sobre' : 'bajo'} la SMA200 · 3 meses ${pct(i.mom_3m, true)} · 12 meses ${pct(i.mom_12m, true)} · RSI(2) ${nf(i.rsi2, 0)} · ${streakTxt(i).toLowerCase()}`,
   rotura_con_volumen: i => `Máximo de 20 velas ${price(i.dc20_hi)} · volumen ${nf(i.vol_z)} σ · OBV ${i.obv > i.obv_ma ? 'sobre' : 'bajo'} su media`,
 };
 
-const FAMC = {Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'pink'};
+const FAMC = {Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'pink'};
 const famTag = f => `<span class="tag c-${FAMC[f] || 'blue'}">${esc(f)}</span>`;
 const mix = (v, p) => `color-mix(in srgb,var(--${v}) ${p}%,transparent)`;
 function meter(o) {
@@ -189,7 +191,7 @@ function bigChart(v, i) {
 }
 const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
 const bestRow = (c, id, pl = 'all') => (D.byRule[c + '|' + id] || []).filter(r => pl === 'all' || HL(c, r.h) === pl).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
-const FAMS = ['Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
+const FAMS = ['Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
 function trendCard(t) {
   if (!t) return '';
   const up = t.items.filter(x => x.state > 0).length, dn = t.items.filter(x => x.state < 0).length;
@@ -255,15 +257,61 @@ function tradeScore(a, mode) {
   const fav = (dir === 'L' ? L : Sh).sort((x, y) => y.w - x.w), con = dir === 'L' ? Sh : L;
   return {score: Math.abs(sL - sS), dir, fav, con, top: fav[0]};
 }
+
+function swingSetup(a) {
+  const i = a.ind || {};
+  if (i.close == null || i.sma200 == null || i.mom_3m == null) return null;
+  const upT = i.close > i.sma200 && i.mom_3m > 0 && (i.mom_12m == null || i.mom_12m > 0);
+  const dnT = i.close < i.sma200 && i.mom_3m < 0 && (i.mom_12m == null || i.mom_12m < 0);
+  const pb = [];
+  if (upT) {
+    if (i.rsi2 < 20) pb.push(`RSI(2) en ${nf(i.rsi2, 0)} (sobreventa de pocos días)`);
+    if (i.rsi14 < 45) pb.push(`RSI(14) en ${nf(i.rsi14, 0)}`);
+    if (i.streak <= -2) pb.push(`${-i.streak} velas rojas seguidas`);
+    if (i.ema20 && i.close < i.ema20) pb.push(`por debajo de su media de 20 (${pct(i.close / i.ema20 - 1, true)})`);
+    return pb.length ? {dir: 'L', pb, rule: 'swing_largo'} : null;
+  }
+  if (dnT) {
+    if (i.rsi2 > 80) pb.push(`RSI(2) en ${nf(i.rsi2, 0)} (sobrecompra de pocos días)`);
+    if (i.rsi14 > 55) pb.push(`RSI(14) en ${nf(i.rsi14, 0)}`);
+    if (i.streak >= 2) pb.push(`${i.streak} velas verdes seguidas`);
+    if (i.ema20 && i.close > i.ema20) pb.push(`por encima de su media de 20 (${pct(i.close / i.ema20 - 1, true)})`);
+    return pb.length ? {dir: 'S', pb, rule: 'swing_corto'} : null;
+  }
+  return null;
+}
+function vSwing(head) {
+  if (S.itv !== '1d') return head + `<div class="empty">Este enfoque usa la tendencia de meses y entradas diarias. Cambia arriba a «1 día a 1 mes».</div>`;
+  const rows = D.assets.filter(a => inCls(a.clase)).map(a => ({a, s: swingSetup(a)})).filter(x => x.s && (S.side === 'both' || S.side === x.s.dir))
+    .map(x => { const t = tradeScore(x.a, 'best'), sup = t.dir === x.s.dir ? t.fav : [], on = x.a.signals.includes(x.s.rule), tr = x.a.trend ? Math.abs(x.a.trend.score) / (x.a.trend.n || 1) : 0;
+      return {...x, sup, on, sc: (on ? 2 : 0) + x.s.pb.length * .5 + tr + sup.reduce((q, y) => q + y.w * 100, 0)}; })
+    .sort((p, q) => q.sc - p.sc).slice(0, 40);
+  if (!rows.length) return head + `<div class="empty">Hoy ningún activo está en tendencia y a la vez en un retroceso. Es normal: el patrón aparece pocas veces y conviene esperarlo.</div>`;
+  return head + `<div class="rlist">${rows.map(({a, s, sup, on}, k) => {
+    const L = s.dir === 'L', c = a.clase, i = a.ind, b = bestRow(c, s.rule, S.plazo);
+    const p = b ? (L ? b.win_OOS : 1 - b.win_OOS) : null, base = b ? (L ? b.base_win_OOS : 1 - b.base_win_OOS) : null;
+    const ok = t => `<div class="tli"><span class="ic ${L ? 'up' : 'dn'}">✓</span><span>${t}</span></div>`;
+    return `<button class="card rrow ${L ? 'd-up' : 'd-dn'}" data-asset="${esc(c)}|${esc(a.symbol)}">
+      <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum">${k + 1}</span><div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="row between wrapr" style="align-items:flex-start"><div><div class="sym">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name && a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} ${rankTxt(a)}</div></div>
+      <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${b ? HL(c, b.h) : '1–4 semanas'}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></span></div>
+      <div>${ok(`<b>Tendencia de fondo ${L ? 'alcista' : 'bajista'}</b> <span class="muted sm">· 3 meses ${pct(i.mom_3m, true)} · 12 meses ${pct(i.mom_12m, true)} · ${pct(i.close / i.sma200 - 1, true)} frente a la media de 200</span>`)}
+      ${ok(`<b>${L ? 'Retroceso' : 'Rebote'} para entrar</b> <span class="muted sm">· ${esc(s.pb.join(' · '))}</span>`)}
+      ${sup.length ? ok(`<b>${sup.length} señal${sup.length > 1 ? 'es' : ''} con ventaja a favor</b> <span class="muted sm">· ${esc(sup.slice(0, 2).map(x => x.info.name).join(' · '))}</span>`) : ''}</div>
+      ${b ? `<p class="sm ${on ? '' : 'muted'}">${on ? '<b>Patrón completo activo.</b> ' : 'Patrón parcial. '}Cuando se dio el patrón completo, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)} (normal ${pct(base, false, 0)}) <span class="tag ${esc(b.nota)}">${esc(b.nota)}</span></p>` : ''}
+      </div></div></button>`;
+  }).join('')}</div><p class="sm muted">Enfoque swing: la tendencia de meses marca la dirección y el retroceso de pocos días marca el momento de entrada. Mantén la operación de días a semanas, con un stop definido (por ejemplo, bajo el último mínimo o a 2 ATR) y arriesgando una parte pequeña del capital. Son probabilidades del pasado, no recomendaciones.</p>`;
+}
 function vRank() {
   const rows = D.assets.filter(a => inCls(a.clase)).map(a => ({a, t: tradeScore(a, S.rmode)}))
     .filter(x => x.t.score > 0 && x.t.top && (S.side === 'both' || (S.side === 'L') === (x.t.dir === 'L')))
     .sort((x, y) => y.t.score - x.t.score).slice(0, 40);
   const mx = rows.length ? rows[0].t.score : 1;
   const chip = (k, v, n) => `<button class="chip" data-${k}="${v}" aria-pressed="${S[k === 'rmode' ? 'rmode' : 'side'] === v}">${n}</button>`;
-  let h = `<div class="head"><h1>${S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja.</p></div>
-  <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}</div>
+  let h = `<div class="head"><h1>${S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja.</p></div>
+  <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}</div>
   <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>${plazoChips()}`;
+  if (S.rmode === 'swing') return vSwing(h);
   if (!rows.length) return h + `<div class="empty">Hoy no hay ${S.rmode === 'rev' ? 'reversiones' : 'operaciones'} con ventaja demostrada${S.side !== 'both' ? ' en ese lado' : ''}. No forzar operaciones también es una decisión.</div>`;
   return h + `<div class="rlist">${rows.map(({a, t}, k) => {
     const L = t.dir === 'L', b = t.top.b, c = a.clase;

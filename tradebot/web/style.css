@@ -159,3 +159,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .tp{white-space:nowrap}
 @media(max-width:720px){.tp.hm{display:none}}
 .itv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:-8px}
+.c-green{color:var(--up)!important;background:var(--upbg)!important}
+.rrow .tli{border-top:0;padding:4px 0}

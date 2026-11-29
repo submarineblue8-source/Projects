@@ -180,6 +180,15 @@ RULES = [
          lambda d: (d.close > d.dc20_hi) & (d.obv > d.obv_ma) & (d.vol_z > 1),
          "El precio rompe y el volumen acompaña: rotura con más convicción.",
          "Joseph Granville, OBV (1963)"),
+    # ---------- Swing: tendencia de fondo + retroceso para entrar ----------
+    Rule("swing_largo", "Tendencia alcista de meses + retroceso diario", "Swing", "sube", "ret",
+         lambda d: (d.close > d.sma200) & (d.mom_3m > 0) & (d.mom_12m > 0) & ((d.rsi2 < 20) | (d.streak <= -3)) & (d.close < d.ema20),
+         "Opera a favor de la tendencia grande y entra cuando el precio retrocede unos días: comprar barato dentro de una subida.",
+         "Combinación de momentum temporal (Moskowitz, Ooi y Pedersen, 2012) y retroceso de Connors y Alvarez (2008)"),
+    Rule("swing_corto", "Tendencia bajista de meses + rebote diario", "Swing", "baja", "ret",
+         lambda d: (d.close < d.sma200) & (d.mom_3m < 0) & (d.mom_12m < 0) & ((d.rsi2 > 80) | (d.streak >= 3)) & (d.close > d.ema20),
+         "A favor de la tendencia bajista: vender (corto) cuando el precio rebota unos días dentro de una caída.",
+         "Momentum temporal negativo + rebote de corto plazo"),
     # ---------- Volumen ----------
     Rule("volumen_alto_subida", "Volumen muy alto en vela verde", "Volumen", "sube", "ret",
          lambda d: (d.vol_z > 2.5) & (d.ret1 > 0),
