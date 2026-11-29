@@ -1,0 +1,46 @@
+name: Radar · corto plazo (cada 2 horas)
+
+# Guarda cada 2 horas una foto de las conclusiones con velas de 1 hora
+# y comprueba las anteriores. Así medimos si las operaciones de 1 hora a 3 días aciertan.
+on:
+  schedule:
+    - cron: "41 */2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  corto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: tradebot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tradebot/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Ejecutar el bot con velas de 1 hora
+        run: |
+          set -o pipefail
+          python main.py todo --intervalo 1h 2>&1 | tee web/data/ultimo_registro_1h.txt
+      - name: Guardar los resultados
+        if: always()
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add web/data/latest_1h.json web/data/ultimo_registro_1h.txt 2>/dev/null || true
+          git add web/data/historial_1h web/data/seguimiento_1h.json web/data/predicciones.csv 2>/dev/null || true
+          git diff --cached --quiet && echo "Sin cambios" && exit 0
+          git commit -m "Radar: datos corto plazo $(date -u +'%F %H:%M') [skip netlify]"
+          git pull --rebase
+          git push

@@ -3,11 +3,13 @@ const RAW = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/ma
 const FILE = itv => itv === '1d' ? 'latest.json' : `latest_${itv}.json`;
 const SOURCES = itv => [RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
 const CACHE = {};
-let TRK = undefined;
-async function loadTrack() {
-  const urls = [RAW.replace('latest.json', 'seguimiento.json'), 'data/seguimiento.json'];
+const TRKS = {};
+async function loadTrack(m) {
+  const f = m === '1h' ? 'seguimiento_1h.json' : 'seguimiento.json';
+  TRKS[m] = 'loading';
+  const urls = [RAW.replace('latest.json', f), 'data/' + f];
   const got = await Promise.all(urls.map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
-  TRK = got.filter(Boolean).sort((a, b) => (b.actualizado > a.actualizado) - (b.actualizado < a.actualizado))[0] || null;
+  TRKS[m] = got.filter(Boolean).sort((a, b) => (b.actualizado > a.actualizado) - (b.actualizado < a.actualizado))[0] || null;
   render();
 }
 let LOADING = false;
@@ -26,7 +28,7 @@ const I = {
 };
 
 let D = null;
-const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', grade: 'all', asset: null};
+const S = {tab: (location.hash.slice(1) || 'opps'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', grade: 'all', asset: null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -332,16 +334,21 @@ function verdictCard(a) {
 }
 
 function vTrack() {
-  if (TRK === undefined) { loadTrack(); return `<div class="empty">Cargando seguimiento…</div>`; }
-  const head = `<div class="head"><h1>¿Acierta el bot?</h1><p>Cada día se guarda una foto de las conclusiones (largo o corto, plazo y precio de entrada). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.</p></div>`;
-  if (!TRK || !TRK.total) return head + `<div class="empty">Aún no hay predicciones guardadas. La primera foto se guarda en la próxima ejecución del bot; las de 1 día se comprueban al día siguiente y las de 1 mes, a los 30 días.</div>`;
+  const m = S.tm, CP = m === '1h';
+  const tchip = (v, n) => `<button class="chip" data-tm="${v}" aria-pressed="${m === v}">${n}</button>`;
+  const head = `<div class="head"><h1>¿Acierta el bot?</h1><p>${CP ? 'Cada 2 horas se guarda una foto de las conclusiones con velas de 1 hora (plazos de 1 hora a 3 días). Como a tan corto plazo casi ninguna señal cubre los costes, aquí se guardan también las <b>experimentales</b>: las que acertaron más de lo normal en el pasado aunque no lleguen a ganar tras comisiones. Mañana ya se sabe si acertaron.' : 'Cada día se guarda una foto de las conclusiones (largo o corto, plazo y precio de entrada). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.'}</p></div>
+  <div class="chips" role="group" aria-label="Plazo del seguimiento">${tchip('d', 'Diario · 1 día a 1 mes')}${tchip('1h', 'Corto plazo · 1 hora a 3 días')}</div>`;
+  if (TRKS[m] === undefined) loadTrack(m);
+  if (TRKS[m] === undefined || TRKS[m] === 'loading') return head + `<div class="empty">Cargando seguimiento…</div>`;
+  const TRK = TRKS[m];
+  if (!TRK || !TRK.total) return head + `<div class="empty">${CP ? 'Aún no hay predicciones de corto plazo. La primera foto se guarda en la próxima pasada del bot (cada 2 horas) y las de 1 hora se comprueban en la siguiente.' : 'Aún no hay predicciones guardadas. La primera foto se guarda en la próxima ejecución del bot; las de 1 día se comprueban al día siguiente y las de 1 mes, a los 30 días.'}</div>`;
   const preds = TRK.predicciones.filter(p => inCls(p.clase));
   const res = preds.filter(p => p.estado === 'resuelta'), pend = preds.filter(p => p.estado === 'pendiente');
   const hit = res.length ? res.filter(p => p.acierto).length / res.length : null;
   const esp = res.length ? res.reduce((a, p) => a + (p.prob || 0), 0) / res.length : null;
   const rm = res.length ? res.reduce((a, p) => a + p.rend_op, 0) / res.length : null;
   const kpi = (lab, val, sub, col) => `<div class="kpi"><span class="muted xs">${lab}</span><b style="color:${col || 'var(--ink)'}">${val}</b><span class="xs muted">${sub || '&nbsp;'}</span></div>`;
-  let h = head + `<div class="g2 g4">${kpi('Predicciones guardadas', preds.length.toLocaleString('es-ES'), `${TRK.fotos.length} foto${TRK.fotos.length > 1 ? 's' : ''} desde el ${new Date(TRK.fotos[0]).toLocaleDateString('es-ES')}`)}
+  let h = head + `<div class="g2 g4">${kpi('Predicciones guardadas', preds.length.toLocaleString('es-ES'), `${TRK.fotos.length} foto${TRK.fotos.length > 1 ? 's' : ''} desde el ${new Date(TRK.fotos[0].length > 10 ? TRK.fotos[0] + ':00Z' : TRK.fotos[0]).toLocaleDateString('es-ES')}`)}
   ${kpi('Ya comprobadas', res.length.toLocaleString('es-ES'), `${pend.length} pendientes`)}
   ${kpi('Aciertos reales', hit == null ? '–' : pct(hit, false, 0), esp == null ? 'aún sin comprobar' : `el bot esperaba ${pct(esp, false, 0)}`, hit == null ? '' : hit >= esp ? 'var(--up)' : 'var(--dn)')}
   ${kpi('Resultado medio por operación', rm == null ? '–' : pct(rm, true, 2), 'después de costes', rm == null ? '' : rm >= 0 ? 'var(--up)' : 'var(--dn)')}</div>`;
@@ -350,14 +357,14 @@ function vTrack() {
       return `<div class="card" style="gap:12px"><h2>${title}</h2>${ks.map(k => { const r = res.filter(p => p[key] === k), a = r.filter(p => p.acierto).length / r.length, e = r.reduce((x, p) => x + (p.prob || 0), 0) / r.length;
         return `<div class="col" style="gap:4px"><div class="row between sm"><b>${esc(k === 'L' ? 'Largos' : k === 'S' ? 'Cortos' : CLS[k] || k)}</b><span class="muted">${r.length} · aciertos <b style="color:${a >= e ? 'var(--up)' : 'var(--dn)'}">${pct(a, false, 0)}</b> (esperado ${pct(e, false, 0)})</span></div><div class="cmp"><i style="width:${a * 100}%;background:${a >= e ? 'var(--up)' : 'var(--dn)'}"></i><u style="left:${e * 100}%"></u></div></div>`; }).join('')}</div>`; };
     h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por confianza')}${grp('dir', 'Largos y cortos')}</div>`;
-  } else h += `<div class="banner" style="background:var(--bluebg);color:var(--blue)"><p>Todavía no se ha cumplido el plazo de ninguna predicción. Las primeras comprobaciones llegan al día siguiente de la primera foto.</p></div>`;
+  } else h += `<div class="banner" style="background:var(--bluebg);color:var(--blue)"><p>Todavía no se ha cumplido el plazo de ninguna predicción. ${CP ? 'Las de 1 hora se comprueban en la siguiente pasada del bot.' : 'Las primeras comprobaciones llegan al día siguiente de la primera foto.'}</p></div>`;
   const row = p => { const L = p.dir === 'L', r = p.rend_op;
-    return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.foto).toLocaleDateString('es-ES', {day: 'numeric', month: 'short'})} · ${esc(p.senal)}</span></span>
+    return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.fecha_vela).toLocaleString('es-ES', CP ? {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'} : {day: 'numeric', month: 'short'})} · ${p.conf === 'Experimental' ? '<span class="tag" style="padding:0 6px">exp.</span> ' : ''}${esc(p.senal)}</span></span>
       <span>${vpill({d: p.dir})}<br><span class="xs muted">⏱ ${esc(p.plazo)}</span></span>
       <span class="num">${p.estado === 'resuelta' ? `<span class="${p.acierto ? 'up' : 'dn'}" style="font-weight:700">${p.acierto ? '✓ Acierto' : '✗ Fallo'}</span>` : `<span class="xs muted">${p.velas_pasadas}/${p.velas_total} velas</span>`}<br><span class="${r >= 0 ? 'up' : 'dn'}">${pct(r, true, 1)}</span></span></button>`; };
   if (pend.length) h += `<div class="sec"><h2>En curso (${pend.length})</h2><p class="sm muted">Resultado provisional si cerraras hoy, ya con costes.</p><div class="list">${pend.slice().sort((a, b) => (b.velas_pasadas / b.velas_total) - (a.velas_pasadas / a.velas_total)).slice(0, 60).map(row).join('')}</div></div>`;
   if (res.length) h += `<div class="sec"><h2>Comprobadas (${res.length})</h2><div class="list">${res.slice().reverse().slice(0, 60).map(row).join('')}</div></div>`;
-  return h + `<p class="sm muted">Se acierta si el precio se movió en la dirección prevista al cumplirse el plazo. El resultado incluye comisiones (${pct(D.meta.costs.acciones, false, 1)} en acciones y ${pct(D.meta.costs.cripto, false, 1)} en cripto). Con pocas predicciones los porcentajes cambian mucho: hacen falta semanas para sacar conclusiones.</p>`;
+  return h + `<p class="sm muted">Se acierta si el precio se movió en la dirección prevista al cumplirse el plazo. El resultado incluye comisiones (${pct(D.meta.costs.acciones, false, 1)} en acciones y ${pct(D.meta.costs.cripto, false, 1)} en cripto). Con pocas predicciones los porcentajes cambian mucho: hacen falta semanas para sacar conclusiones. Todas las predicciones están en <a href="https://github.com/submarineblue8-source/Projects/blob/main/tradebot/web/data/predicciones.csv" target="_blank" rel="noopener">predicciones.csv</a> (se abre con Excel).</p>`;
 }
 function vRank() {
   const rows = D.assets.filter(a => inCls(a.clase)).map(a => ({a, t: tradeScore(a, S.rmode)}))
@@ -472,13 +479,14 @@ function render() {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-asset],[data-close],#theme');
+  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
   if (t.dataset.tab) { e.preventDefault(); S.tab = t.dataset.tab; S.asset = null; history.replaceState(null, '', '#' + S.tab); scrollTo(0, 0); }
   else if (t.dataset.cls) S.cls = t.dataset.cls;
   else if (t.dataset.grade) S.grade = t.dataset.grade;
   else if (t.dataset.rmode) S.rmode = t.dataset.rmode;
+  else if (t.dataset.tm) S.tm = t.dataset.tm;
   else if (t.dataset.side) S.side = t.dataset.side;
   else if (t.dataset.plazo) S.plazo = t.dataset.plazo;
   else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = CACHE[S.itv] || null; render(); return load(); } }

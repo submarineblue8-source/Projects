@@ -1,20 +1,36 @@
-"""Seguimiento: guarda cada día las conclusiones del bot y comprueba después si acertaron.
+"""Seguimiento: guarda las conclusiones del bot y comprueba después si acertaron.
 
-- Foto diaria: web/data/historial/AAAA-MM-DD.json con cada activo con conclusión Largo o Corto.
+- Velas diarias (plazos de 1 día a 1 mes): una foto al día en web/data/historial/AAAA-MM-DD.json.
+- Velas de 1 hora (plazos de 1 hora a 3 días): una foto en cada pasada (cada 2 horas) en
+  web/data/historial_1h/AAAA-MM-DDTHH.json. Como con velas de 1 hora casi ninguna señal supera
+  los costes, aquí también se guardan las señales «experimentales»: las que acertaron más de lo
+  normal en los datos de prueba aunque no lleguen a cubrir costes. Así medimos si mejoran.
 - Comprobación: cuando pasan las velas del plazo, se compara el precio de cierre con el de entrada.
-- Resumen: web/data/seguimiento.json, que lee la sección «Seguimiento» de la web.
+- Resumen para la web: seguimiento.json y seguimiento_1h.json.
+- Base de datos completa (para abrir con Excel): web/data/predicciones.csv.
 """
 import datetime as dt
 import json
 import math
 
 import numpy as np
+import pandas as pd
 
 from . import config
 from .knowledge import BY_ID
 
-HIST = config.ROOT / "web" / "data" / "historial"
-OUT = config.ROOT / "web" / "data" / "seguimiento.json"
+DATA = config.ROOT / "web" / "data"
+CSV = DATA / "predicciones.csv"
+
+
+def hist_dir(interval):
+    return DATA / ("historial" if interval == "1d" else f"historial_{interval}")
+
+
+def out_path(interval):
+    return DATA / ("seguimiento.json" if interval == "1d" else f"seguimiento_{interval}.json")
+
+
 ORDER = {"Validada": 0, "Prometedora": 1, "Sin evidencia": 2, "Pocos datos": 3}
 
 
@@ -26,12 +42,28 @@ def _num(x):
     return None if math.isnan(x) or math.isinf(x) else x
 
 
-def verdicts(prep, graded):
+def _clean(o):
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_clean(v) for v in o]
+    if isinstance(o, (np.bool_,)):
+        return bool(o)
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        o = float(o)
+        return None if (math.isnan(o) or math.isinf(o)) else round(o, 6)
+    return o
+
+
+def verdicts(prep, graded, interval="1d"):
     """Misma lógica que la conclusión de la web: solo cuentan señales con ventaja tras costes."""
     g = graded.copy()
     g["_o"] = g.nota.map(ORDER)
     g["_e"] = -g.edge_OOS.abs()
     best = {k: grp.iloc[0] for k, grp in g.sort_values(["_o", "_e"]).groupby(["clase", "regla"])}
+    intraday = interval != "1d"
     out = []
     for cls, assets in prep.items():
         for sym, d in assets.items():
@@ -41,22 +73,31 @@ def verdicts(prep, graded):
                 if rule.metric != "ret" or not bool(last.get("sig_" + rid, False)):
                     continue
                 b = best.get((cls, rid))
-                if b is None or b.nota not in ("Validada", "Prometedora") or not (b.neto_oos > 0):
+                if b is None:
                     continue
-                w = (1 if b.nota == "Validada" else .5) * abs(b.mean_OOS) / math.sqrt(b.h)
-                fav["L" if b.direccion == "alcista" else "S"].append((w, rid, b))
+                strong = b.nota in ("Validada", "Prometedora") and b.neto_oos > 0
+                exper = (intraday and b.nota in ("Validada", "Prometedora", "Sin evidencia")
+                         and b.d != 0 and np.sign(b.edge_OOS) == b.d)
+                if not (strong or exper):
+                    continue
+                w = (1 if b.nota == "Validada" and strong else .5 if strong else .2) * abs(b.mean_OOS) / math.sqrt(b.h)
+                fav["L" if b.direccion == "alcista" else "S"].append((w, rid, b, strong))
             sL, sS = sum(x[0] for x in fav["L"]), sum(x[0] for x in fav["S"])
             if not (sL or sS):
                 continue
             dirn = "L" if sL >= sS else "S"
             pro, con = sorted(fav[dirn], key=lambda x: -x[0]), fav["S" if dirn == "L" else "L"]
-            w, rid, b = pro[0]
-            val = sum(1 for x in pro if x[2].nota == "Validada")
-            conf = "Alta" if val >= 1 and len(pro) >= 2 and not con else "Media" if val >= 1 or len(pro) >= 2 else "Baja"
+            w, rid, b, _ = pro[0]
+            val = sum(1 for x in pro if x[2].nota == "Validada" and x[3])
+            if not any(x[3] for x in pro):
+                conf = "Experimental"
+            else:
+                conf = "Alta" if val >= 1 and len(pro) >= 2 and not con else "Media" if val >= 1 or len(pro) >= 2 else "Baja"
             win, base = _num(b.win_OOS), _num(b.base_win_OOS)
             out.append({
-                "clase": cls, "symbol": sym, "fecha_vela": d.index[-1].date().isoformat(), "precio": _num(last.close),
-                "dir": dirn, "h": int(b.h), "plazo": config.hlabels(cls, "1d").get(str(int(b.h)), f"{int(b.h)} velas"),
+                "clase": cls, "symbol": sym, "fecha_vela": (d.index[-1].date().isoformat() if not intraday
+                                                       else d.index[-1].strftime("%Y-%m-%dT%H:%M")), "precio": _num(last.close),
+                "dir": dirn, "h": int(b.h), "plazo": config.hlabels(cls, interval).get(str(int(b.h)), f"{int(b.h)} velas"),
                 "prob": (win if dirn == "L" else 1 - win) if win is not None else None,
                 "normal": (base if dirn == "L" else 1 - base) if base is not None else None,
                 "conf": conf, "senal": BY_ID[rid].name, "a_favor": len(pro), "en_contra": len(con),
@@ -66,23 +107,26 @@ def verdicts(prep, graded):
 
 
 def snapshot(prep, graded, interval):
-    if interval != "1d":
+    if interval not in ("1d", "1h"):
         return None
-    items = verdicts(prep, graded)
-    HIST.mkdir(parents=True, exist_ok=True)
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    p = HIST / f"{today}.json"
-    p.write_text(json.dumps({"fecha": today, "intervalo": interval, "items": items}, ensure_ascii=False, separators=(",", ":")),
-                 encoding="utf-8")
+    items = verdicts(prep, graded, interval)
+    hd = hist_dir(interval)
+    hd.mkdir(parents=True, exist_ok=True)
+    now = dt.datetime.now(dt.timezone.utc)
+    stamp = now.date().isoformat() if interval == "1d" else now.strftime("%Y-%m-%dT%H")
+    p = hd / f"{stamp}.json"
+    p.write_text(json.dumps(_clean({"fecha": stamp, "intervalo": interval, "items": items}), ensure_ascii=False,
+                            separators=(",", ":")), encoding="utf-8")
     return p
 
 
 def evaluate(prep, interval):
     """Comprueba todas las fotos guardadas contra los precios actuales."""
-    if interval != "1d" or not HIST.exists():
+    hd = hist_dir(interval)
+    if interval not in ("1d", "1h") or not hd.exists():
         return None
     preds = []
-    for f in sorted(HIST.glob("*.json")):
+    for f in sorted(hd.glob("*.json")):
         try:
             snap = json.loads(f.read_text(encoding="utf-8"))
         except Exception:
@@ -91,7 +135,7 @@ def evaluate(prep, interval):
             d = prep.get(it["clase"], {}).get(it["symbol"])
             rec = dict(it, foto=snap["fecha"], estado="sin datos")
             if d is not None:
-                idx = d.index.searchsorted(np.datetime64(it["fecha_vela"]), side="right") - 1
+                idx = int(d.index.searchsorted(pd.Timestamp(it["fecha_vela"]), side="right")) - 1
                 if idx >= 0:
                     entry = float(d["close"].iloc[idx])
                     sign = 1 if it["dir"] == "L" else -1
@@ -100,13 +144,13 @@ def evaluate(prep, interval):
                     if end < len(d):
                         ex = float(d["close"].iloc[end])
                         r = ex / entry - 1
-                        rec.update(estado="resuelta", salida=ex, fecha_salida=d.index[end].date().isoformat(),
+                        rec.update(estado="resuelta", salida=ex, fecha_salida=d.index[end].strftime("%Y-%m-%d" if interval == "1d" else "%Y-%m-%dT%H:%M"),
                                    rend=r, rend_op=sign * r - cost, acierto=bool(sign * r > 0))
                     else:
                         cur = float(d["close"].iloc[-1])
                         r = cur / entry - 1
                         rec.update(estado="pendiente", actual=cur, rend=r, rend_op=sign * r - cost,
-                                   velas_pasadas=len(d) - 1 - idx, velas_total=it["h"])
+                                   velas_pasadas=int(len(d) - 1 - idx), velas_total=it["h"])
             preds.append(rec)
     res = [p for p in preds if p["estado"] == "resuelta"]
 
@@ -121,24 +165,30 @@ def evaluate(prep, interval):
     groups = {}
     for key in ("plazo", "conf", "clase", "dir"):
         groups[key] = {k: agg([r for r in res if r.get(key) == k]) for k in sorted({r.get(key) for r in res})}
-    out = {"actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+    out = {"intervalo": interval, "actualizado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
            "fotos": sorted({p["foto"] for p in preds}), "total": len(preds), "resueltas": len(res),
            "pendientes": sum(1 for p in preds if p["estado"] == "pendiente"),
            "global": agg(res), "por": groups, "predicciones": preds[-1500:]}
 
-    def clean(o):
-        if isinstance(o, dict):
-            return {k: clean(v) for k, v in o.items()}
-        if isinstance(o, list):
-            return [clean(v) for v in o]
-        if isinstance(o, (np.bool_,)):
-            return bool(o)
-        if isinstance(o, (np.integer,)):
-            return int(o)
-        if isinstance(o, (float, np.floating)):
-            o = float(o)
-            return None if (math.isnan(o) or math.isinf(o)) else round(o, 6)
-        return o
+    p = out_path(interval)
+    p.write_text(json.dumps(_clean(out), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    _write_csv(interval, preds)
+    return p
 
-    OUT.write_text(json.dumps(clean(out), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return OUT
+
+COLS = ["intervalo", "foto", "clase", "symbol", "dir", "plazo", "h", "conf", "senal", "prob", "normal", "a_favor",
+        "en_contra", "puntuacion", "fecha_vela", "precio", "estado", "fecha_salida", "salida", "actual",
+        "velas_pasadas", "velas_total", "rend", "rend_op", "acierto"]
+
+
+def _write_csv(interval, preds):
+    """Base de datos de todas las predicciones (diarias y de 1 hora) en un solo CSV."""
+    new = pd.DataFrame([dict(p, intervalo=interval) for p in preds], columns=COLS)
+    if CSV.exists():
+        try:
+            old = pd.read_csv(CSV, dtype=str)
+            old = old[old["intervalo"] != interval]
+            new = pd.concat([old, new.astype(object)], ignore_index=True)
+        except Exception:
+            pass
+    new.sort_values(["intervalo", "foto", "clase", "symbol"]).to_csv(CSV, index=False)
