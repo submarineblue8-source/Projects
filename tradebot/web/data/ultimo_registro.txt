@@ -2,70 +2,114 @@ $MMC: No data found, symbol may be delisted
 
 1 Failed download:
 ['MMC']: No data found, symbol may be delisted
-HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
 $SUI-USD: No data found, symbol may be delisted
+$CC-USD: No data found, symbol may be delisted
 $HYPE-USD: No data found, symbol may be delisted
 $FIGR_HELOC-USD: No data found, symbol may be delisted
-$CC-USD: No data found, symbol may be delisted
 $UNI-USD: No data found, symbol may be delisted
 
 5 Failed downloads:
-['SUI-USD', 'HYPE-USD', 'FIGR_HELOC-USD', 'CC-USD', 'UNI-USD']: No data found, symbol may be delisted
+['SUI-USD', 'CC-USD', 'HYPE-USD', 'FIGR_HELOC-USD', 'UNI-USD']: No data found, symbol may be delisted
 $BTW-USD: No data found, symbol may be delisted
-$MORPHO-USD: No data found, symbol may be delisted
-$PEPE-USD: No data found, symbol may be delisted
-$USYC-USD: No data found, symbol may be delisted
-$U-USD: No data found, symbol may be delisted
-$EURSAFO-USD: No data found, symbol may be delisted
 $TAO-USD: No data found, symbol may be delisted
+$VVV-USD: No data found, symbol may be delisted
+$U-USD: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
 $RAIN-USD: No data found, symbol may be delisted
 $ASTER-USD: No data found, symbol may be delisted
-$VVV-USD: No data found, symbol may be delisted
+$USYC-USD: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
 
 10 Failed downloads:
-['BTW-USD', 'MORPHO-USD', 'PEPE-USD', 'USYC-USD', 'U-USD', 'EURSAFO-USD', 'TAO-USD', 'RAIN-USD', 'ASTER-USD', 'VVV-USD']: No data found, symbol may be delisted
+['BTW-USD', 'TAO-USD', 'VVV-USD', 'U-USD', 'MORPHO-USD', 'RAIN-USD', 'ASTER-USD', 'USYC-USD', 'PEPE-USD', 'EURSAFO-USD']: No data found, symbol may be delisted
 $LIT-USD: No data found, symbol may be delisted
 $USTB-USD: No data found, symbol may be delisted
 $PI-USD: No data found, symbol may be delisted
-$POL-USD: No data found, symbol may be delisted
 $PEARL-USD: No data found, symbol may be delisted
-$JAAA-USD: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
 $PUMP-USD: No data found, symbol may be delisted
+$JAAA-USD: No data found, symbol may be delisted
 
 7 Failed downloads:
-['LIT-USD', 'USTB-USD', 'PI-USD', 'POL-USD', 'PEARL-USD', 'JAAA-USD', 'PUMP-USD']: No data found, symbol may be delisted
-$DRV-USD: No data found, symbol may be delisted
-$STABLE-USD: No data found, symbol may be delisted
-$KAU-USD: No data found, symbol may be delisted
-$APT-USD: No data found, symbol may be delisted
-$STX-USD: No data found, symbol may be delisted
-$ZRO-USD: No data found, symbol may be delisted
-$币安人生-USD: No data found, symbol may be delisted
-$OUSG-USD: No data found, symbol may be delisted
-$EUTBL-USD: No data found, symbol may be delisted
-$APEPE-USD: No data found, symbol may be delisted
-$SOFID-USD: No data found, symbol may be delisted
-$HASH-USD: No data found, symbol may be delisted
+['LIT-USD', 'USTB-USD', 'PI-USD', 'PEARL-USD', 'POL-USD', 'PUMP-USD', 'JAAA-USD']: No data found, symbol may be delisted
 $FF-USD: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+$EUTBL-USD: No data found, symbol may be delisted
+$OUSG-USD: No data found, symbol may be delisted
+$币安人生-USD: No data found, symbol may be delisted
+$STABLE-USD: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+$KAU-USD: No data found, symbol may be delisted
+$HASH-USD: No data found, symbol may be delisted
+$SOFID-USD: No data found, symbol may be delisted
+$APEPE-USD: No data found, symbol may be delisted
+$ZRO-USD: No data found, symbol may be delisted
+$DRV-USD: No data found, symbol may be delisted
 
 13 Failed downloads:
-['DRV-USD', 'STABLE-USD', 'KAU-USD', 'APT-USD', 'STX-USD', 'ZRO-USD', '币安人生-USD', 'OUSG-USD', 'EUTBL-USD', 'APEPE-USD', 'SOFID-USD', 'HASH-USD', 'FF-USD']: No data found, symbol may be delisted
-$TRUMP-USD: No data found, symbol may be delisted
+['FF-USD', 'STX-USD', 'EUTBL-USD', 'OUSG-USD', '币安人生-USD', 'STABLE-USD', 'APT-USD', 'KAU-USD', 'HASH-USD', 'SOFID-USD', 'APEPE-USD', 'ZRO-USD', 'DRV-USD']: No data found, symbol may be delisted
 $SAFO-USD: No data found, symbol may be delisted
-$PENGU-USD: No data found, symbol may be delisted
-$GRASS-USD: No data found, symbol may be delisted
-$ONYC-USD: No data found, symbol may be delisted
-$SPX-USD: No data found, symbol may be delisted
 $UB-USD: No data found, symbol may be delisted
+$TRUMP-USD: No data found, symbol may be delisted
+$SPX-USD: No data found, symbol may be delisted
+$ONYC-USD: No data found, symbol may be delisted
 $MGLO-USD: No data found, symbol may be delisted
+$GRASS-USD: No data found, symbol may be delisted
 $PC0000031-USD: No data found, symbol may be delisted
+$PENGU-USD: No data found, symbol may be delisted
 
 9 Failed downloads:
-['TRUMP-USD', 'SAFO-USD', 'PENGU-USD', 'GRASS-USD', 'ONYC-USD', 'SPX-USD', 'UB-USD', 'MGLO-USD', 'PC0000031-USD']: No data found, symbol may be delisted
+['SAFO-USD', 'UB-USD', 'TRUMP-USD', 'SPX-USD', 'ONYC-USD', 'MGLO-USD', 'GRASS-USD', 'PC0000031-USD', 'PENGU-USD']: No data found, symbol may be delisted
+$BP-USD: No data found, symbol may be delisted
+$PC0000033-USD: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
 $USX-USD: No data found, symbol may be delisted
+$SENT-USD: No data found, symbol may be delisted
+$USTBL-USD: No data found, symbol may be delisted
+$NFT-USD: No data found, symbol may be delisted
+$COMP-USD: No data found, symbol may be delisted
+
+8 Failed downloads:
+['BP-USD', 'PC0000033-USD', 'GRT-USD', 'USX-USD', 'SENT-USD', 'USTBL-USD', 'NFT-USD', 'COMP-USD']: No data found, symbol may be delisted
+$CASH-USD: No data found, symbol may be delisted
+$PC0000097-USD: No data found, symbol may be delisted
+$VSN-USD: No data found, symbol may be delisted
+$CARDS-USD: No data found, symbol may be delisted
+$CAP-USD: No data found, symbol may be delisted
+$COCO-USD: No data found, symbol may be delisted
+$JPYSC-USD: No data found, symbol may be delisted
+
+7 Failed downloads:
+['CASH-USD', 'PC0000097-USD', 'VSN-USD', 'CARDS-USD', 'CAP-USD', 'COCO-USD', 'JPYSC-USD']: No data found, symbol may be delisted
+$Q-USD: No data found, symbol may be delisted
 
 1 Failed download:
-['USX-USD']: No data found, symbol may be delisted
+['Q-USD']: No data found, symbol may be delisted
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
   d = mean - popmean
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
@@ -91,32 +135,33 @@ $USX-USD: No data found, symbol may be delisted
 /home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
   edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
 Buscando las acciones y criptomonedas más valiosas…
-100 acciones y 130 criptomonedas. Descargando velas…
+100 acciones y 180 criptomonedas. Descargando velas…
 Descarto M-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
 Descarto SKY-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
 Descarto JUP-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
 Descarto ARB-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
 Descarto AERO-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
-Descargados 175 activos.
+Descarto O-USD: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)
+Descargados 199 activos.
 
 Reglas con ventaja validada: 15
-Señales activas hoy: 31
+Señales activas hoy: 36
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto   BONK             Movimiento de más de 3 ATR en una vela Validada menos movimiento          1          NaN          NaN
   cripto    BSV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    DCR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    KAG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   SHFL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    BGB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   ONDO       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.464730     0.442019
-  cripto    KAS       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.464730     0.442019
-  cripto PENDLE       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.464730     0.442019
-  cripto    BTT       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.464730     0.442019
-acciones   NVDA                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553440
-acciones   CRWD                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553440
-acciones   INTC                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553440
-acciones    AMD                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553440
-acciones   INTU                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553440
-acciones   NVDA       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          alcista         20     0.630332     0.571099
-acciones   INTC       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          alcista         20     0.630332     0.571099
-acciones   INTU                   Caída de más del 10 % en 5 velas Validada          alcista          1     0.507099     0.513356
-acciones    AMD                   Caída de más del 10 % en 5 velas Validada          alcista          1     0.507099     0.513356
+  cripto PENDLE       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
+  cripto    KAS       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
+  cripto    BTT       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
+  cripto   KAIA       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
+  cripto   ONDO       Cruce de la muerte (SMA50 cruza bajo SMA200) Validada          bajista         10     0.480769     0.442560
+acciones   NVDA                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
+acciones   INTC                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
+acciones   INTU                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
+acciones   CRWD                  Caída de más del 15 % en 20 velas Validada          alcista         10     0.616867     0.553508
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
