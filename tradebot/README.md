@@ -50,7 +50,7 @@ Otras velas: `--intervalo 1h` (Yahoo da unos 2 años) o `--intervalo 5m` (unos 6
 1. **Sin mirar el futuro**: la señal se calcula al cierre de la vela y la entrada se simula en la apertura de la siguiente.
 2. **Operaciones sin solapar**: si la señal se repite varios días seguidos, solo cuenta una vez por horizonte.
 3. **Aprendizaje y validación separados**: aprende con el 70 % inicial de la historia y comprueba en el 30 % final, que no ha visto.
-4. **Corrección por probar muchas reglas** (Benjamini-Hochberg): si pruebas 23 reglas a 4 horizontes, alguna parecerá buena por casualidad, y esto lo corrige.
+4. **Corrección por probar muchas reglas** (Benjamini-Hochberg): si pruebas 43 reglas a 4 horizontes, alguna parecerá buena por casualidad, y esto lo corrige.
 5. **Costes**: descuenta un 0,2 % por operación en acciones y un 0,4 % en cripto (puedes cambiarlo en `bot/config.py`).
 
 Notas posibles:

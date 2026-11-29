@@ -56,6 +56,73 @@ function band(o, isAbs) {
 }
 const pbar = (lab, v, base) => `<div class="pb"><span class="muted">${lab}</span><div class="t"><i class="${base ? 'base' : ''}" style="width:${(v || 0) * 100}%"></i></div><span class="v mono">${pct(v, false, 0)}</span></div>`;
 const asset = (c, s) => D.assets.find(a => a.clase === c && a.symbol === s);
+const nf = (x, d = 1) => x == null || isNaN(x) ? '–' : Number(x).toLocaleString('es-ES', {maximumFractionDigits: d});
+const pos = (i, k = 'sma200') => i.close == null || i[k] == null ? '' : ` · precio ${i.close > i[k] ? 'sobre' : 'bajo'} la ${k.toUpperCase()}`;
+const streakTxt = i => i.streak == null ? '–' : i.streak === 0 ? 'Última vela sin cambio' : `Racha actual: ${Math.abs(i.streak)} vela${Math.abs(i.streak) > 1 ? 's' : ''} ${i.streak > 0 ? 'verde' : 'roja'}${Math.abs(i.streak) > 1 ? 's' : ''} seguida${Math.abs(i.streak) > 1 ? 's' : ''}`;
+const NOW = {
+  rsi2_sobreventa_tendencia: i => `RSI(2) = ${nf(i.rsi2)} · se activa por debajo de 10${pos(i)}`,
+  rsi2_sobrecompra_bajista: i => `RSI(2) = ${nf(i.rsi2)} · se activa por encima de 90${pos(i)}`,
+  rsi14_bajo_30: i => `RSI(14) = ${nf(i.rsi14)} · se activa por debajo de 30`,
+  rsi14_alto_70: i => `RSI(14) = ${nf(i.rsi14)} · se activa por encima de 70`,
+  bajo_banda_bollinger: i => `Precio ${price(i.close)} · banda inferior ${price(i.bb_dn)}${pos(i)}`,
+  caida_10_en_5: i => `Últimas 5 velas: ${pct(i.ret5, true)} · se activa por debajo de −10 %`,
+  subida_10_en_5: i => `Últimas 5 velas: ${pct(i.ret5, true)} · se activa por encima de +10 %`,
+  mes_muy_malo: i => `Últimas 20 velas: ${pct(i.ret20, true)} · se activa por debajo de −15 %`,
+  racha_roja_3: streakTxt, racha_roja_5: streakTxt, racha_verde_5: streakTxt, racha_roja_3_tendencia: i => streakTxt(i) + pos(i),
+  cerca_maximo_52: i => `A ${pct(i.near_hi == null ? null : 1 - i.near_hi)} del máximo anual (${price(i.hi_52)}) · se activa a menos del 2 %`,
+  minimo_52: i => `Mínimo anual ${price(i.lo_52)} · precio ${price(i.close)}`,
+  momentum_12_1: i => `Rentabilidad 12-1 meses: ${pct(i.mom_12_1, true)} · se activa por encima de +10 %${pos(i)}`,
+  cruce_dorado: i => `SMA50 ${price(i.sma50)} · SMA200 ${price(i.sma200)} · solo el día del cruce`,
+  cruce_muerte: i => `SMA50 ${price(i.sma50)} · SMA200 ${price(i.sma200)} · solo el día del cruce`,
+  rotura_banda_superior: i => `Precio ${price(i.close)} · banda superior ${price(i.bb_up)}`,
+  volumen_alto_subida: i => `Volumen: ${nf(i.vol_z)} desviaciones sobre lo normal · se activa por encima de 2,5`,
+  volumen_alto_caida: i => `Volumen: ${nf(i.vol_z)} desviaciones sobre lo normal · se activa por encima de 2,5`,
+  hueco_bajista_tendencia: i => `Hueco de apertura: ${pct(i.gap, true)} · se activa por debajo de −3 %${pos(i)}`,
+  movimiento_extremo: i => `Última vela: ${nf(i.move_atr)} veces el ATR · se activa por encima de 3`,
+  compresion_volatilidad: i => `Volatilidad en el percentil ${nf(i.atr_pct_rank == null ? null : i.atr_pct_rank * 100, 0)} de 6 meses · se activa por debajo de 10`,
+  tsmom_12m_pos: i => `Últimos 12 meses: ${pct(i.mom_12m, true)}`,
+  tsmom_12m_neg: i => `Últimos 12 meses: ${pct(i.mom_12m, true)}`,
+  tsmom_3m_pos: i => `Últimos 3 meses: ${pct(i.mom_3m, true)}${pos(i)}`,
+  donchian20_rotura: i => `Cierre ${price(i.close)} · máximo de las 20 velas anteriores ${price(i.dc20_hi)}`,
+  donchian55_rotura: i => `Cierre ${price(i.close)} · máximo de las 55 velas anteriores ${price(i.dc55_hi)}`,
+  donchian20_perdida: i => `Cierre ${price(i.close)} · mínimo de las 20 velas anteriores ${price(i.dc20_lo)}`,
+  adx_alcista: i => `ADX ${nf(i.adx, 0)} · +DI ${nf(i.pdi, 0)} / −DI ${nf(i.mdi, 0)} · se activa con ADX > 25`,
+  adx_bajista: i => `ADX ${nf(i.adx, 0)} · +DI ${nf(i.pdi, 0)} / −DI ${nf(i.mdi, 0)} · se activa con ADX > 25`,
+  macd_cruce_alcista: i => `MACD ${nf(i.macd, 3)} · señal ${nf(i.macd_sig, 3)} · solo el día del cruce`,
+  macd_cruce_bajista: i => `MACD ${nf(i.macd, 3)} · señal ${nf(i.macd_sig, 3)} · solo el día del cruce`,
+  medias_alineadas_alcistas: i => `EMA20 ${price(i.ema20)} · EMA50 ${price(i.ema50)} · EMA200 ${price(i.ema200)}`,
+  medias_alineadas_bajistas: i => `EMA20 ${price(i.ema20)} · EMA50 ${price(i.ema50)} · EMA200 ${price(i.ema200)}`,
+  supertrend_alcista: i => `SuperTrend ahora ${i.st_dir > 0 ? 'alcista' : 'bajista'} · solo el día del giro`,
+  supertrend_bajista: i => `SuperTrend ahora ${i.st_dir > 0 ? 'alcista' : 'bajista'} · solo el día del giro`,
+  ichimoku_sobre_nube: i => `Nube entre ${price(Math.min(i.ichi_a, i.ichi_b))} y ${price(Math.max(i.ichi_a, i.ichi_b))} · Tenkan ${price(i.tenkan)} / Kijun ${price(i.kijun)}`,
+  ichimoku_bajo_nube: i => `Nube entre ${price(Math.min(i.ichi_a, i.ichi_b))} y ${price(Math.max(i.ichi_a, i.ichi_b))} · Tenkan ${price(i.tenkan)} / Kijun ${price(i.kijun)}`,
+  aroon_alcista: i => `Aroon arriba ${nf(i.aroon_up, 0)} / abajo ${nf(i.aroon_dn, 0)}`,
+  maximos_crecientes: i => i.hh_hl ? 'Máximos y mínimos de 20 velas crecientes' : i.lh_ll ? 'Máximos y mínimos decrecientes' : 'Sin patrón claro de máximos y mínimos',
+  minimos_decrecientes: i => i.lh_ll ? 'Máximos y mínimos de 20 velas decrecientes' : i.hh_hl ? 'Máximos y mínimos crecientes' : 'Sin patrón claro de máximos y mínimos',
+  rotura_con_volumen: i => `Máximo de 20 velas ${price(i.dc20_hi)} · volumen ${nf(i.vol_z)} σ · OBV ${i.obv > i.obv_ma ? 'sobre' : 'bajo'} su media`,
+};
+const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
+const bestRow = (c, id) => (D.byRule[c + '|' + id] || []).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
+const FAMS = ['Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
+function trendCard(t) {
+  if (!t) return '';
+  const up = t.items.filter(x => x.state > 0).length, dn = t.items.filter(x => x.state < 0).length;
+  return `<div class="card" style="gap:12px"><div class="row between"><h2>Tendencia</h2><span class="tag ${t.score > 0 ? 'up' : t.score < 0 ? 'dn' : ''}">${esc(t.label)}</span></div>
+  <div class="tbar" role="img" aria-label="${up} indicadores alcistas y ${dn} bajistas de ${t.n}">${t.items.slice().sort((a, b) => b.state - a.state).map(x => `<i class="${x.state > 0 ? 'up' : x.state < 0 ? 'dn' : ''}"></i>`).join('')}</div>
+  <p class="sm muted">${up} alcistas · ${dn} bajistas · ${t.n - up - dn} neutral${t.n - up - dn === 1 ? "" : "es"}</p>
+  <div>${t.items.map(x => `<div class="tli"><span class="dot ${x.state > 0 ? 'up' : x.state < 0 ? 'dn' : ''}" aria-label="${x.state > 0 ? 'alcista' : x.state < 0 ? 'bajista' : 'neutral'}"></span><span><b>${esc(x.label)}</b><br><span class="sm muted">${esc(x.detail)}</span></span></div>`).join('')}</div></div>`;
+}
+function ruleRow(c, a, info) {
+  const on = a.signals.includes(info.id), b = bestRow(c, info.id), st = a.rs && a.rs[info.id], isAbs = info.metric === 'abs';
+  const now = NOW[info.id] ? NOW[info.id](a.ind || {}) : '';
+  return `<div class="rr ${on ? 'on' : ''}"><div class="row between wrapr" style="align-items:flex-start"><b>${esc(info.name)}</b><span class="tag ${on ? 'act' : ''}">${on ? 'Activa' : 'No activa'}</span></div>
+  ${now ? `<p class="sm mono-ish">${esc(now)}</p>` : ''}
+  <p class="sm muted">${esc(info.why)}</p>
+  ${b ? `<div class="row wrapr sm" style="gap:6px 10px"><span class="tag ${esc(b.nota)}">${esc(b.nota)}</span><span class="muted">${isAbs ? `Movimiento medio a ${b.h} vela${b.h > 1 ? 's' : ''}: ${pct(b.mean_OOS)}` : `Tras la señal, subió el ${pct(b.win_OOS, false, 0)} de las veces a ${b.h} vela${b.h > 1 ? 's' : ''} (normal ${pct(b.base_win_OOS, false, 0)})`}</span></div>` : ''}
+  ${st && !isAbs ? `<p class="sm muted">En ${esc(a.symbol)}: subió el ${pct(st[1], false, 0)} de ${st[0]} veces, media ${pct(st[2], true)}</p>` : ''}
+  <p class="xs muted">Fuente: ${esc(info.source)}</p></div>`;
+}
+
 
 /* ---------- views ---------- */
 function vOpps() {
@@ -81,13 +148,13 @@ function vOpps() {
 function vMarket() {
   const q = S.q.trim().toLowerCase();
   let list = D.assets.filter(a => inCls(a.clase) && (!q || a.symbol.toLowerCase().includes(q) || (a.name || '').toLowerCase().includes(q)));
-  const key = {signals: a => -a.signals.length, cap: a => -(a.cap || 0), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99}[S.sort];
+  const key = {signals: a => -a.signals.length, cap: a => -(a.cap || 0), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
   return `<div class="head"><h1>Mercado</h1><p>${D.assets.length} activos analizados. Pulsa uno para ver sus señales y qué significan.</p></div>
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
-  <select id="sort" aria-label="Ordenar"><option value="signals">Más señales</option><option value="cap">Más valiosos</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option></select></div>
+  <select id="sort" aria-label="Ordenar"><option value="signals">Más señales</option><option value="cap">Más valiosos</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
   <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">Hoy</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num" title="Señales activas">Señ.</span></div>
-  ${list.slice(0, 250).map(a => `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><b>${esc(a.symbol)}</b> <span class="sm muted">${esc(CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num"><span class="count ${a.signals.length ? 'on' : ''}">${a.signals.length}</span></span></button>`).join('')}</div>`;
+  ${list.slice(0, 250).map(a => `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><b>${esc(a.symbol)}</b><br><span class="sm ${a.trend && a.trend.score > 0 ? 'up' : a.trend && a.trend.score < 0 ? 'dn' : 'muted'}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num"><span class="count ${a.signals.length ? 'on' : ''}">${a.signals.length}</span></span></button>`).join('')}</div>`;
 }
 
 const Z = (v, b) => Math.max(0, Math.min(100, (v - (b - .12)) / .24 * 100));
@@ -138,7 +205,11 @@ function vDrawer() {
   <div><div class="big">${price(a.price)}</div><div class="chg mono sm"><span class="${cls(a.r1)}">${pct(a.r1, true)} hoy</span><span class="${cls(a.r5)}">${pct(a.r5, true)} 5 velas</span><span class="${cls(a.r20)}">${pct(a.r20, true)} 20 velas</span></div></div>
   <div class="chart">${spark(a.spark, 300, 120)}</div>
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Tendencia</span><b style="font-family:Geist,system-ui,sans-serif">${a.trend == null ? '–' : a.trend ? 'Alcista' : 'Bajista'}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
+  ${trendCard(a.trend)}
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Señales activas</h2>${sigs || '<div class="empty">Ninguna señal activa en la última vela.</div>'}</div>
+  <div style="display:flex;flex-direction:column;gap:10px"><h2>Todas las señales explicadas</h2><p class="sm muted">Cada idea que analiza el bot, su valor ahora mismo en ${esc(a.symbol)} y lo que pasó históricamente cuando se activó.</p>
+  ${FAMS.map(f => { const rs = D.ruleInfo.filter(r => r.family === f); if (!rs.length) return ''; const act = rs.filter(r => a.signals.includes(r.id)).length;
+    return `<details class="fam" ${f === 'Tendencia' ? 'open' : ''}><summary><span><b>${esc(f)}</b> <span class="muted sm">· ${rs.length} señales</span></span><span class="row" style="gap:8px">${act ? `<span class="tag act">${act} activa${act > 1 ? 's' : ''}</span>` : ''}<span class="chev">›</span></span></summary>${rs.slice().sort((x, y) => a.signals.includes(y.id) - a.signals.includes(x.id)).map(r => ruleRow(c, a, r)).join('')}</details>`; }).join('')}</div>
   <p class="sm muted">«Tendencia» compara el precio con su media de 200 velas. Las probabilidades se miden en todos los activos de ${CLS[c].toLowerCase()}.</p></aside>`;
 }
 

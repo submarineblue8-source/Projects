@@ -49,7 +49,85 @@ def streak_table(prep, max_len=8):
     return out
 
 
+IND = ["close", "rsi2", "rsi14", "sma50", "sma200", "ema20", "ema50", "ema200", "bb_up", "bb_dn", "adx", "pdi", "mdi",
+       "macd", "macd_sig", "dc20_hi", "dc20_lo", "dc55_hi", "st_dir", "ichi_a", "ichi_b", "tenkan", "kijun",
+       "aroon_up", "aroon_dn", "mom_3m", "mom_12m", "mom_12_1", "near_hi", "hi_52", "lo_52", "vol_z", "streak",
+       "atr_pct", "atr_pct_rank", "ret5", "ret20", "gap", "move_atr", "obv", "obv_ma"]
+
+
+def _sig(x):
+    try:
+        x = float(x)
+    except Exception:
+        return None
+    return None if math.isnan(x) or math.isinf(x) else float(f"{x:.6g}")
+
+
+def trend_score(last):
+    """Resumen de tendencia: cada indicador vota alcista (+1), bajista (-1) o neutral (0)."""
+    g = lambda k: _sig(last.get(k))
+    c = g("close")
+    items = []
+
+    def add(key, label, cond_up, cond_dn, detail):
+        st = 1 if cond_up else -1 if cond_dn else 0
+        items.append({"id": key, "label": label, "state": st, "detail": detail})
+
+    sma200, sma50 = g("sma200"), g("sma50")
+    if c and sma200:
+        add("sma200", "Precio frente a la media de 200", c > sma200, c < sma200,
+            f"{'Por encima' if c > sma200 else 'Por debajo'} de la SMA200 ({(c / sma200 - 1) * 100:+.1f} %)")
+    if sma50 and sma200:
+        add("cruce", "Media de 50 frente a la de 200", sma50 > sma200, sma50 < sma200,
+            "SMA50 sobre SMA200 (estructura alcista)" if sma50 > sma200 else "SMA50 bajo SMA200 (estructura bajista)")
+    e20, e50, e200 = g("ema20"), g("ema50"), g("ema200")
+    if e20 and e50 and e200:
+        add("emas", "Alineación de medias (20/50/200)", e20 > e50 > e200, e20 < e50 < e200,
+            "Alineadas al alza" if e20 > e50 > e200 else "Alineadas a la baja" if e20 < e50 < e200 else "Mezcladas, sin dirección clara")
+    m, ms = g("macd"), g("macd_sig")
+    if m is not None and ms is not None:
+        add("macd", "MACD", m > ms, m < ms, f"MACD {'sobre' if m > ms else 'bajo'} su señal ({m:.3g} vs {ms:.3g})")
+    adx, pdi, mdi = g("adx"), g("pdi"), g("mdi")
+    if adx is not None and pdi is not None:
+        add("adx", "ADX / DMI", adx > 20 and pdi > mdi, adx > 20 and mdi > pdi,
+            f"ADX {adx:.0f} ({'tendencia fuerte' if adx > 25 else 'tendencia débil' if adx < 20 else 'zona dudosa'}), +DI {pdi:.0f} / -DI {mdi:.0f}")
+    st = g("st_dir")
+    if st is not None:
+        add("supertrend", "SuperTrend", st > 0, st < 0, "Alcista" if st > 0 else "Bajista")
+    a, b, tk, kj = g("ichi_a"), g("ichi_b"), g("tenkan"), g("kijun")
+    if c and a and b:
+        top, bot = max(a, b), min(a, b)
+        add("ichimoku", "Nube de Ichimoku", c > top, c < bot,
+            "Precio sobre la nube" if c > top else "Precio bajo la nube" if c < bot else "Precio dentro de la nube (indecisión)")
+    au, ad = g("aroon_up"), g("aroon_dn")
+    if au is not None and ad is not None:
+        add("aroon", "Aroon", au > 70 and ad < 30, ad > 70 and au < 30, f"Arriba {au:.0f} / abajo {ad:.0f}")
+    m3, m12 = g("mom_3m"), g("mom_12m")
+    if m3 is not None:
+        add("mom3", "Rentabilidad de 3 meses", m3 > 0, m3 < 0, f"{m3 * 100:+.1f} %")
+    if m12 is not None:
+        add("mom12", "Rentabilidad de 12 meses", m12 > 0, m12 < 0, f"{m12 * 100:+.1f} %")
+    hh, ll = bool(last.get("hh_hl", False)), bool(last.get("lh_ll", False))
+    add("dow", "Máximos y mínimos (teoría de Dow)", hh, ll,
+        "Máximos y mínimos crecientes" if hh else "Máximos y mínimos decrecientes" if ll else "Sin patrón claro")
+    for i in items:
+        i["detail"] = i["detail"].replace(".", ",")
+    score = sum(i["state"] for i in items)
+    n = len(items) or 1
+    r = score / n
+    label = ("Alcista fuerte" if r >= .6 else "Alcista" if r >= .2 else "Bajista fuerte" if r <= -.6 else "Bajista" if r <= -.2 else "Neutral")
+    return {"score": score, "n": len(items), "label": label, "items": items}
+
+
 def build(prep, graded, opps, universe, interval, demo=False):
+    from .stats import asset_stats
+    best = {}
+    order = {"Validada": 0, "Prometedora": 1, "Sin evidencia": 2, "Pocos datos": 3}
+    g2 = graded.copy()
+    g2["_o"] = g2.nota.map(order)
+    g2["_e"] = -g2.edge_OOS.abs()
+    for (cls, rid), grp in g2.sort_values(["_o", "_e"]).groupby(["clase", "regla"]):
+        best[(cls, rid)] = int(grp.iloc[0].h)
     names = {cls: {x["symbol"]: x.get("name") or x["symbol"] for x in items} for cls, items in universe.items()}
     caps = {cls: {x["symbol"]: x.get("market_cap") or 0 for x in items} for cls, items in universe.items()}
     assets = []
@@ -63,6 +141,10 @@ def build(prep, graded, opps, universe, interval, demo=False):
                 "rsi": _f(last.rsi14, 1), "trend": bool(last.close > last.sma200) if not math.isnan(last.sma200) else None,
                 "nearHi": _f(last.near_hi), "atr": _f(last.atr_pct), "signals": sigs, "spark": _spark(d["close"]),
                 "date": d.index[-1].date().isoformat(),
+                "ind": {k: _sig(last.get(k)) for k in IND} | {"hh_hl": bool(last.get("hh_hl", False)), "lh_ll": bool(last.get("lh_ll", False))},
+                "trend": trend_score(last),
+                "rs": {r.id: (lambda st: [st["n"], round(st["win"], 3), round(st["mean"], 4)] if st else None)(
+                    asset_stats(d, r.id, best.get((cls, r.id), 5), r.metric)) for r in RULES},
             })
     rules = []
     meta_rules = {r.id: r for r in RULES}

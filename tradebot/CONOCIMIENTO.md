@@ -21,6 +21,21 @@ Resumen de lo que dice la investigación sobre cada idea que el bot pone a prueb
 - **Máximo de 52 semanas** (George y Hwang, 2004): estar cerca del máximo anual predice rendimientos futuros mejor que la rentabilidad pasada, y ese efecto no revierte a largo plazo. Se atribuye al anclaje de los inversores.
 - **Medias móviles y rupturas**: en varios estudios, las reglas de seguir tendencia (medias, canales) son las que mejor aguantan tras corregir por data snooping y costes.
 
+## Seguimiento de tendencia (20 señales nuevas)
+
+- **Momentum temporal** (Moskowitz, Ooi y Pedersen, 2012): la rentabilidad de los últimos 12 meses de un activo predice la suya futura; el efecto dura alrededor de un año y luego revierte en parte. El bot mide 12 y 3 meses.
+- **Roturas de canal (Tortugas)**: comprar al superar el máximo de las 20 velas anteriores (sistema 1) o de las 55 (sistema 2), y vender al perder el mínimo. Es la base de muchos sistemas profesionales de seguimiento de tendencia.
+- **ADX y DMI** (Wilder, 1978): el ADX mide la fuerza de la tendencia, no su dirección; por encima de 25 se considera tendencia fuerte, y +DI/−DI indican quién domina.
+- **MACD** (Appel): cruce de la línea MACD con su señal.
+- **Medias alineadas**: EMA 20 > 50 > 200 con el precio encima (y al revés).
+- **SuperTrend**: giro de la banda de 3 ATR.
+- **Ichimoku** (Hosoda): precio sobre o bajo la nube, con Tenkan frente a Kijun.
+- **Aroon** (Chande): lo recientes que son los máximos frente a los mínimos.
+- **Teoría de Dow**: máximos y mínimos crecientes o decrecientes.
+- **Rotura con volumen** (OBV de Granville): rotura acompañada de volumen.
+
+Además, cada activo tiene un **resumen de tendencia**: 11 indicadores votan alcista, bajista o neutral, y el bot da una etiqueta (de «Bajista fuerte» a «Alcista fuerte»). Es una descripción del estado actual, no una predicción: la ventaja de cada señal se mide aparte.
+
 ## Criptomonedas
 
 - **Impulso temporal fuerte**: Liu y Tsyvinski (Review of Financial Studies, 2021) encuentran un efecto de impulso temporal fuerte y que la atención de los inversores predice los rendimientos.

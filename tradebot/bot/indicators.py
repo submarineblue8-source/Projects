@@ -26,6 +26,32 @@ def streak(close):
     return pd.Series(out, index=close.index)
 
 
+def _wilder(x, n):
+    return x.ewm(alpha=1 / n, adjust=False).mean()
+
+
+def supertrend(h, l, c, atr, mult=3.0):
+    """Dirección de SuperTrend: +1 alcista, -1 bajista."""
+    hl2 = (h + l) / 2
+    up = (hl2 - mult * atr).to_numpy()
+    dn = (hl2 + mult * atr).to_numpy()
+    cc = c.to_numpy()
+    n = len(cc)
+    fu, fd, d = up.copy(), dn.copy(), np.ones(n)
+    for i in range(1, n):
+        if np.isnan(up[i]) or np.isnan(fu[i - 1]):
+            continue
+        fu[i] = max(up[i], fu[i - 1]) if cc[i - 1] > fu[i - 1] else up[i]
+        fd[i] = min(dn[i], fd[i - 1]) if cc[i - 1] < fd[i - 1] else dn[i]
+        if cc[i] > fd[i - 1]:
+            d[i] = 1
+        elif cc[i] < fu[i - 1]:
+            d[i] = -1
+        else:
+            d[i] = d[i - 1]
+    return pd.Series(d, index=c.index)
+
+
 def add_all(df, bars_per_year=252):
     df = df.copy()
     c, h, l, v = df["close"], df["high"], df["low"], df["volume"]
@@ -54,4 +80,36 @@ def add_all(df, bars_per_year=252):
     df["streak"] = streak(c)
     df["gap"] = df["open"] / c.shift() - 1
     df["move_atr"] = (c - c.shift()) / df["atr14"].shift()
+    # ---- Tendencia ----
+    for n in (20, 50, 200):
+        df[f"ema{n}"] = c.ewm(span=n, adjust=False).mean()
+    ema12, ema26 = c.ewm(span=12, adjust=False).mean(), c.ewm(span=26, adjust=False).mean()
+    df["macd"] = ema12 - ema26
+    df["macd_sig"] = df["macd"].ewm(span=9, adjust=False).mean()
+    upm, dnm = h.diff(), -l.diff()
+    pdm = upm.where((upm > dnm) & (upm > 0), 0.0)
+    mdm = dnm.where((dnm > upm) & (dnm > 0), 0.0)
+    atrw = _wilder(tr, 14)
+    df["pdi"] = 100 * _wilder(pdm, 14) / atrw
+    df["mdi"] = 100 * _wilder(mdm, 14) / atrw
+    dx = 100 * (df["pdi"] - df["mdi"]).abs() / (df["pdi"] + df["mdi"]).replace(0, np.nan)
+    df["adx"] = _wilder(dx.fillna(0), 14)
+    df["dc20_hi"], df["dc20_lo"] = h.rolling(20).max().shift(), l.rolling(20).min().shift()
+    df["dc55_hi"], df["dc55_lo"] = h.rolling(55).max().shift(), l.rolling(55).min().shift()
+    df["st_dir"] = supertrend(h, l, c, df["atr14"])
+    tenkan = (h.rolling(9).max() + l.rolling(9).min()) / 2
+    kijun = (h.rolling(26).max() + l.rolling(26).min()) / 2
+    df["ichi_a"] = ((tenkan + kijun) / 2).shift(26)
+    df["ichi_b"] = ((h.rolling(52).max() + l.rolling(52).min()) / 2).shift(26)
+    df["tenkan"], df["kijun"] = tenkan, kijun
+    df["aroon_up"] = 100 * h.rolling(26).apply(lambda x: x.argmax(), raw=True) / 25
+    df["aroon_dn"] = 100 * l.rolling(26).apply(lambda x: x.argmin(), raw=True) / 25
+    df["mom_3m"] = c.pct_change(max(bars_per_year // 4, 5))
+    df["mom_12m"] = c.pct_change(bars_per_year)
+    obv = (np.sign(c.diff().fillna(0)) * v).cumsum()
+    df["obv"], df["obv_ma"] = obv, obv.rolling(20).mean()
+    hh = h.rolling(20).max()
+    ll = l.rolling(20).min()
+    df["hh_hl"] = (hh > hh.shift(20)) & (ll > ll.shift(20))
+    df["lh_ll"] = (hh < hh.shift(20)) & (ll < ll.shift(20))
     return df
