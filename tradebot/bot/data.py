@@ -13,45 +13,85 @@ def _path(cls, ticker, interval):
     return d / f"{ticker.replace('/', '_')}.csv"
 
 
+# Yahoo guarda algunas criptomonedas con un código distinto (símbolo + identificador)
+ALT_TICKERS = {
+    "UNI": ["UNI7083-USD"], "SUI": ["SUI20947-USD"], "PEPE": ["PEPE24478-USD"], "TAO": ["TAO22974-USD"],
+    "HYPE": ["HYPE32196-USD"], "APT": ["APT21794-USD"], "ARB": ["ARB11841-USD"], "IMX": ["IMX10603-USD"],
+    "STX": ["STX4847-USD"], "TON": ["TON11419-USD"], "MNT": ["MNT27075-USD"], "GRT": ["GRT6719-USD"],
+    "TIA": ["TIA22861-USD"], "POL": ["POL28321-USD"], "JUP": ["JUP29210-USD"], "BEAM": ["BEAM28298-USD"],
+    "AERO": ["AERO29270-USD"], "WIF": ["WIF-USD"], "BONK": ["BONK-USD"], "ENA": ["ENA-USD"], "ONDO": ["ONDO-USD"],
+    "MORPHO": ["MORPHO34104-USD"], "VIRTUAL": ["VIRTUAL-USD"], "FET": ["FET-USD"], "RENDER": ["RENDER-USD"],
+}
+
+
+def _fetch(yf, tickers, period, interval, threads):
+    df = yf.download(tickers, period=period, interval=interval, group_by="ticker",
+                     auto_adjust=True, threads=threads, progress=False)
+    out = {}
+    for t in tickers:
+        try:
+            multi = hasattr(df.columns, "levels") and t in df.columns.get_level_values(0)
+            sub = (df[t] if multi else df).dropna(how="all")
+            sub = sub[["Open", "High", "Low", "Close", "Volume"]].dropna()
+            sub = sub[(sub[["Open", "High", "Low", "Close"]] > 0).all(axis=1)]  # sin precios a cero
+            if len(sub):
+                sub.columns = ["open", "high", "low", "close", "volume"]
+                out[t] = sub
+        except Exception:
+            pass
+    return out
+
+
 def download(universe, interval=config.INTERVAL, years=config.YEARS):
-    """Descarga velas. En cripto comprueba que el precio de Yahoo coincide con el de CoinGecko
-    (el mismo símbolo puede ser otra moneda en Yahoo) y se queda con las N_CRYPTO primeras válidas."""
+    """Descarga velas en bloques, reintenta una a una las que fallen y prueba códigos alternativos.
+    En cripto comprueba que el precio de Yahoo coincide con el de CoinGecko (el mismo símbolo
+    puede ser otra moneda en Yahoo) y se queda con las N primeras válidas, en orden de capitalización."""
+    import time
     import yfinance as yf
+    try:
+        yf.set_tz_cache_location(str(config.DATA_DIR / ".yf_cache"))
+    except Exception:
+        pass
     period = PERIOD.get(interval) or f"{years}y"
-    ok = 0
     limits = {"acciones": config.N_STOCKS, "cripto": config.N_CRYPTO}
+    ok = 0
     for cls, items in universe.items():
-        kept = []
+        got = {}
         tickers = [x["ticker"] for x in items]
-        for i in range(0, len(tickers), 25):
-            chunk = tickers[i:i + 25]
-            df = yf.download(chunk, period=period, interval=interval, group_by="ticker",
-                             auto_adjust=True, threads=True, progress=False)
-            for t in chunk:
-                try:
-                    sub = df[t] if (hasattr(df.columns, 'levels') and t in df.columns.get_level_values(0)) else df
-                    sub = sub.dropna(how="all")
-                    sub = sub[["Open", "High", "Low", "Close", "Volume"]].dropna()
-                    sub = sub[(sub[["Open", "High", "Low", "Close"]] > 0).all(axis=1)]  # sin precios a cero
-                    if len(sub) < 250 and interval == "1d":
-                        continue
-                    sub.columns = ["open", "high", "low", "close", "volume"]
-                    item = next(x for x in items if x["ticker"] == t)
-                    ref = item.get("ref_price")
-                    if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15:
-                        print(f"Descarto {t}: el precio de Yahoo no coincide con CoinGecko (otra moneda con el mismo símbolo)")
-                        continue
-                    if len(kept) >= limits.get(cls, 10**9):
-                        continue
-                    sub.to_csv(_path(cls, t, interval))
-                    kept.append(item)
-                    ok += 1
-                except Exception:
-                    pass
+        for i in range(0, len(tickers), 20):
+            got.update(_fetch(yf, tickers[i:i + 20], period, interval, threads=False))
+            time.sleep(0.5)
+        kept = []
+        for item in items:
+            if len(kept) >= limits.get(cls, 10**9):
+                break
+            options = [item["ticker"]] + ALT_TICKERS.get(item["symbol"], []) if cls == "cripto" else [item["ticker"]]
+            chosen = None
+            for k, t in enumerate(options):
+                sub = got.get(t) if k == 0 else None
+                for _ in range(2):  # reintento individual si falló en bloque
+                    if sub is not None:
+                        break
+                    sub = _fetch(yf, [t], period, interval, threads=False).get(t)
+                    time.sleep(0.3)
+                if sub is None or (len(sub) < 250 and interval == "1d"):
+                    continue
+                ref = item.get("ref_price")
+                if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15:
+                    print(f"Descarto {t}: el precio no coincide con CoinGecko (otra moneda con el mismo código)")
+                    continue
+                chosen = sub
+                break
+            if chosen is None:
+                print(f"Sin datos válidos para {item['symbol']}")
+                continue
+            chosen.to_csv(_path(cls, item["ticker"], interval))
+            kept.append(item)
+            ok += 1
         universe[cls] = kept
-    if config.DATA_DIR.exists():
-        import json
-        (config.DATA_DIR / "universo.json").write_text(json.dumps(universe, indent=1, ensure_ascii=False))
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    import json
+    (config.DATA_DIR / "universo.json").write_text(json.dumps(universe, indent=1, ensure_ascii=False))
     return ok
 
 

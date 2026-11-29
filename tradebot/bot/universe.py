@@ -119,7 +119,7 @@ def _yf_cap(t):
 def top_stocks(n=config.N_STOCKS):
     """Las n empresas cotizadas en EE. UU. que más valen, ordenadas por capitalización."""
     try:
-        res = _nasdaq_top(n)
+        res = _nasdaq_top(n + 15)  # margen por si alguna no se puede descargar
         if len(res) >= n * 0.9:
             print(f"Capitalizaciones de Nasdaq: {res[0]['symbol']} es la mayor.")
             return res

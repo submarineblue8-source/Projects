@@ -148,3 +148,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .ic{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
 .ic.up{background:var(--upbg);color:var(--up)}.ic.dn{background:var(--dnbg);color:var(--dn)}.ic.nt{background:var(--sub);color:var(--muted)}
 .fdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+/* ranking + cap */
+.rk{font-family:"Geist Mono",monospace;font-size:12px;color:var(--muted);margin-right:6px}
+.cap{font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.li.sep{cursor:default;background:var(--bluebg);color:var(--blue);font-weight:600;font-size:13px;display:block;padding:8px 16px}
+.rlist{display:flex;flex-direction:column;gap:12px}
+.rnum{font-family:"Geist Mono",monospace;font-size:26px;font-weight:600;color:var(--blue);min-width:2ch;line-height:1.1}
+.sbar{height:8px;border-radius:99px;background:var(--sub);overflow:hidden}.sbar i{display:block;height:100%;border-radius:99px}.sbar i.up{background:var(--up)}.sbar i.dn{background:var(--dn)}
