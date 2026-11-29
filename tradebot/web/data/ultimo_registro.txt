@@ -1,0 +1,252 @@
+$MMC: No data found, symbol may be delisted
+
+1 Failed download:
+['MMC']: No data found, symbol may be delisted
+$SUI-USD: No data found, symbol may be delisted
+$FIGR_HELOC-USD: No data found, symbol may be delisted
+$HYPE-USD: No data found, symbol may be delisted
+$UNI-USD: No data found, symbol may be delisted
+$CC-USD: No data found, symbol may be delisted
+
+5 Failed downloads:
+['SUI-USD', 'FIGR_HELOC-USD', 'HYPE-USD', 'UNI-USD', 'CC-USD']: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
+$PEPE-USD: No data found, symbol may be delisted
+$RAIN-USD: No data found, symbol may be delisted
+$U-USD: No data found, symbol may be delisted
+$USYC-USD: No data found, symbol may be delisted
+$ASTER-USD: No data found, symbol may be delisted
+$VVV-USD: No data found, symbol may be delisted
+$MORPHO-USD: No data found, symbol may be delisted
+$TAO-USD: No data found, symbol may be delisted
+$BTW-USD: No data found, symbol may be delisted
+
+10 Failed downloads:
+['EURSAFO-USD', 'PEPE-USD', 'RAIN-USD', 'U-USD', 'USYC-USD', 'ASTER-USD', 'VVV-USD', 'MORPHO-USD', 'TAO-USD', 'BTW-USD']: No data found, symbol may be delisted
+$PI-USD: No data found, symbol may be delisted
+$POL-USD: No data found, symbol may be delisted
+$PUMP-USD: No data found, symbol may be delisted
+$JAAA-USD: No data found, symbol may be delisted
+$USTB-USD: No data found, symbol may be delisted
+$LIT-USD: No data found, symbol may be delisted
+$PEARL-USD: No data found, symbol may be delisted
+
+7 Failed downloads:
+['PI-USD', 'POL-USD', 'PUMP-USD', 'JAAA-USD', 'USTB-USD', 'LIT-USD', 'PEARL-USD']: No data found, symbol may be delisted
+$OUSG-USD: No data found, symbol may be delisted
+$STABLE-USD: No data found, symbol may be delisted
+$ZRO-USD: No data found, symbol may be delisted
+$币安人生-USD: No data found, symbol may be delisted
+$STX-USD: No data found, symbol may be delisted
+$EUTBL-USD: No data found, symbol may be delisted
+$KAU-USD: No data found, symbol may be delisted
+$FF-USD: No data found, symbol may be delisted
+$APEPE-USD: No data found, symbol may be delisted
+$APT-USD: No data found, symbol may be delisted
+$SOFID-USD: No data found, symbol may be delisted
+$HASH-USD: No data found, symbol may be delisted
+$DRV-USD: No data found, symbol may be delisted
+
+13 Failed downloads:
+['OUSG-USD', 'STABLE-USD', 'ZRO-USD', '币安人生-USD', 'STX-USD', 'EUTBL-USD', 'KAU-USD', 'FF-USD', 'APEPE-USD', 'APT-USD', 'SOFID-USD', 'HASH-USD', 'DRV-USD']: No data found, symbol may be delisted
+$PENGU-USD: No data found, symbol may be delisted
+$ONYC-USD: No data found, symbol may be delisted
+$SAFO-USD: No data found, symbol may be delisted
+$MGLO-USD: No data found, symbol may be delisted
+$GRASS-USD: No data found, symbol may be delisted
+$SPX-USD: No data found, symbol may be delisted
+$TRUMP-USD: No data found, symbol may be delisted
+$UB-USD: No data found, symbol may be delisted
+$PC0000031-USD: No data found, symbol may be delisted
+
+9 Failed downloads:
+['PENGU-USD', 'ONYC-USD', 'SAFO-USD', 'MGLO-USD', 'GRASS-USD', 'SPX-USD', 'TRUMP-USD', 'UB-USD', 'PC0000031-USD']: No data found, symbol may be delisted
+$BP-USD: No data found, symbol may be delisted
+$USTBL-USD: No data found, symbol may be delisted
+$PC0000033-USD: No data found, symbol may be delisted
+$NFT-USD: No data found, symbol may be delisted
+$GRT-USD: No data found, symbol may be delisted
+$SENT-USD: No data found, symbol may be delisted
+$USX-USD: No data found, symbol may be delisted
+$COMP-USD: No data found, symbol may be delisted
+
+8 Failed downloads:
+['BP-USD', 'USTBL-USD', 'PC0000033-USD', 'NFT-USD', 'GRT-USD', 'SENT-USD', 'USX-USD', 'COMP-USD']: No data found, symbol may be delisted
+$CARDS-USD: No data found, symbol may be delisted
+$PC0000097-USD: No data found, symbol may be delisted
+$CAP-USD: No data found, symbol may be delisted
+$VSN-USD: No data found, symbol may be delisted
+$JPYSC-USD: No data found, symbol may be delisted
+$COCO-USD: No data found, symbol may be delisted
+$CASH-USD: No data found, symbol may be delisted
+
+7 Failed downloads:
+['CARDS-USD', 'PC0000097-USD', 'CAP-USD', 'VSN-USD', 'JPYSC-USD', 'COCO-USD', 'CASH-USD']: No data found, symbol may be delisted
+$BC-USD: No data found, symbol may be delisted
+$THBILL-USD: No data found, symbol may be delisted
+$ALFW-USD: No data found, symbol may be delisted
+$PC0000085-USD: No data found, symbol may be delisted
+$Q-USD: No data found, symbol may be delisted
+$PC0000023-USD: No data found, symbol may be delisted
+$NOPAL-USD: No data found, symbol may be delisted
+$S-USD: No data found, symbol may be delisted
+
+8 Failed downloads:
+['BC-USD', 'THBILL-USD', 'ALFW-USD', 'PC0000085-USD', 'Q-USD', 'PC0000023-USD', 'NOPAL-USD', 'S-USD']: No data found, symbol may be delisted
+$PC0000015-USD: No data found, symbol may be delisted
+$GMX-USD: No data found, symbol may be delisted
+$A-USD: No data found, symbol may be delisted
+$PC0000077-USD: No data found, symbol may be delisted
+
+4 Failed downloads:
+['PC0000015-USD', 'GMX-USD', 'A-USD', 'PC0000077-USD']: No data found, symbol may be delisted
+$IMX-USD: No data found, symbol may be delisted
+$SOON-USD: No data found, symbol may be delisted
+$PC0000019-USD: No data found, symbol may be delisted
+$OZA-USD: No data found, symbol may be delisted
+$PC0000101-USD: No data found, symbol may be delisted
+$ACRED-USD: No data found, symbol may be delisted
+$PROS-USD: No data found, symbol may be delisted
+$NPC-USD: No data found, symbol may be delisted
+
+8 Failed downloads:
+['IMX-USD', 'SOON-USD', 'PC0000019-USD', 'OZA-USD', 'PC0000101-USD', 'ACRED-USD', 'PROS-USD', 'NPC-USD']: No data found, symbol may be delisted
+$NXM-USD: No data found, symbol may be delisted
+$CRX-USD: No data found, symbol may be delisted
+$SUPER-USD: No data found, symbol may be delisted
+
+3 Failed downloads:
+['NXM-USD', 'CRX-USD', 'SUPER-USD']: No data found, symbol may be delisted
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:6293: RuntimeWarning: invalid value encountered in subtract
+  d = mean - popmean
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/stats/_stats_py.py:1172: RuntimeWarning: invalid value encountered in subtract
+  a_zero_mean = a - mean
+/home/runner/work/Projects/Projects/tradebot/bot/stats.py:61: RuntimeWarning: invalid value encountered in scalar subtract
+  edge=mean - base_mean, t=t, p=p, p10=q[0], p25=q[1], median=q[2], p75=q[3], p90=q[4])
+Buscando las acciones y criptomonedas más valiosas…
+100 acciones y 257 criptomonedas. Descargando velas…
+Descargados 259 activos.
+
+Reglas con ventaja validada: 14
+Señales activas hoy: 273
+ clase   activo                                                  senal        nota        direccion  horizonte  prob_subida  prob_normal
+cripto     DIEM Rentabilidad 12-1 meses positiva y precio sobre SMA200 Prometedora          bajista          1     0.470050     0.454242
+cripto     KNTQ                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto    1INCH                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto      RSR                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto FARTCOIN                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto      TAG                       RSI(2) < 10 en tendencia alcista Prometedora          bajista          1     0.490056     0.454242
+cripto      TAG                               RSI(14) por encima de 70 Prometedora          bajista          5     0.483592     0.440024
+cripto      TAG                 Movimiento de más de 3 ATR en una vela    Validada menos movimiento          1          NaN          NaN
+cripto     AUTO                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto     TRAC                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto     ANVL                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto     ANVL Rentabilidad 12-1 meses positiva y precio sobre SMA200 Prometedora          bajista          1     0.470050     0.454242
+cripto       BR                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto     SN51                      Caída de más del 15 % en 20 velas Prometedora          bajista          5     0.458348     0.440024
+cripto     SN51 Rentabilidad 12-1 meses positiva y precio sobre SMA200 Prometedora          bajista          1     0.470050     0.454242
+
+Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
+Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
