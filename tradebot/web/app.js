@@ -245,6 +245,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; const p = e.target.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(p, p) } catch (x) {} } });
 document.addEventListener('change', e => { if (e.target.id === 'sort') { S.sort = e.target.value; render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.asset) { S.asset = null; render(); } });
+addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.some(x => x[0] === t) && t !== S.tab) { S.tab = t; S.asset = null; render(); } });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeBtn) } catch (x) {}
 render();
 load();

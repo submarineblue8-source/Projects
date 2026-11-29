@@ -22,8 +22,18 @@ SKIP_CRYPTO = {
     "usd1", "rlusd", "usdtb", "susde", "bsc-usd", "usdx", "gusd", "lusd", "eurc", "eurs",
     "wbtc", "steth", "wsteth", "weth", "weeth", "cbbtc", "wbeth", "reth", "jitosol", "msol",
     "bnsol", "cbeth", "ezeth", "rseth", "lbtc", "solvbtc", "tbtc", "meth", "xaut", "paxg",
-    "buidl", "usdf", "bfusd", "syrupusdc", "usdg", "usdy",
+    "buidl", "usdf", "bfusd", "syrupusdc", "usdg", "usdy", "usat", "usdb", "usd0", "usdl", "eurt",
+    "kag", "kau", "xaum", "pyusd", "fdusd", "ousg", "usyc", "bnb-usd", "a7a5", "eure", "gho", "crvusd",
 }
+
+
+def _is_stable(c):
+    """Stablecoins y tokens respaldados por activos: precio clavado en torno a 1 $ o nombre delator."""
+    p = c.get("current_price") or 0
+    name = (c.get("name") or "").lower()
+    hi, lo = c.get("high_24h") or p, c.get("low_24h") or p
+    pegged = 0.97 < p < 1.03 and p and (hi - lo) / p < 0.02
+    return pegged or any(w in name for w in ("stable", "usd", "dollar", "euro", "gold", "silver", "treasury", "wrapped", "staked"))
 
 
 def top_crypto(n=config.N_CRYPTO):
@@ -43,7 +53,7 @@ def top_crypto(n=config.N_CRYPTO):
         r.raise_for_status()
         for c in r.json():
             sym = (c.get("symbol") or "").lower()
-            if sym in SKIP_CRYPTO or "usd" in sym:
+            if sym in SKIP_CRYPTO or "usd" in sym or _is_stable(c):
                 continue
             out.append({"symbol": sym.upper(), "ticker": f"{sym.upper()}-USD", "name": c.get("name"),
                         "market_cap": c.get("market_cap") or 0, "ref_price": c.get("current_price")})
