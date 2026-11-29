@@ -241,7 +241,7 @@ function vOpps() {
 
 const tcls = (t, n) => !t ? n : t.label.startsWith('Alcista') ? 'up' : t.label.startsWith('Bajista') ? 'dn' : n;
 const fcap = x => !x ? '' : x >= 1e12 ? nf(x / 1e12, 2) + ' bill. $' : x >= 1e9 ? nf(x / 1e9, x >= 1e11 ? 0 : 1) + ' mil M$' : nf(x / 1e6, 0) + ' M$';
-const rankTxt = a => a ? `#${a.rank}${a.cap ? ' · ' + fcap(a.cap) : ''}` : '';
+const rankTxt = a => a ? `· Nº ${a.rank} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}` : '';
 function tradeScore(a, mode) {
   const L = [], Sh = [];
   for (const id of a.signals) {
@@ -293,7 +293,7 @@ function vSwing(head) {
     const p = b ? (L ? b.win_OOS : 1 - b.win_OOS) : null, base = b ? (L ? b.base_win_OOS : 1 - b.base_win_OOS) : null;
     const ok = t => `<div class="tli"><span class="ic ${L ? 'up' : 'dn'}">✓</span><span>${t}</span></div>`;
     return `<button class="card rrow ${L ? 'd-up' : 'd-dn'}" data-asset="${esc(c)}|${esc(a.symbol)}">
-      <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum">${k + 1}</span><div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum" title="Posición en este ranking">${k + 1}<small>puesto</small></span><div style="flex:1;display:flex;flex-direction:column;gap:8px">
       <div class="row between wrapr" style="align-items:flex-start"><div><div class="sym">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name && a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} ${rankTxt(a)}</div></div>
       <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${b ? HL(c, b.h) : '1–4 semanas'}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></span></div>
       <div>${ok(`<b>Tendencia de fondo ${L ? 'alcista' : 'bajista'}</b> <span class="muted sm">· 3 meses ${pct(i.mom_3m, true)} · 12 meses ${pct(i.mom_12m, true)} · ${pct(i.close / i.sma200 - 1, true)} frente a la media de 200</span>`)}
@@ -329,7 +329,7 @@ function vRank() {
     .sort((x, y) => y.t.score - x.t.score).slice(0, 40);
   const mx = rows.length ? rows[0].t.score : 1;
   const chip = (k, v, n) => `<button class="chip" data-${k}="${v}" aria-pressed="${S[k === 'rmode' ? 'rmode' : 'side'] === v}">${n}</button>`;
-  let h = `<div class="head"><h1>${S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja.</p></div>
+  let h = `<div class="head"><h1>${S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja. El número grande de cada tarjeta es su puesto en este ranking, no su capitalización.</p></div>
   <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}</div>
   <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>${plazoChips()}`;
   if (S.rmode === 'swing') return vSwing(h);
@@ -338,7 +338,7 @@ function vRank() {
     const L = t.dir === 'L', b = t.top.b, c = a.clase;
     const p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
     return `<button class="card rrow ${L ? 'd-up' : 'd-dn'}" data-asset="${esc(a.clase)}|${esc(a.symbol)}">
-      <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum">${k + 1}</span>
+      <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum" title="Posición en este ranking">${k + 1}<small>puesto</small></span>
       <div style="flex:1;display:flex;flex-direction:column;gap:8px">
         <div class="row between wrapr" style="align-items:flex-start"><div><div class="sym">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name && a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[a.clase]} ${rankTxt(a)}</div></div>
         <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${HL(c, b.h)}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></span></div>
@@ -355,7 +355,7 @@ function vMarket() {
   const vs = a => { const v = verdict(a); return v.d === 'W' ? 0 : v.t.score; };
   const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
-  return `<div class="head"><h1>Mercado</h1><p>Las ${D.assets.filter(a => a.clase === 'acciones').length} empresas de EE. UU. y las ${D.assets.filter(a => a.clase === 'cripto').length} criptomonedas que más valen, ordenadas de la 1 a la 100. Pulsa una para ver sus señales.</p></div>
+  return `<div class="head"><h1>Mercado</h1><p>Las ${D.assets.filter(a => a.clase === 'acciones').length} empresas de EE. UU. y las ${D.assets.filter(a => a.clase === 'cripto').length} criptomonedas que más valen, ordenadas de la 1 a la 100. Los datos de capitalización son de Nasdaq (acciones) y CoinGecko (cripto), sin stablecoins. Pulsa una para ver sus señales.</p></div>
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los largos</option><option value="short">Primero los cortos</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
   <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? '1 h' : 'Hoy'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num">Qué hacer</span></div>
