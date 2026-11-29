@@ -69,13 +69,66 @@ def top_crypto(n=config.N_CRYPTO):
     return uniq[: int(n * 1.8)]
 
 
-def top_stocks(n=config.N_STOCKS):
-    """Ordena las candidatas por capitalización actual con yfinance."""
+def _nasdaq_top(n):
+    """Todas las acciones cotizadas en EE. UU. con su capitalización (screener público de Nasdaq)."""
+    import requests
+    r = requests.get("https://api.nasdaq.com/api/screener/stocks",
+                     params={"tableonly": "true", "limit": 10000, "download": "true"}, timeout=40,
+                     headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
+                              "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"})
+    r.raise_for_status()
+    rows = r.json()["data"]["rows"]
+    out, seen = [], set()
+    for x in rows:
+        sym = (x.get("symbol") or "").strip().replace("/", "-")
+        try:
+            cap = float(str(x.get("marketCap") or "0").replace(",", "") or 0)
+        except ValueError:
+            cap = 0
+        name = (x.get("name") or sym).strip()
+        if not sym or "^" in sym or cap <= 0 or any(w in name.lower() for w in (" warrant", " preferred", " depositary shares representing", " notes due", " right")):
+            continue
+        out.append({"symbol": sym, "ticker": sym, "name": name, "market_cap": cap})
+    out.sort(key=lambda x: x["market_cap"], reverse=True)
+    res = []
+    for x in out:
+        key = " ".join(x["name"].lower().replace(",", "").replace(".", "").split()[:2])  # misma empresa, distinta clase
+        if key in seen:
+            continue
+        seen.add(key)
+        x["name"] = x["name"].replace(" Common Stock", "").replace(" Class A", "").replace(" Class B", "").replace(" Ordinary Shares", "").replace(" American Depositary Shares", "").strip()
+        res.append(x)
+        if len(res) >= n:
+            break
+    return res
+
+
+def _yf_cap(t):
     import yfinance as yf
+    fi = yf.Ticker(t).fast_info
+    for get in (lambda: fi["marketCap"], lambda: fi.market_cap, lambda: fi["market_cap"]):
+        try:
+            v = get()
+            if v:
+                return float(v)
+        except Exception:
+            pass
+    return 0
+
+
+def top_stocks(n=config.N_STOCKS):
+    """Las n empresas cotizadas en EE. UU. que más valen, ordenadas por capitalización."""
+    try:
+        res = _nasdaq_top(n)
+        if len(res) >= n * 0.9:
+            print(f"Capitalizaciones de Nasdaq: {res[0]['symbol']} es la mayor.")
+            return res
+    except Exception as e:
+        print(f"Nasdaq no disponible ({e}); uso yfinance.")
     rows = []
     for t in STOCK_CANDIDATES:
         try:
-            cap = yf.Ticker(t).fast_info.get("market_cap") or 0
+            cap = _yf_cap(t)
         except Exception:
             cap = 0
         if cap:
