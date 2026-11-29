@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar · Probabilidades de mercado</title>
+<meta name="description" content="Probabilidades medidas en las 100 acciones y 100 criptomonedas más valiosas.">
+<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0E0F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('radar-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#" data-tab="opps" aria-label="Radar, inicio">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
+      Radar
+    </a>
+    <div class="right">
+      <div class="seg" role="group" aria-label="Mercado" id="cls"></div>
+      <button class="icon" id="theme" aria-label="Cambiar tema"></button>
+    </div>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Secciones"></nav>
+</header>
+<main class="wrap" id="app" aria-live="polite"><p class="muted pad">Cargando datos…</p></main>
+<div id="drawer"></div>
+<footer class="wrap foot">
+  <p>Herramienta experimental. Son probabilidades medidas en el pasado, no recomendaciones de inversión.</p>
+  <p id="stamp"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

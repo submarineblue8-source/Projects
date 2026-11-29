@@ -1,0 +1,5 @@
+/data/
+/resultados/
+__pycache__/
+*.pyc
+.netlify

@@ -1,0 +1,49 @@
+# Base de conocimiento del bot
+
+Resumen de lo que dice la investigación sobre cada idea que el bot pone a prueba. El bot no da nada por sentado: mide cada idea en el historial de cada mercado.
+
+## Lo más importante antes de empezar
+
+- **La mayoría de reglas técnicas no sobreviven a una prueba honesta.** Los estudios que corrigen el «data snooping» (probar muchas reglas hasta que alguna sale bien por suerte) y los costes suelen encontrar que gran parte de la rentabilidad aparente desaparece. En algunos mercados y épocas sí quedan reglas rentables, sobre todo las de seguir tendencia.
+- **Las rachas no «tienen que» romperse.** Pensar que tras muchas velas rojas toca una verde es la falacia del jugador. Puede haber rebotes o continuaciones; solo los datos lo dicen, y por eso existe la orden `rachas`.
+- **Lo que sí está muy documentado es la volatilidad agrupada**: tras movimientos grandes suelen venir más movimientos grandes, en cualquier dirección (Mandelbrot, 1963; modelos ARCH y GARCH). Sirve para el tamaño de la posición y los stops, no para saber hacia dónde irá el precio.
+
+## Reversión a la media (corto plazo)
+
+- **RSI(2) de Connors**: comprar caídas bruscas de pocos días (RSI de 2 periodos por debajo de 10) solo cuando el precio está sobre su media de 200, y salir en el rebote. Es una de las estrategias de reversión más estudiadas en acciones e índices, con operaciones de pocos días. Advertencia de la propia literatura: la señal puede llegar pronto y el movimiento continuar.
+- **Reversión semanal y mensual**: en acciones, los rendimientos de la última semana o mes tienden a revertir (Jegadeesh, 1990). La investigación reciente (Jegadeesh, Luo, Subrahmanyam y Titman, 2025) muestra que a corto plazo hay reversión y que con el tiempo pasa a impulso.
+- **Excepción importante**: en valores con mucho volumen el último mes puede haber continuación en vez de reversión (Medhat y Schmeling, 2021).
+- **Bandas de Bollinger**: un cierre por debajo de la banda inferior dentro de una tendencia alcista es el uso de reversión; un cierre por encima de la superior puede indicar fuerza.
+
+## Impulso y tendencia (semanas a meses)
+
+- **Impulso 3-12 meses** (Jegadeesh y Titman, 1993): las acciones que más han subido en los últimos 3 a 12 meses suelen seguir haciéndolo bien en los meses siguientes. Es uno de los efectos más replicados en finanzas.
+- **Máximo de 52 semanas** (George y Hwang, 2004): estar cerca del máximo anual predice rendimientos futuros mejor que la rentabilidad pasada, y ese efecto no revierte a largo plazo. Se atribuye al anclaje de los inversores.
+- **Medias móviles y rupturas**: en varios estudios, las reglas de seguir tendencia (medias, canales) son las que mejor aguantan tras corregir por data snooping y costes.
+
+## Criptomonedas
+
+- **Impulso temporal fuerte**: Liu y Tsyvinski (Review of Financial Studies, 2021) encuentran un efecto de impulso temporal fuerte y que la atención de los inversores predice los rendimientos.
+- **Estudios recientes con supuestos realistas** (comisiones, liquidaciones) confirman el impulso temporal en cripto y encuentran más débil el impulso entre monedas.
+- **Mucha más volatilidad**: por eso el bot aplica costes más altos y mide aparte acciones y cripto.
+
+## Gestión del riesgo (lo que el bot no decide por ti)
+
+- **Tamaño de posición según volatilidad (ATR)**: arriesga siempre una fracción pequeña y fija del capital por operación.
+- **Probar primero en simulado**: una estrategia «Validada» en el pasado debe funcionar semanas en papel antes de usar dinero real.
+- **Revisar de forma periódica**: los efectos se debilitan cuando se popularizan.
+
+## Fuentes principales
+
+- Connors, L. y Alvarez, C. (2008). *Short Term Trading Strategies That Work*.
+- Wilder, J. W. (1978). *New Concepts in Technical Trading Systems*.
+- Bollinger, J. (2001). *Bollinger on Bollinger Bands*.
+- Jegadeesh, N. (1990). Evidence of predictable behavior of security returns. *Journal of Finance*.
+- Jegadeesh, N. y Titman, S. (1993). Returns to buying winners and selling losers. *Journal of Finance*.
+- Jegadeesh, N., Luo, J., Subrahmanyam, A. y Titman, S. (2025). Short-term reversals and longer-term momentum around the world. *Review of Financial Studies*.
+- Medhat, M. y Schmeling, M. (2021). Short-term momentum. *Review of Financial Studies*.
+- George, T. y Hwang, C. Y. (2004). The 52-week high and momentum investing. *Journal of Finance*.
+- Brock, W., Lakonishok, J. y LeBaron, B. (1992). Simple technical trading rules and the stochastic properties of stock returns. *Journal of Finance*.
+- Liu, Y. y Tsyvinski, A. (2021). Risks and returns of cryptocurrency. *Review of Financial Studies*.
+- Mandelbrot, B. (1963). The variation of certain speculative prices. *Journal of Business*.
+- Hsu, P. H. y Kuan, C. M. (2005). Reexamining the profitability of technical analysis with data snooping checks. *Journal of Financial Econometrics*.
