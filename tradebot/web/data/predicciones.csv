@@ -1,232 +1,388 @@
-intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra,puntuacion,fecha_vela,precio,estado,fecha_salida,salida,actual,velas_pasadas,velas_total,rend,rend_op,acierto
-1d,2026-11-29,acciones,ADI,L,1 mes,20,Media,Caída de más del 15 % en 20 velas,0.608553,0.586235,1,0,9.355,2026-11-27,346.0,pendiente,,,346.0,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,AMAT,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,322.040009,pendiente,,,322.0400085449219,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,AMD,L,1 mes,20,Alta,Caída de más del 10 % en 5 velas,0.61678,0.586235,3,0,21.182,2026-11-27,424.540009,pendiente,,,424.5400085449219,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,ANET,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,174.729996,pendiente,,,174.72999572753906,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,APH,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,75.139999,pendiente,,,75.13999938964844,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,ARM,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,171.550003,pendiente,,,171.5500030517578,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,ASML,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,1325.819946,pendiente,,,1325.8199462890625,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,AVGO,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,312.339996,pendiente,,,312.3399963378906,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,AXP,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563078,1,0,1.858,2026-11-27,316.399994,pendiente,,,316.3999938964844,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,BABA,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,89.68,pendiente,,,89.68000030517578,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,BAC,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,49.07,pendiente,,,49.06999969482422,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,BHP,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,73.660004,pendiente,,,73.66000366210938,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,C,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,115.589996,pendiente,,,115.58999633789062,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,CAT,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,561.73999,pendiente,,,561.739990234375,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,CRM,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,198.210007,pendiente,,,198.2100067138672,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,CRWD,L,1 mes,20,Alta,Caída de más del 10 % en 5 velas,0.61678,0.586235,3,0,21.182,2026-11-27,217.199997,pendiente,,,217.1999969482422,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,CSCO,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,97.040001,pendiente,,,97.04000091552734,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,DELL,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,316.959991,pendiente,,,316.9599914550781,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,GEV,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,735.309998,pendiente,,,735.3099975585938,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,GOOGL,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,274.959991,pendiente,,,274.9599914550781,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,GS,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,812.869995,pendiente,,,812.8699951171875,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,HSBC,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,83.370003,pendiente,,,83.37000274658203,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,INTC,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,57.400002,pendiente,,,57.400001525878906,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,KLAC,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,2,0,11.285,2026-11-27,140.860001,pendiente,,,140.86000061035156,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,LRCX,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,192.690002,pendiente,,,192.69000244140625,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,META,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,628.960022,pendiente,,,628.9600219726562,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,MRK,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,141.320007,pendiente,,,141.32000732421875,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,MS,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586235,1,0,2.518,2026-11-27,170.880005,pendiente,,,170.8800048828125,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,MU,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,646.950012,pendiente,,,646.9500122070312,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,MUFG,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,20.02,pendiente,,,20.020000457763672,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,NFLX,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,60.93,pendiente,,,60.93000030517578,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,NVDA,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,150.490005,pendiente,,,150.49000549316406,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,NVO,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563078,1,0,1.858,2026-11-27,41.07,pendiente,,,41.06999969482422,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,ORCL,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,2,0,11.285,2026-11-27,107.129997,pendiente,,,107.12999725341797,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,PLTR,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,172.169998,pendiente,,,172.1699981689453,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,RY,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586235,1,0,2.518,2026-11-27,189.330002,pendiente,,,189.3300018310547,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,SAN,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,11.91,pendiente,,,11.90999984741211,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,SAP,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586235,1,0,2.518,2026-11-27,213.649994,pendiente,,,213.64999389648438,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,SHEL,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586235,1,0,2.518,2026-11-27,95.470001,pendiente,,,95.47000122070312,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,SHOP,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,141.779999,pendiente,,,141.77999877929688,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,T,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563078,1,0,1.858,2026-11-27,23.209999,pendiente,,,23.209999084472656,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,TMUS,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563078,1,0,1.858,2026-11-27,170.190002,pendiente,,,170.19000244140625,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,TSM,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586235,3,0,13.803,2026-11-27,353.339996,pendiente,,,353.3399963378906,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,UNH,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586235,2,0,4.448,2026-11-27,351.410004,pendiente,,,351.4100036621094,0,20,0.0,-0.002,
-1d,2026-11-29,acciones,WMB,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.565137,0.563078,1,0,1.93,2026-11-27,67.129997,pendiente,,,67.12999725341797,0,10,0.0,-0.002,
-1d,2026-11-29,acciones,XOM,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586235,1,0,2.518,2026-11-27,160.179993,pendiente,,,160.17999267578125,0,20,0.0,-0.002,
-1d,2026-11-29,cripto,BDX,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.476491,1,0,53508.133,2026-11-29,0.05809,pendiente,,,0.05809013545513153,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,BEAM,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.476491,1,0,53508.133,2026-11-29,0.002996,pendiente,,,0.0029961545951664448,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,ETHFI,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.476491,1,0,53508.133,2026-11-29,0.415,pendiente,,,0.41499999165534973,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,JST,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.480047,0.476491,1,0,38123.936,2026-11-29,0.152763,pendiente,,,0.15276286005973816,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,KITE,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.480047,0.476491,1,0,38123.936,2026-11-29,0.13479,pendiente,,,0.13479000329971313,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,NIGHT,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.480047,0.476491,1,0,38123.936,2026-11-29,0.054469,pendiente,,,0.054469168186187744,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,PIEVERSE,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.480047,0.476491,1,0,38123.936,2026-11-29,3.886896,pendiente,,,3.8868961334228516,0,1,0.0,-0.004,
-1d,2026-11-29,cripto,XMR,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.476491,1,0,53508.133,2026-11-29,403.883179,pendiente,,,403.8831787109375,0,1,0.0,-0.004,
-1h,2026-11-29T21,acciones,AAPL,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,357.98999,pendiente,,,357.989990234375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ABBV,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,292.920013,pendiente,,,292.9200134277344,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ABT,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,1,0.089,2026-11-27T16:30,108.209999,pendiente,,,108.20999908447266,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ACN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,241.949997,pendiente,,,241.9499969482422,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ADI,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.234,2026-11-27T16:30,342.390015,pendiente,,,342.3900146484375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,AMAT,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.217,2026-11-27T16:30,315.019989,pendiente,,,315.0199890136719,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,AMD,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,418.424988,pendiente,,,418.42498779296875,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,AMGN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.037,2026-11-27T16:30,473.304993,pendiente,,,473.30499267578125,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,AMZN,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,254.779999,pendiente,,,254.77999877929688,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ANET,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,174.910004,pendiente,,,174.91000366210938,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,APH,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,74.980003,pendiente,,,74.9800033569336,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,ARM,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,167.809998,pendiente,,,167.80999755859375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ASML,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.217,2026-11-27T16:30,1310.397461,pendiente,,,1310.3974609375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,AVGO,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,2,0.221,2026-11-27T16:30,311.646393,pendiente,,,311.6463928222656,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,AXP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,4,1,0.037,2026-11-27T16:30,317.01001,pendiente,,,317.010009765625,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,AZN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.093,2026-11-27T16:30,183.539993,pendiente,,,183.5399932861328,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,BABA,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.004,2026-11-27T16:30,89.945,pendiente,,,89.94499969482422,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,BAC,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,1,0.005,2026-11-27T16:30,49.189499,pendiente,,,49.18949890136719,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,BHP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,4,1,0.038,2026-11-27T16:30,73.440002,pendiente,,,73.44000244140625,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,BLK,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,1167.125,pendiente,,,1167.125,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,BRK-A,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,872860.6875,pendiente,,,872860.6875,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,BUD,L,1 día,7,Experimental,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.512204,0.50657,3,0,0.236,2026-11-27T16:30,78.665001,pendiente,,,78.66500091552734,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,C,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.046,2026-11-27T16:30,115.919998,pendiente,,,115.91999816894531,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,CAT,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,560.429993,pendiente,,,560.4299926757812,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,COP,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,137.100006,pendiente,,,137.10000610351562,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,COST,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,0,0.187,2026-11-27T16:30,1098.10498,pendiente,,,1098.10498046875,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,CRM,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.004,2026-11-27T16:30,198.130005,pendiente,,,198.1300048828125,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,CRWD,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,216.115005,pendiente,,,216.11500549316406,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,CSCO,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,96.459999,pendiente,,,96.45999908447266,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,CVX,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,213.365005,pendiente,,,213.36500549316406,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,DE,S,2 días,14,Experimental,RSI(14) por encima de 70,0.504297,0.485522,2,0,0.016,2026-11-27T16:30,659.179993,pendiente,,,659.1799926757812,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,DELL,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,315.540009,pendiente,,,315.5400085449219,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,DHR,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,229.020004,pendiente,,,229.02000427246094,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,DIS,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.081,2026-11-27T16:30,126.8395,pendiente,,,126.8395004272461,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,GILD,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,177.300003,pendiente,,,177.3000030517578,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,GOOGL,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,4,0,0.352,2026-11-27T16:30,273.709991,pendiente,,,273.7099914550781,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,GS,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.189,2026-11-27T16:30,813.630005,pendiente,,,813.6300048828125,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,HD,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,361.640015,pendiente,,,361.6400146484375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,HSBC,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.046,2026-11-27T16:30,83.334999,pendiente,,,83.33499908447266,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,IBM,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,5,1,0.019,2026-11-27T16:30,248.089996,pendiente,,,248.08999633789062,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,ISRG,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.02,2026-11-27T16:30,430.690002,pendiente,,,430.69000244140625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,JNJ,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.037,2026-11-27T16:30,276.450012,pendiente,,,276.45001220703125,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,JPM,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,0,0.078,2026-11-27T16:30,324.040009,pendiente,,,324.0400085449219,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,KLAC,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,137.315002,pendiente,,,137.31500244140625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,KO,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,97.595001,pendiente,,,97.59500122070312,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,KOF,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,119.089996,pendiente,,,119.08999633789062,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,LIN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.109,2026-11-27T16:30,531.090027,pendiente,,,531.0900268554688,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,LLY,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,1393.790039,pendiente,,,1393.7900390625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,LRCX,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.217,2026-11-27T16:30,189.164993,pendiente,,,189.1649932861328,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,MA,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.081,2026-11-27T16:30,668.450012,pendiente,,,668.4500122070312,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,MCD,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.025,2026-11-27T16:30,283.359985,pendiente,,,283.3599853515625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,META,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,629.494995,pendiente,,,629.4949951171875,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,MRK,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,0,0.078,2026-11-27T16:30,141.380005,pendiente,,,141.3800048828125,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,MS,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.189,2026-11-27T16:30,171.440002,pendiente,,,171.44000244140625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,MSFT,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,0,0.259,2026-11-27T16:30,491.660004,pendiente,,,491.6600036621094,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,MU,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,638.850098,pendiente,,,638.85009765625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,MUFG,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,1,0.001,2026-11-27T16:30,20.040001,pendiente,,,20.040000915527344,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,NEE,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,1,0.01,2026-11-27T16:30,84.889999,pendiente,,,84.88999938964844,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,NFLX,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.029,2026-11-27T16:30,60.68,pendiente,,,60.68000030517578,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,NVDA,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,2,0,0.159,2026-11-27T16:30,149.350006,pendiente,,,149.35000610351562,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,NVO,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,4,0.013,2026-11-27T16:30,41.215,pendiente,,,41.21500015258789,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,NVS,L,1 día,7,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.509589,0.50657,1,2,0.001,2026-11-27T16:30,154.179993,pendiente,,,154.17999267578125,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,ORCL,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.262,2026-11-27T16:30,106.737999,pendiente,,,106.73799896240234,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,PEP,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.029,2026-11-27T16:30,144.434998,pendiente,,,144.43499755859375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,PFE,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.074,2026-11-27T16:30,28.546,pendiente,,,28.54599952697754,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,PG,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,173.160004,pendiente,,,173.16000366210938,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,PLTR,L,1 día,7,Experimental,Cierre sobre la banda superior de Bollinger,0.515372,0.50657,1,3,0.003,2026-11-27T16:30,171.720001,pendiente,,,171.72000122070312,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,PM,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,187.529999,pendiente,,,187.52999877929688,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,QCOM,L,1 día,7,Experimental,Cierre sobre la banda superior de Bollinger,0.515372,0.50657,1,2,0.008,2026-11-27T16:30,177.830399,pendiente,,,177.8303985595703,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,RTX,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,197.860001,pendiente,,,197.86000061035156,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,RY,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,2,0,0.036,2026-11-27T16:30,189.259995,pendiente,,,189.25999450683594,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,SAN,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.046,2026-11-27T16:30,11.875,pendiente,,,11.875,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,SAP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,5,1,0.041,2026-11-27T16:30,214.089996,pendiente,,,214.08999633789062,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,SCHW,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,94.419998,pendiente,,,94.41999816894531,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,SHEL,S,2 días,14,Experimental,ADX > 25 con +DI sobre -DI,0.493414,0.485522,1,0,0.004,2026-11-27T16:30,95.580002,pendiente,,,95.58000183105469,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,SHOP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,4,1,0.037,2026-11-27T16:30,141.949997,pendiente,,,141.9499969482422,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,SONY,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,2,2,0.12,2026-11-27T16:30,27.905001,pendiente,,,27.905000686645508,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,T,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.025,2026-11-27T16:30,23.225,pendiente,,,23.225000381469727,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,TD,L,1 día,7,Experimental,ADX > 25 con -DI sobre +DI,0.519132,0.50657,1,2,0.009,2026-11-27T16:30,116.900002,pendiente,,,116.9000015258789,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,TJX,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.057,2026-11-27T16:30,143.139999,pendiente,,,143.13999938964844,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,TMO,L,1 día,7,Experimental,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.512204,0.50657,1,0,0.088,2026-11-27T16:30,682.914978,pendiente,,,682.9149780273438,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,TMUS,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,1,0.061,2026-11-27T16:30,169.429993,pendiente,,,169.42999267578125,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,TSLA,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,399.190002,pendiente,,,399.19000244140625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,TSM,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,351.399994,pendiente,,,351.3999938964844,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,TTE,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,1,0,0.105,2026-11-27T16:30,85.93,pendiente,,,85.93000030517578,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,TXN,L,1 día,7,Experimental,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.512204,0.50657,1,1,0.047,2026-11-27T16:30,280.369995,pendiente,,,280.3699951171875,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,UNH,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,0,0.078,2026-11-27T16:30,352.149994,pendiente,,,352.1499938964844,0,7,0.0,-0.002,
-1h,2026-11-29T21,acciones,UNP,S,2 días,14,Experimental,ADX > 25 con +DI sobre -DI,0.493414,0.485522,1,0,0.004,2026-11-27T16:30,297.649994,pendiente,,,297.6499938964844,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,V,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.081,2026-11-27T16:30,431.359985,pendiente,,,431.3599853515625,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,VZ,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,47.740002,pendiente,,,47.7400016784668,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,WELL,S,2 días,14,Experimental,ADX > 25 con +DI sobre -DI,0.493414,0.485522,1,0,0.004,2026-11-27T16:30,249.160095,pendiente,,,249.16009521484375,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,WFC,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.004,2026-11-27T16:30,82.364998,pendiente,,,82.36499786376953,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,WMB,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,67.07,pendiente,,,67.06999969482422,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,WMT,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,132.720001,pendiente,,,132.72000122070312,0,14,0.0,-0.002,
-1h,2026-11-29T21,acciones,XOM,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,2,0,0.036,2026-11-27T16:30,160.595001,pendiente,,,160.59500122070312,0,14,0.0,-0.002,
-1h,2026-11-29T21,cripto,AAVE,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,0,7.414,2026-11-29T21:00,91.68,pendiente,,,91.68000030517578,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ADA,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,0.14377,pendiente,,,0.1437699943780899,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ALGO,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,0.07902,pendiente,,,0.07902000099420547,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ARB,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,0,7.414,2026-11-29T21:00,0.10988,pendiente,,,0.1098800003528595,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ATOM,S,3 días,72,Experimental,Máximos y mínimos decrecientes,0.541589,0.560954,1,0,0.017,2026-11-29T21:00,1.1636,pendiente,,,1.163599967956543,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,AVAX,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,6.431,pendiente,,,6.431000232696533,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BCH,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,1,0,0.079,2026-11-29T21:00,214.740005,pendiente,,,214.74000549316406,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BEAM,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,0.003023,pendiente,,,0.0030230118427425623,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BGB,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,1.508759,pendiente,,,1.5087593793869019,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BNB,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,553.5,pendiente,,,553.5,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BONK,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,2e-06,pendiente,,,2.069999936793465e-06,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BSV,S,3 días,72,Experimental,Máximos y mínimos decrecientes,0.541589,0.560954,1,0,0.017,2026-11-29T21:00,14.025152,pendiente,,,14.025152206420898,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BTSE,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,1.109136,pendiente,,,1.1091355085372925,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,BTT,S,3 días,72,Experimental,Rentabilidad de 3 meses positiva y precio sobre SMA200,0.596419,0.560954,1,0,0.07,2026-11-29T21:00,0.0,pendiente,,,3.0276447660071426e-07,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,CRV,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.1687,pendiente,,,0.16869999468326569,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,DASH,S,3 días,72,Experimental,RSI(2) < 10 en tendencia alcista,0.549929,0.560954,2,0,0.053,2026-11-29T21:00,35.68,pendiente,,,35.68000030517578,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,DCR,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,10.447602,pendiente,,,10.447602272033691,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,DOGE,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,2,0,0.098,2026-11-29T21:00,0.05736,pendiente,,,0.057360000908374786,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,DOT,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,0.6336,pendiente,,,0.6335999965667725,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ENA,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.09994,pendiente,,,0.09994000196456909,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ETC,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,5.712,pendiente,,,5.711999893188477,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ETHFI,S,3 días,72,Experimental,Máximos y mínimos decrecientes,0.541589,0.560954,1,0,0.017,2026-11-29T21:00,0.419,pendiente,,,0.4189999997615814,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,FET,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,0.1227,pendiente,,,0.12269999831914902,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,FLOKI,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472582,0.439046,1,0,6.607,2026-11-29T21:00,1.6e-05,pendiente,,,1.6059999325079843e-05,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,FLR,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.004985,pendiente,,,0.004985000006854534,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,GRAM,S,3 días,72,Experimental,Rentabilidad 12-1 meses positiva y precio sobre SMA200,0.563235,0.560954,3,0,0.069,2026-11-29T21:00,0.974138,pendiente,,,0.9741383194923401,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,GRT,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472582,0.439046,1,0,6.607,2026-11-29T21:00,0.016208,pendiente,,,0.016208000481128693,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,GT,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,6.836345,pendiente,,,6.8363447189331055,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,HBAR,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,0.05215,pendiente,,,0.052149999886751175,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,HYPE,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,5,0,0.182,2026-11-29T21:00,64.839996,pendiente,,,64.83999633789062,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ICP,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,1.9214,pendiente,,,1.9213999509811401,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,INJ,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,2,7.377,2026-11-29T21:00,6.077,pendiente,,,6.077000141143799,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,JST,S,3 días,72,Experimental,A menos del 2 % del máximo de 52 semanas,0.571429,0.560954,6,0,0.45,2026-11-29T21:00,0.153169,pendiente,,,0.15316855907440186,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,JUP,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,3,0,0.169,2026-11-29T21:00,0.2503,pendiente,,,0.25029999017715454,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,KAIA,S,3 días,72,Experimental,Máximos y mínimos decrecientes,0.541589,0.560954,1,0,0.017,2026-11-29T21:00,0.027803,pendiente,,,0.027802715077996254,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,KAS,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.025982,pendiente,,,0.025981510058045387,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,KCS,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,6.00202,pendiente,,,6.002020359039307,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,KITE,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.394,2026-11-29T21:00,0.13507,pendiente,,,0.13506999611854553,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,KOGE,S,3 días,72,Experimental,Rentabilidad de 12 meses positiva,0.548872,0.560954,1,0,0.02,2026-11-29T21:00,51.635208,pendiente,,,51.63520812988281,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,LEO,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,1,0,0.079,2026-11-29T21:00,9.168096,pendiente,,,9.168095588684082,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,LINK,S,3 días,72,Experimental,RSI(2) < 10 en tendencia alcista,0.549929,0.560954,2,0,0.053,2026-11-29T21:00,9.18,pendiente,,,9.180000305175781,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,LTC,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,1,0,0.079,2026-11-29T21:00,43.888,pendiente,,,43.88800048828125,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,LUNC,S,3 días,72,Experimental,Rentabilidad 12-1 meses positiva y precio sobre SMA200,0.563235,0.560954,2,0,0.05,2026-11-29T21:00,4.5e-05,pendiente,,,4.487829573918134e-05,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,MNT,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,1,0,0.079,2026-11-29T21:00,0.383,pendiente,,,0.382999986410141,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,MON,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.009282,pendiente,,,0.009281979873776436,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,MORPHO,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,2,13.984,2026-11-29T21:00,1.533,pendiente,,,1.5329999923706055,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,NEAR,S,3 días,72,Experimental,Rentabilidad de 12 meses positiva,0.548872,0.560954,2,0,0.037,2026-11-29T21:00,2.9668,pendiente,,,2.9667999744415283,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,NIGHT,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,4,0,0.199,2026-11-29T21:00,0.054889,pendiente,,,0.0548894964158535,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,OHM,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,14.024167,pendiente,,,14.02416706085205,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,OKB,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,3,0,0.132,2026-11-29T21:00,83.657196,pendiente,,,83.65719604492188,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ONDO,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.27775,pendiente,,,0.2777499854564667,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,OZO,S,3 días,72,Experimental,Rentabilidad de 12 meses positiva,0.548872,0.560954,1,0,0.02,2026-11-29T21:00,0.218725,pendiente,,,0.21872539818286896,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,PEPE,S,3 días,72,Experimental,RSI(2) < 10 en tendencia alcista,0.549929,0.560954,2,0,0.064,2026-11-29T21:00,3e-06,pendiente,,,3.460000016275444e-06,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,PIEVERSE,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,4,0,0.199,2026-11-29T21:00,3.88166,pendiente,,,3.881659984588623,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,POL,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,0.07552,pendiente,,,0.07552000135183334,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,PYTH,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,0.04578,pendiente,,,0.045779999345541,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,QNT,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,3,13.904,2026-11-29T21:00,137.029999,pendiente,,,137.02999877929688,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,RAY,S,3 días,72,Experimental,Rentabilidad de 12 meses positiva,0.548872,0.560954,2,0,0.037,2026-11-29T21:00,1.2776,pendiente,,,1.2776000499725342,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,RENDER,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,1.3078,pendiente,,,1.307800054550171,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,RUNE,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,2,0,0.149,2026-11-29T21:00,0.566503,pendiente,,,0.5665030479431152,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,SEI,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,1,0,0.079,2026-11-29T21:00,0.03786,pendiente,,,0.037859998643398285,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,SHFL,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.32214,pendiente,,,0.3221401572227478,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,SHIB,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,0,7.414,2026-11-29T21:00,4e-06,pendiente,,,3.5900000057154102e-06,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,SOL,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,71.419998,pendiente,,,71.41999816894531,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,STRK,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,2,7.377,2026-11-29T21:00,0.029588,pendiente,,,0.029588380828499794,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,STX,S,3 días,72,Experimental,Máximos y mínimos decrecientes,0.541589,0.560954,1,0,0.017,2026-11-29T21:00,0.2595,pendiente,,,0.25949999690055847,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,SUI,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,0.6563,pendiente,,,0.6563000082969666,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,SUN,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.014344,pendiente,,,0.0143435662612319,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,TIA,S,3 días,72,Experimental,RSI(2) < 10 en tendencia alcista,0.549929,0.560954,2,0,0.053,2026-11-29T21:00,0.3333,pendiente,,,0.33329999446868896,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,TRX,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.394,2026-11-29T21:00,0.298734,pendiente,,,0.29873380064964294,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,UNI,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,0,7.414,2026-11-29T21:00,4.6548,pendiente,,,4.654799938201904,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,VET,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,0.004615,pendiente,,,0.004614999983459711,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,VIRTUAL,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,0.351603,pendiente,,,0.3516029715538025,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,WBT,S,3 días,72,Experimental,Medias alineadas al alza (EMA20 > EMA50 > EMA200),0.569142,0.560954,4,0,0.148,2026-11-29T21:00,60.609928,pendiente,,,60.609928131103516,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,WLD,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,0.241,pendiente,,,0.2409999966621399,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,XLM,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,1,14.004,2026-11-29T21:00,0.12249,pendiente,,,0.12249000370502472,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,XMR,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,1,1,7.397,2026-11-29T21:00,406.231934,pendiente,,,406.23193359375,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,XPL,S,3 días,72,Experimental,RSI(2) < 10 en tendencia alcista,0.549929,0.560954,1,0,0.034,2026-11-29T21:00,0.04611,pendiente,,,0.04611000046133995,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,XRP,S,3 días,72,Experimental,3 velas rojas seguidas con precio sobre SMA200,0.559946,0.560954,1,0,0.019,2026-11-29T21:00,0.9402,pendiente,,,0.9401999711990356,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,XTZ,S,3 días,72,Experimental,Rentabilidad de 3 meses positiva y precio sobre SMA200,0.596419,0.560954,4,0,0.139,2026-11-29T21:00,0.2218,pendiente,,,0.22179999947547913,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ZBCN,L,3 días,72,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.455298,0.439046,2,0,14.021,2026-11-29T21:00,0.001623,pendiente,,,0.0016230731271207333,0,72,0.0,-0.004,
-1h,2026-11-29T21,cripto,ZEC,S,3 días,72,Experimental,Rentabilidad de 12 meses positiva,0.548872,0.560954,1,0,0.02,2026-11-29T21:00,739.929993,pendiente,,,739.9299926757812,0,72,0.0,-0.004,
+intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra,puntuacion,fecha_vela,precio,estado,fecha_salida,salida,actual,velas_pasadas,velas_total,rend,rend_op,acierto,metodo
+1d,2026-11-29,acciones,ACN,L,1 mes,20,Media,Subida de más del 10 % en 5 velas,0.583204,0.586303,1,0,7.099,2026-11-27,241.839996,pendiente,,,241.83999633789062,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,ADI,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,2,0,14.861,2026-11-27,346.0,pendiente,,,346.0,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,ADI,L,1 mes,20,Media,Caída de más del 15 % en 20 velas,0.608553,0.586275,1,0,9.355,2026-11-27,346.0,pendiente,,,346.0,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,AMAT,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,5,0,26.495,2026-11-27,322.040009,pendiente,,,322.0400085449219,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,AMAT,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,322.040009,pendiente,,,322.0400085449219,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,AMD,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,23.749,2026-11-27,424.540009,pendiente,,,424.5400085449219,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,AMD,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,16.228,2026-11-27,424.540009,pendiente,,,424.5400085449219,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,ANET,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,10.949,2026-11-27,174.729996,pendiente,,,174.72999572753906,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,ANET,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,174.729996,pendiente,,,174.72999572753906,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,APH,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,10.949,2026-11-27,75.139999,pendiente,,,75.13999938964844,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,APH,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,75.139999,pendiente,,,75.13999938964844,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,ARM,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,5,0,26.495,2026-11-27,171.550003,pendiente,,,171.5500030517578,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,ARM,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,171.550003,pendiente,,,171.5500030517578,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,ASML,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,22.292,2026-11-27,1325.819946,pendiente,,,1325.8199462890625,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,ASML,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,1325.819946,pendiente,,,1325.8199462890625,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,AVGO,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,15.153,2026-11-27,312.339996,pendiente,,,312.3399963378906,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,AVGO,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,312.339996,pendiente,,,312.3399963378906,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,AXP,L,1 mes,20,Media,Tendencia bajista de meses + rebote diario,0.593857,0.586303,1,0,5.142,2026-11-27,316.399994,pendiente,,,316.3999938964844,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,AXP,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563051,1,0,1.858,2026-11-27,316.399994,pendiente,,,316.3999938964844,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,BABA,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,4,0,17.14,2026-11-27,89.68,pendiente,,,89.68000030517578,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,BABA,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,89.68,pendiente,,,89.68000030517578,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,BAC,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,4,0,17.14,2026-11-27,49.07,pendiente,,,49.06999969482422,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,BAC,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,49.07,pendiente,,,49.06999969482422,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,BHP,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,10.949,2026-11-27,73.660004,pendiente,,,73.66000366210938,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,BHP,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,73.660004,pendiente,,,73.66000366210938,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,C,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,115.589996,pendiente,,,115.58999633789062,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,C,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,115.589996,pendiente,,,115.58999633789062,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,CAT,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,4,0,17.14,2026-11-27,561.73999,pendiente,,,561.739990234375,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,CAT,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,561.73999,pendiente,,,561.739990234375,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,CRM,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,198.210007,pendiente,,,198.2100067138672,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,CRM,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,198.210007,pendiente,,,198.2100067138672,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,CRWD,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,23.749,2026-11-27,217.199997,pendiente,,,217.1999969482422,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,CRWD,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,16.228,2026-11-27,217.199997,pendiente,,,217.1999969482422,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,CSCO,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,10.949,2026-11-27,97.040001,pendiente,,,97.04000091552734,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,CSCO,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,97.040001,pendiente,,,97.04000091552734,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,DELL,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,22.292,2026-11-27,316.959991,pendiente,,,316.9599914550781,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,DELL,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,316.959991,pendiente,,,316.9599914550781,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,GEV,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,5,0,26.495,2026-11-27,735.309998,pendiente,,,735.3099975585938,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,GEV,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,735.309998,pendiente,,,735.3099975585938,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,GOOGL,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,15.153,2026-11-27,274.959991,pendiente,,,274.9599914550781,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,GOOGL,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,274.959991,pendiente,,,274.9599914550781,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,GS,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,15.153,2026-11-27,812.869995,pendiente,,,812.8699951171875,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,GS,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,812.869995,pendiente,,,812.8699951171875,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,HSBC,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,83.370003,pendiente,,,83.37000274658203,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,HSBC,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,83.370003,pendiente,,,83.37000274658203,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,IBM,L,1 mes,20,Media,Subida de más del 10 % en 5 velas,0.583204,0.586303,1,0,7.099,2026-11-27,248.080002,pendiente,,,248.0800018310547,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,INTC,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,5,0,26.495,2026-11-27,57.400002,pendiente,,,57.400001525878906,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,INTC,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,57.400002,pendiente,,,57.400001525878906,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,JPM,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,1,0,5.506,2026-11-27,322.959991,pendiente,,,322.9599914550781,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,KLAC,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,24.507,2026-11-27,140.860001,pendiente,,,140.86000061035156,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,KLAC,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,2,0,11.28,2026-11-27,140.860001,pendiente,,,140.86000061035156,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,LRCX,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,5,0,26.495,2026-11-27,192.690002,pendiente,,,192.69000244140625,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,LRCX,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,192.690002,pendiente,,,192.69000244140625,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,META,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,628.960022,pendiente,,,628.9600219726562,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,META,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,628.960022,pendiente,,,628.9600219726562,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,MRK,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,10.949,2026-11-27,141.320007,pendiente,,,141.32000732421875,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,MRK,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,141.320007,pendiente,,,141.32000732421875,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,MS,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,11.697,2026-11-27,170.880005,pendiente,,,170.8800048828125,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,MS,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586275,1,0,2.518,2026-11-27,170.880005,pendiente,,,170.8800048828125,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,MSFT,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,1,0,5.506,2026-11-27,492.850006,pendiente,,,492.8500061035156,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,MU,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,22.292,2026-11-27,646.950012,pendiente,,,646.9500122070312,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,MU,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,646.950012,pendiente,,,646.9500122070312,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,MUFG,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,20.02,pendiente,,,20.020000457763672,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,MUFG,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,20.02,pendiente,,,20.020000457763672,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,NFLX,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,4,0,17.14,2026-11-27,60.93,pendiente,,,60.93000030517578,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,NFLX,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,60.93,pendiente,,,60.93000030517578,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,NVDA,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,5,0,26.495,2026-11-27,150.490005,pendiente,,,150.49000549316406,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,NVDA,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,150.490005,pendiente,,,150.49000549316406,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,NVO,L,1 mes,20,Media,Tendencia bajista de meses + rebote diario,0.593857,0.586303,1,0,5.142,2026-11-27,41.07,pendiente,,,41.06999969482422,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,NVO,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563051,1,0,1.858,2026-11-27,41.07,pendiente,,,41.06999969482422,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,ORCL,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,24.507,2026-11-27,107.129997,pendiente,,,107.12999725341797,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,ORCL,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,2,0,11.28,2026-11-27,107.129997,pendiente,,,107.12999725341797,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,PANW,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,1,1,3.411,2026-11-27,366.76001,pendiente,,,366.760009765625,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,PLTR,L,1 mes,20,Alta,Subida de más del 10 % en 5 velas,0.583204,0.586303,4,0,20.036,2026-11-27,172.169998,pendiente,,,172.1699981689453,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,PLTR,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,172.169998,pendiente,,,172.1699981689453,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,PM,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,1,0,5.506,2026-11-27,187.800003,pendiente,,,187.8000030517578,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,QCOM,L,1 mes,20,Alta,Subida de más del 10 % en 5 velas,0.583204,0.586303,2,0,12.605,2026-11-27,179.270004,pendiente,,,179.27000427246094,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,RY,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,7.494,2026-11-27,189.330002,pendiente,,,189.3300018310547,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,RY,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586275,1,0,2.518,2026-11-27,189.330002,pendiente,,,189.3300018310547,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,SAN,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,11.91,pendiente,,,11.90999984741211,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,SAN,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,11.91,pendiente,,,11.90999984741211,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,SAP,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,7.494,2026-11-27,213.649994,pendiente,,,213.64999389648438,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,SAP,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586275,1,0,2.518,2026-11-27,213.649994,pendiente,,,213.64999389648438,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,SHEL,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,7.494,2026-11-27,95.470001,pendiente,,,95.47000122070312,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,SHEL,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586275,1,0,2.518,2026-11-27,95.470001,pendiente,,,95.47000122070312,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,SHOP,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,22.292,2026-11-27,141.779999,pendiente,,,141.77999877929688,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,SHOP,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,141.779999,pendiente,,,141.77999877929688,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,T,L,1 mes,20,Media,Tendencia bajista de meses + rebote diario,0.593857,0.586303,1,0,5.142,2026-11-27,23.209999,pendiente,,,23.209999084472656,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,T,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563051,1,0,1.858,2026-11-27,23.209999,pendiente,,,23.209999084472656,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,TD,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,1,0,5.506,2026-11-27,116.900002,pendiente,,,116.9000015258789,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,TMUS,L,1 mes,20,Media,Tendencia bajista de meses + rebote diario,0.593857,0.586303,1,0,5.142,2026-11-27,170.190002,pendiente,,,170.19000244140625,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,TMUS,L,2 semanas,10,Baja,Tendencia bajista de meses + rebote diario,0.596618,0.563051,1,0,1.858,2026-11-27,170.190002,pendiente,,,170.19000244140625,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,TSM,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586303,4,0,22.292,2026-11-27,353.339996,pendiente,,,353.3399963378906,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,TSM,L,1 mes,20,Alta,Caída de más del 15 % en 20 velas,0.608553,0.586275,3,0,13.798,2026-11-27,353.339996,pendiente,,,353.3399963378906,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,TTE,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,1,0,5.506,2026-11-27,85.830002,pendiente,,,85.83000183105469,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,UNH,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,12.937,2026-11-27,351.410004,pendiente,,,351.4100036621094,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,UNH,L,1 mes,20,Media,ADX > 25 con -DI sobre +DI,0.585014,0.586275,2,0,4.443,2026-11-27,351.410004,pendiente,,,351.4100036621094,0,20,0.0,-0.002,,v2
+1d,2026-11-29,acciones,WMB,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,3,0,15.153,2026-11-27,67.129997,pendiente,,,67.12999725341797,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,WMB,L,2 semanas,10,Baja,Máximos y mínimos decrecientes,0.5656,0.563051,1,0,1.925,2026-11-27,67.129997,pendiente,,,67.12999725341797,0,10,0.0,-0.002,,v2
+1d,2026-11-29,acciones,XOM,L,1 mes,20,Alta,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.578078,0.586303,2,0,7.494,2026-11-27,160.179993,pendiente,,,160.17999267578125,0,20,0.0,-0.002,,v1
+1d,2026-11-29,acciones,XOM,L,1 mes,20,Baja,ADX > 25 con -DI sobre +DI,0.585014,0.586275,1,0,2.518,2026-11-27,160.179993,pendiente,,,160.17999267578125,0,20,0.0,-0.002,,v2
+1d,2026-11-29,cripto,AAVE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,91.620003,pendiente,,,90.16000366210938,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ADA,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.14355,pendiente,,,0.14187000691890717,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,AERO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.38027,pendiente,,,0.37411001324653625,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ALGO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.07877,pendiente,,,0.07800000160932541,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,APT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.3764,pendiente,,,0.3707999885082245,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ARB,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.10961,pendiente,,,0.10835999995470047,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ATOM,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.1606,pendiente,,,1.1396000385284424,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,AVAX,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,6.415,pendiente,,,6.329999923706055,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BCH,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,214.5,pendiente,,,211.74000549316406,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BDX,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,0,49445.277,2026-11-29,0.060422,pendiente,,,0.05755772069096565,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BDX,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.47645,1,0,12.669,2026-11-29,0.057558,pendiente,,,0.05755772069096565,0,1,0.0,-0.004,,v2
+1d,2026-11-29,cripto,BEAM,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,0,49445.277,2026-11-29,0.003023,pendiente,,,0.002989619504660368,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BEAM,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.47645,1,0,12.669,2026-11-29,0.00299,pendiente,,,0.002989619504660368,0,1,0.0,-0.004,,v2
+1d,2026-11-29,cripto,BGB,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.508989,pendiente,,,1.5053588151931763,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BNB,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,552.299988,pendiente,,,548.7000122070312,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BONK,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,2e-06,pendiente,,,2.0400000266818097e-06,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BSV,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,14.025816,pendiente,,,13.969244956970215,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BTC,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,59838.851562,pendiente,,,59227.76953125,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BTSE,S,2 semanas,14,Media,Tendencia alcista de meses + retroceso diario,0.580492,0.567688,1,0,1.731,2026-11-29,1.109136,pendiente,,,1.1109380722045898,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,BTT,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,1,49444.006,2026-11-29,0.0,pendiente,,,3.039437501684006e-07,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,CAKE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.564,pendiente,,,1.5390000343322754,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,CFX,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.033656,pendiente,,,0.033012617379426956,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,CRO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.03929,pendiente,,,0.03897000104188919,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,CRV,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.1686,pendiente,,,0.16539999842643738,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,DASH,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,35.560001,pendiente,,,35.25,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,DCR,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,10.448409,pendiente,,,10.390870094299316,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,DOGE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.05731,pendiente,,,0.05657999962568283,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,DOT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.6328,pendiente,,,0.6241000294685364,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ENA,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.09953,pendiente,,,0.09762000292539597,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ETC,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,5.707,pendiente,,,5.666999816894531,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ETH,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1651.849976,pendiente,,,1636.43994140625,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ETHFI,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,1,49444.006,2026-11-29,0.419,pendiente,,,0.414000004529953,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ETHFI,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.47645,1,0,12.669,2026-11-29,0.414,pendiente,,,0.414000004529953,0,1,0.0,-0.004,,v2
+1d,2026-11-29,cripto,EURCV,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.09317,pendiente,,,1.0935946702957153,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,FET,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.12239,pendiente,,,0.12101999670267105,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,FIL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.5142,pendiente,,,0.5063999891281128,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,FLOKI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.6e-05,pendiente,,,1.587999940966256e-05,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,GNO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,85.57,pendiente,,,89.2699966430664,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,GRAM,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.97566,pendiente,,,0.9709855318069458,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,GRT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.01615,pendiente,,,0.01600099913775921,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,GT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,6.837451,pendiente,,,6.821508884429932,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,HBAR,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.05216,pendiente,,,0.05144999921321869,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,HYPE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,64.699997,pendiente,,,63.81999969482422,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,JST,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.470931,0.457802,1,0,36287.176,2026-11-29,0.153466,pendiente,,,0.1524750143289566,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,JST,L,1 semana,7,Alta,A menos del 2 % del máximo de 52 semanas,0.542929,0.453488,3,0,21.892,2026-11-29,0.152475,pendiente,,,0.1524750143289566,0,7,0.0,-0.004,,v2
+1d,2026-11-29,cripto,KAS,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.026107,pendiente,,,0.025748196989297867,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,KCS,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,6.030468,pendiente,,,5.965453624725342,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,KITE,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.470931,0.457802,1,0,36287.176,2026-11-29,0.13507,pendiente,,,0.13492999970912933,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,KITE,L,1 semana,7,Baja,Aroon alcista (arriba > 70 y abajo < 30),0.459253,0.453488,1,0,2.609,2026-11-29,0.13493,pendiente,,,0.13492999970912933,0,7,0.0,-0.004,,v2
+1d,2026-11-29,cripto,KOGE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,51.635098,pendiente,,,51.49528503417969,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,LDO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.23243,pendiente,,,0.22923000156879425,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,LEO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,9.168017,pendiente,,,9.171759605407715,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,LINK,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,9.172,pendiente,,,9.069999694824219,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,LTC,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,43.818001,pendiente,,,43.25,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,MNT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.3828,pendiente,,,0.3813000023365021,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,MON,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.009348,pendiente,,,0.009139657020568848,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,MORPHO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.5336,pendiente,,,1.517899990081787,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,NEAR,S,2 semanas,14,Alta,Tendencia alcista de meses + retroceso diario,0.580492,0.567688,2,0,3.002,2026-11-29,2.9603,pendiente,,,2.916800022125244,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,NEXO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.616443,pendiente,,,0.6099406480789185,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,NIGHT,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.470931,0.457802,1,0,36287.176,2026-11-29,0.055111,pendiente,,,0.0544554628431797,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,NIGHT,L,1 semana,7,Baja,Aroon alcista (arriba > 70 y abajo < 30),0.459253,0.453488,1,0,2.609,2026-11-29,0.054455,pendiente,,,0.0544554628431797,0,7,0.0,-0.004,,v2
+1d,2026-11-29,cripto,OHM,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,14.024167,pendiente,,,13.963935852050781,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,OKB,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,83.990578,pendiente,,,83.13191986083984,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ONDO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.27765,pendiente,,,0.2731199860572815,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,OP,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.07037,pendiente,,,0.06921999901533127,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,OZO,S,1 mes,30,Media,RSI(2) < 10 en tendencia alcista,0.62246,0.574591,1,0,3.604,2026-11-29,0.218727,pendiente,,,0.21920019388198853,0,30,0.0,-0.004,,v1
+1d,2026-11-29,cripto,PENDLE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.1708,pendiente,,,1.1589000225067139,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,PIEVERSE,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.470931,0.457802,1,0,36287.176,2026-11-29,3.884877,pendiente,,,3.8939895629882812,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,PIEVERSE,L,2 semanas,14,Media,RSI(14) por encima de 70,0.499099,0.445089,2,0,10.851,2026-11-29,3.89399,pendiente,,,3.8939895629882812,0,14,0.0,-0.004,,v2
+1d,2026-11-29,cripto,POL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.07544,pendiente,,,0.07490000128746033,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,PYTH,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.04567,pendiente,,,0.045329999178647995,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,QNT,S,1 mes,30,Alta,RSI(2) < 10 en tendencia alcista,0.62246,0.574591,2,0,5.335,2026-11-29,136.830002,pendiente,,,135.25999450683594,0,30,0.0,-0.004,,v1
+1d,2026-11-29,cripto,RAY,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.2776,pendiente,,,1.2604000568389893,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,SEI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.0382,pendiente,,,0.036660000681877136,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,SHFL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.32214,pendiente,,,0.3257789611816406,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,SHIB,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,1,49444.006,2026-11-29,4e-06,pendiente,,,3.549999973984086e-06,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,SOL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,71.339996,pendiente,,,70.47000122070312,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,SUI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.6549,pendiente,,,0.6477000117301941,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,SUN,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.014345,pendiente,,,0.014300134032964706,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,TAO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,184.130005,pendiente,,,182.52000427246094,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,TIA,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.3331,pendiente,,,0.32850000262260437,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,UNI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,4.6368,pendiente,,,4.589900016784668,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,VET,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.004615,pendiente,,,0.004550000187009573,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,VIRTUAL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.351669,pendiente,,,0.3465515673160553,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,WBT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,60.610954,pendiente,,,59.898319244384766,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,WLD,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.2406,pendiente,,,0.23729999363422394,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,XLM,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.122324,pendiente,,,0.12084999680519104,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,XMR,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,1,49444.006,2026-11-29,406.380402,pendiente,,,402.5962829589844,0,1,0.0,-0.004,,v1
+1d,2026-11-29,cripto,XMR,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.501414,0.47645,1,0,12.669,2026-11-29,402.596283,pendiente,,,402.5962829589844,0,1,0.0,-0.004,,v2
+1d,2026-11-29,cripto,XPL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.0461,pendiente,,,0.045499999076128006,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,XRP,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.9381,pendiente,,,0.9297000169754028,0,14,0.0,-0.004,,v1
+1d,2026-11-29,cripto,ZEC,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,737.52002,pendiente,,,728.1599731445312,0,14,0.0,-0.004,,v1
+1h,2026-11-29T21,acciones,AAPL,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,357.98999,pendiente,,,357.989990234375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ABBV,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,292.920013,pendiente,,,292.9200134277344,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ABT,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,1,0.089,2026-11-27T16:30,108.209999,pendiente,,,108.20999908447266,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ACN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,241.949997,pendiente,,,241.9499969482422,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ADI,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.234,2026-11-27T16:30,342.390015,pendiente,,,342.3900146484375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AMAT,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.217,2026-11-27T16:30,315.019989,pendiente,,,315.0199890136719,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AMD,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,418.424988,pendiente,,,418.42498779296875,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AMGN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.037,2026-11-27T16:30,473.304993,pendiente,,,473.30499267578125,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AMZN,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,254.779999,pendiente,,,254.77999877929688,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ANET,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,174.910004,pendiente,,,174.91000366210938,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,APH,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,74.980003,pendiente,,,74.9800033569336,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ARM,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,167.809998,pendiente,,,167.80999755859375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ASML,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.217,2026-11-27T16:30,1310.397461,pendiente,,,1310.3974609375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AVGO,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,2,0.221,2026-11-27T16:30,311.646393,pendiente,,,311.6463928222656,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AXP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,4,1,0.037,2026-11-27T16:30,317.01001,pendiente,,,317.010009765625,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,AZN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.093,2026-11-27T16:30,183.539993,pendiente,,,183.5399932861328,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,BABA,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.004,2026-11-27T16:30,89.945,pendiente,,,89.94499969482422,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,BAC,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,1,0.005,2026-11-27T16:30,49.189499,pendiente,,,49.18949890136719,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,BHP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,4,1,0.038,2026-11-27T16:30,73.440002,pendiente,,,73.44000244140625,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,BLK,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,1167.125,pendiente,,,1167.125,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,BRK-A,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,872860.6875,pendiente,,,872860.6875,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,BUD,L,1 día,7,Experimental,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.512204,0.50657,3,0,0.236,2026-11-27T16:30,78.665001,pendiente,,,78.66500091552734,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,C,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.046,2026-11-27T16:30,115.919998,pendiente,,,115.91999816894531,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,CAT,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,560.429993,pendiente,,,560.4299926757812,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,COP,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,137.100006,pendiente,,,137.10000610351562,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,COST,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,0,0.187,2026-11-27T16:30,1098.10498,pendiente,,,1098.10498046875,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,CRM,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.004,2026-11-27T16:30,198.130005,pendiente,,,198.1300048828125,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,CRWD,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,216.115005,pendiente,,,216.11500549316406,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,CSCO,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,96.459999,pendiente,,,96.45999908447266,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,CVX,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,213.365005,pendiente,,,213.36500549316406,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,DE,S,2 días,14,Experimental,RSI(14) por encima de 70,0.504297,0.485522,2,0,0.016,2026-11-27T16:30,659.179993,pendiente,,,659.1799926757812,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,DELL,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,315.540009,pendiente,,,315.5400085449219,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,DHR,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,229.020004,pendiente,,,229.02000427246094,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,DIS,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.081,2026-11-27T16:30,126.8395,pendiente,,,126.8395004272461,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,GILD,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,177.300003,pendiente,,,177.3000030517578,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,GOOGL,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,4,0,0.352,2026-11-27T16:30,273.709991,pendiente,,,273.7099914550781,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,GS,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.189,2026-11-27T16:30,813.630005,pendiente,,,813.6300048828125,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,HD,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,361.640015,pendiente,,,361.6400146484375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,HSBC,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.046,2026-11-27T16:30,83.334999,pendiente,,,83.33499908447266,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,IBM,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,5,1,0.019,2026-11-27T16:30,248.089996,pendiente,,,248.08999633789062,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ISRG,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.02,2026-11-27T16:30,430.690002,pendiente,,,430.69000244140625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,JNJ,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.037,2026-11-27T16:30,276.450012,pendiente,,,276.45001220703125,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,JPM,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,0,0.078,2026-11-27T16:30,324.040009,pendiente,,,324.0400085449219,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,KLAC,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,137.315002,pendiente,,,137.31500244140625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,KO,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,97.595001,pendiente,,,97.59500122070312,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,KOF,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,119.089996,pendiente,,,119.08999633789062,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,LIN,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.109,2026-11-27T16:30,531.090027,pendiente,,,531.0900268554688,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,LLY,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,1393.790039,pendiente,,,1393.7900390625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,LRCX,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.217,2026-11-27T16:30,189.164993,pendiente,,,189.1649932861328,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MA,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.081,2026-11-27T16:30,668.450012,pendiente,,,668.4500122070312,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MCD,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.025,2026-11-27T16:30,283.359985,pendiente,,,283.3599853515625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,META,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,629.494995,pendiente,,,629.4949951171875,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MRK,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,0,0.078,2026-11-27T16:30,141.380005,pendiente,,,141.3800048828125,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MS,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.189,2026-11-27T16:30,171.440002,pendiente,,,171.44000244140625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MSFT,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,0,0.259,2026-11-27T16:30,491.660004,pendiente,,,491.6600036621094,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MU,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,2,1,0.152,2026-11-27T16:30,638.850098,pendiente,,,638.85009765625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,MUFG,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,1,0.001,2026-11-27T16:30,20.040001,pendiente,,,20.040000915527344,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,NEE,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,1,0.01,2026-11-27T16:30,84.889999,pendiente,,,84.88999938964844,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,NFLX,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.029,2026-11-27T16:30,60.68,pendiente,,,60.68000030517578,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,NVDA,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,2,0,0.159,2026-11-27T16:30,149.350006,pendiente,,,149.35000610351562,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,NVO,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,4,0.013,2026-11-27T16:30,41.215,pendiente,,,41.21500015258789,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,NVS,L,1 día,7,Experimental,Medias alineadas a la baja (EMA20 < EMA50 < EMA200),0.509589,0.50657,1,2,0.001,2026-11-27T16:30,154.179993,pendiente,,,154.17999267578125,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,ORCL,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,3,1,0.262,2026-11-27T16:30,106.737999,pendiente,,,106.73799896240234,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,PEP,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.029,2026-11-27T16:30,144.434998,pendiente,,,144.43499755859375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,PFE,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.074,2026-11-27T16:30,28.546,pendiente,,,28.54599952697754,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,PG,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,173.160004,pendiente,,,173.16000366210938,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,PLTR,L,1 día,7,Experimental,Cierre sobre la banda superior de Bollinger,0.515372,0.50657,1,3,0.003,2026-11-27T16:30,171.720001,pendiente,,,171.72000122070312,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,PM,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,187.529999,pendiente,,,187.52999877929688,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,QCOM,L,1 día,7,Experimental,Cierre sobre la banda superior de Bollinger,0.515372,0.50657,1,2,0.008,2026-11-27T16:30,177.830399,pendiente,,,177.8303985595703,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,RTX,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,197.860001,pendiente,,,197.86000061035156,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,RY,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,2,0,0.036,2026-11-27T16:30,189.259995,pendiente,,,189.25999450683594,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,SAN,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,2,0,0.046,2026-11-27T16:30,11.875,pendiente,,,11.875,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,SAP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,5,1,0.041,2026-11-27T16:30,214.089996,pendiente,,,214.08999633789062,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,SCHW,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,94.419998,pendiente,,,94.41999816894531,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,SHEL,S,2 días,14,Experimental,ADX > 25 con +DI sobre -DI,0.493414,0.485522,1,0,0.004,2026-11-27T16:30,95.580002,pendiente,,,95.58000183105469,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,SHOP,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,4,1,0.037,2026-11-27T16:30,141.949997,pendiente,,,141.9499969482422,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,SONY,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,2,2,0.12,2026-11-27T16:30,27.905001,pendiente,,,27.905000686645508,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,T,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.025,2026-11-27T16:30,23.225,pendiente,,,23.225000381469727,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TD,L,1 día,7,Experimental,ADX > 25 con -DI sobre +DI,0.519132,0.50657,1,2,0.009,2026-11-27T16:30,116.900002,pendiente,,,116.9000015258789,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TJX,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,2,0.057,2026-11-27T16:30,143.139999,pendiente,,,143.13999938964844,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TMO,L,1 día,7,Experimental,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.512204,0.50657,1,0,0.088,2026-11-27T16:30,682.914978,pendiente,,,682.9149780273438,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TMUS,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,1,0.061,2026-11-27T16:30,169.429993,pendiente,,,169.42999267578125,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TSLA,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,399.190002,pendiente,,,399.19000244140625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TSM,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,1,0,0.041,2026-11-27T16:30,351.399994,pendiente,,,351.3999938964844,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TTE,L,2 días,14,Experimental,Máximos y mínimos decrecientes,0.521511,0.514478,1,0,0.105,2026-11-27T16:30,85.93,pendiente,,,85.93000030517578,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,TXN,L,1 día,7,Experimental,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.512204,0.50657,1,1,0.047,2026-11-27T16:30,280.369995,pendiente,,,280.3699951171875,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,UNH,S,1 día,7,Experimental,RSI(2) > 90 en tendencia bajista,0.503036,0.49343,3,0,0.078,2026-11-27T16:30,352.149994,pendiente,,,352.1499938964844,0,7,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,UNP,S,2 días,14,Experimental,ADX > 25 con +DI sobre -DI,0.493414,0.485522,1,0,0.004,2026-11-27T16:30,297.649994,pendiente,,,297.6499938964844,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,V,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,4,0,0.081,2026-11-27T16:30,431.359985,pendiente,,,431.3599853515625,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,VZ,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,3,0,0.069,2026-11-27T16:30,47.740002,pendiente,,,47.7400016784668,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,WELL,S,2 días,14,Experimental,ADX > 25 con +DI sobre -DI,0.493414,0.485522,1,0,0.004,2026-11-27T16:30,249.160095,pendiente,,,249.16009521484375,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,WFC,L,2 días,14,Experimental,Rentabilidad de 12 meses negativa,0.506311,0.514478,1,3,0.004,2026-11-27T16:30,82.364998,pendiente,,,82.36499786376953,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,WMB,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,1,0,0.032,2026-11-27T16:30,67.07,pendiente,,,67.06999969482422,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,WMT,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,132.720001,pendiente,,,132.72000122070312,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,acciones,XOM,S,2 días,14,Experimental,Aroon alcista (arriba > 70 y abajo < 30),0.496684,0.485522,2,0,0.036,2026-11-27T16:30,160.595001,pendiente,,,160.59500122070312,0,14,0.0,-0.002,,v2
+1h,2026-11-29T21,cripto,AAVE,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,90.540001,pendiente,,,90.54000091552734,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ADA,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.14195,pendiente,,,0.14194999635219574,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,AERO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.37465,pendiente,,,0.3746500015258789,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ALGO,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.07808,pendiente,,,0.07807999849319458,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,APT,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.3721,pendiente,,,0.37209999561309814,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ARB,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,4,1,0.256,2026-11-29T21:00,0.10875,pendiente,,,0.10875000059604645,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ATOM,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,1.1399,pendiente,,,1.1398999691009521,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,AVAX,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,6.336,pendiente,,,6.335999965667725,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BCH,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,2,0.051,2026-11-29T21:00,211.889999,pendiente,,,211.88999938964844,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BDX,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,3,1,0.198,2026-11-29T21:00,0.057717,pendiente,,,0.05771720036864281,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BEAM,L,3 días,72,Media,RSI(14) por debajo de 30,0.498276,0.439409,6,1,0.866,2026-11-29T21:00,0.002986,pendiente,,,0.0029862141236662865,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BGB,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,1.505324,pendiente,,,1.5053240060806274,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BNB,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,549.190002,pendiente,,,549.1900024414062,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BSV,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,13.947985,pendiente,,,13.94798469543457,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BTC,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,59250.460938,pendiente,,,59250.4609375,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BTSE,L,3 días,72,Media,RSI(14) por debajo de 30,0.498276,0.439409,5,1,0.805,2026-11-29T21:00,1.108304,pendiente,,,1.1083035469055176,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,BTT,S,3 días,72,Experimental,Rentabilidad de 3 meses positiva y precio sobre SMA200,0.595657,0.560591,3,1,0.015,2026-11-29T21:00,0.0,pendiente,,,3.0403879236473585e-07,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,CAKE,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,4,1,0.268,2026-11-29T21:00,1.531,pendiente,,,1.531000018119812,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,CFX,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,3,1,0.236,2026-11-29T21:00,0.032977,pendiente,,,0.03297719359397888,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,CRO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.03901,pendiente,,,0.039009999483823776,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,CRV,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,3,1,0.108,2026-11-29T21:00,0.1659,pendiente,,,0.16590000689029694,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,DASH,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,2,1,0.122,2026-11-29T21:00,35.27,pendiente,,,35.27000045776367,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,DCR,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,10.39248,pendiente,,,10.39247989654541,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,DOGE,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,2,1,0.122,2026-11-29T21:00,0.05674,pendiente,,,0.05674000084400177,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,DOT,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,4,1,0.268,2026-11-29T21:00,0.6242,pendiente,,,0.6241999864578247,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ENA,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.09789,pendiente,,,0.09788999706506729,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ETC,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,4,1,0.268,2026-11-29T21:00,5.665,pendiente,,,5.664999961853027,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ETH,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,1638.569946,pendiente,,,1638.5699462890625,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ETHFI,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.414,pendiente,,,0.414000004529953,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,EURCV,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,2,0.047,2026-11-29T21:00,1.093595,pendiente,,,1.0935945510864258,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,FET,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,0.1212,pendiente,,,0.12120000272989273,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,FIL,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.5078,pendiente,,,0.5077999830245972,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,FLOKI,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,1.6e-05,pendiente,,,1.591000000189524e-05,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,FLR,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,3,1,0.108,2026-11-29T21:00,0.004962,pendiente,,,0.00496200006455183,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,GNO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,85.910004,pendiente,,,85.91000366210938,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,GRAM,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,0,0.074,2026-11-29T21:00,0.971021,pendiente,,,0.9710206985473633,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,GRT,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.016001,pendiente,,,0.01600099913775921,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,GT,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,2,0.049,2026-11-29T21:00,6.824264,pendiente,,,6.824264049530029,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,HBAR,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.05152,pendiente,,,0.05152000114321709,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,HTX,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.076,2026-11-29T21:00,1e-06,pendiente,,,1.4356378414959181e-06,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,HYPE,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.073,2026-11-29T21:00,64.019997,pendiente,,,64.0199966430664,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ICP,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,1.899,pendiente,,,1.8990000486373901,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,INJ,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,5,0,0.278,2026-11-29T21:00,6.0,pendiente,,,6.0,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,JST,L,3 días,72,Experimental,A menos del 2 % del máximo de 52 semanas,0.428571,0.439409,3,2,0.228,2026-11-29T21:00,0.15227,pendiente,,,0.15226978063583374,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,JUP,S,3 días,72,Experimental,Rentabilidad de 3 meses positiva y precio sobre SMA200,0.595657,0.560591,3,1,0.015,2026-11-29T21:00,0.2463,pendiente,,,0.24629999697208405,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,KAIA,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.027466,pendiente,,,0.027465827763080597,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,KAS,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.025742,pendiente,,,0.025742128491401672,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,KCS,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,5.957635,pendiente,,,5.957634925842285,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,KITE,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,4,0,0.13,2026-11-29T21:00,0.1352,pendiente,,,0.13519999384880066,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,KOGE,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,0,0.074,2026-11-29T21:00,51.495285,pendiente,,,51.49528503417969,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,LDO,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,5,1,0.284,2026-11-29T21:00,0.22992,pendiente,,,0.22991999983787537,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,LEO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,3,0.048,2026-11-29T21:00,9.168692,pendiente,,,9.168691635131836,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,LINK,L,1 día,24,Experimental,MACD cruza bajo su señal,0.484695,0.465011,2,1,0.11,2026-11-29T21:00,9.076,pendiente,,,9.076000213623047,0,24,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,LTC,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,43.278999,pendiente,,,43.27899932861328,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,LUNC,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,4,1,0.243,2026-11-29T21:00,4.4e-05,pendiente,,,4.42753080278635e-05,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,MNT,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,0.3819,pendiente,,,0.38190001249313354,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,MON,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,6,1,0.342,2026-11-29T21:00,0.009139,pendiente,,,0.009139344096183777,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,MORPHO,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,5,0,0.2,2026-11-29T21:00,1.5198,pendiente,,,1.5197999477386475,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,NEAR,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,3,0,0.106,2026-11-29T21:00,2.9232,pendiente,,,2.9231998920440674,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,NEXO,L,1 día,24,Experimental,MACD cruza bajo su señal,0.484695,0.465011,2,1,0.11,2026-11-29T21:00,0.610175,pendiente,,,0.6101754307746887,0,24,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,NIGHT,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.008,2026-11-29T21:00,0.054487,pendiente,,,0.054487235844135284,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,OHM,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,4,1,0.178,2026-11-29T21:00,13.967229,pendiente,,,13.967228889465332,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,OKB,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,2,0.051,2026-11-29T21:00,83.116936,pendiente,,,83.11693572998047,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ONDO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,3,1,0.108,2026-11-29T21:00,0.27367,pendiente,,,0.2736699879169464,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,OP,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,0.06917,pendiente,,,0.06916999816894531,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,OZO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,3,1,0.04,2026-11-29T21:00,0.220267,pendiente,,,0.22026653587818146,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,PENDLE,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,1.1599,pendiente,,,1.1598999500274658,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,PEPE,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,3e-06,pendiente,,,3.4100000902981265e-06,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,PIEVERSE,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.008,2026-11-29T21:00,3.89862,pendiente,,,3.8986198902130127,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,POL,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.07505,pendiente,,,0.0750499963760376,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,PYTH,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.04533,pendiente,,,0.045329999178647995,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,QNT,L,3 días,72,Alta,RSI(14) por debajo de 30,0.498276,0.439409,8,0,1.037,2026-11-29T21:00,135.449997,pendiente,,,135.4499969482422,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,RAY,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,3,0,0.106,2026-11-29T21:00,1.2604,pendiente,,,1.2604000568389893,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,RENDER,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,1.2951,pendiente,,,1.2950999736785889,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,RUNE,S,3 días,72,Experimental,Rentabilidad de 3 meses positiva y precio sobre SMA200,0.595657,0.560591,2,1,0.014,2026-11-29T21:00,0.561576,pendiente,,,0.561575710773468,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,SEI,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,2,1,0.166,2026-11-29T21:00,0.03666,pendiente,,,0.036660000681877136,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,SHFL,S,1 día,24,Experimental,SuperTrend gira a alcista,0.557081,0.534989,3,2,0.02,2026-11-29T21:00,0.325779,pendiente,,,0.3257789611816406,0,24,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,SHIB,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,4,1,0.268,2026-11-29T21:00,4e-06,pendiente,,,3.549999973984086e-06,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,SOL,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,2,1,0.122,2026-11-29T21:00,70.559998,pendiente,,,70.55999755859375,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,STRK,L,3 días,72,Alta,RSI(14) por debajo de 30,0.498276,0.439409,7,0,0.877,2026-11-29T21:00,0.028626,pendiente,,,0.028625989332795143,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,STX,L,1 día,24,Experimental,MACD cruza bajo su señal,0.484695,0.465011,3,1,0.134,2026-11-29T21:00,0.2586,pendiente,,,0.25859999656677246,0,24,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,SUI,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.649,pendiente,,,0.6489999890327454,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,SUN,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,3,1,0.198,2026-11-29T21:00,0.014298,pendiente,,,0.014297614805400372,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,TAO,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,1,1,0.052,2026-11-29T21:00,182.850006,pendiente,,,182.85000610351562,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,TIA,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,2,0.081,2026-11-29T21:00,0.3286,pendiente,,,0.3285999894142151,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,TRX,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,5,0,0.2,2026-11-29T21:00,0.298044,pendiente,,,0.2980435788631439,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,UNI,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,4.6035,pendiente,,,4.603499889373779,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,VET,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,5,1,0.292,2026-11-29T21:00,0.004552,pendiente,,,0.00455200020223856,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,VIRTUAL,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,3,1,0.198,2026-11-29T21:00,0.346034,pendiente,,,0.3460344970226288,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,WBT,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,0,0.144,2026-11-29T21:00,59.697968,pendiente,,,59.697967529296875,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,WLD,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.2376,pendiente,,,0.23759999871253967,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,XDC,L,3 días,72,Experimental,Nuevo mínimo de 52 semanas,0.577381,0.439409,6,1,0.658,2026-11-29T21:00,0.024864,pendiente,,,0.024863524362444878,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,XLM,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.120877,pendiente,,,0.12087699770927429,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,XMR,L,3 días,72,Experimental,Pérdida del mínimo de 20 velas,0.471241,0.439409,4,1,0.169,2026-11-29T21:00,401.905548,pendiente,,,401.9055480957031,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,XPL,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.084,2026-11-29T21:00,0.04554,pendiente,,,0.04554000124335289,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,XRP,L,3 días,72,Experimental,ADX > 25 con -DI sobre +DI,0.472513,0.439409,3,1,0.154,2026-11-29T21:00,0.9305,pendiente,,,0.9304999709129333,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,XTZ,S,3 días,72,Experimental,Rentabilidad de 3 meses positiva y precio sobre SMA200,0.595657,0.560591,2,1,0.014,2026-11-29T21:00,0.2215,pendiente,,,0.2214999943971634,0,72,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ZBCN,L,4 horas,4,Experimental,SuperTrend gira a bajista,0.524135,0.47756,5,1,0.326,2026-11-29T21:00,0.001592,pendiente,,,0.001592123880982399,0,4,0.0,-0.004,,v2
+1h,2026-11-29T21,cripto,ZEC,L,3 días,72,Experimental,Miedo extremo (índice de miedo y codicia < 20),0.530405,0.439409,2,1,0.073,2026-11-29T21:00,728.549988,pendiente,,,728.5499877929688,0,72,0.0,-0.004,,v2
