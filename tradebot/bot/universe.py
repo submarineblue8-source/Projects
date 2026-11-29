@@ -1,3 +1,4 @@
+import os
 """Construye el universo: las 100 acciones y las 100 criptomonedas más valiosas."""
 import json
 import time
@@ -45,7 +46,8 @@ def top_crypto(n=config.N_CRYPTO):
             r = requests.get(
                 "https://api.coingecko.com/api/v3/coins/markets",
                 params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 150, "page": page},
-                timeout=30, headers={"accept": "application/json"},
+                timeout=30, headers={"accept": "application/json", **({"x-cg-demo-api-key": os.environ["COINGECKO_API_KEY"]}
+                                                                    if os.environ.get("COINGECKO_API_KEY") else {})},
             )
             if r.status_code != 429:
                 break
@@ -55,7 +57,7 @@ def top_crypto(n=config.N_CRYPTO):
             sym = (c.get("symbol") or "").lower()
             if sym in SKIP_CRYPTO or "usd" in sym or _is_stable(c):
                 continue
-            out.append({"symbol": sym.upper(), "ticker": f"{sym.upper()}-USD", "name": c.get("name"),
+            out.append({"symbol": sym.upper(), "ticker": f"{sym.upper()}-USD", "name": c.get("name"), "cg_id": c.get("id"),
                         "market_cap": c.get("market_cap") or 0, "ref_price": c.get("current_price")})
         if len(out) >= n * 1.9:
             break

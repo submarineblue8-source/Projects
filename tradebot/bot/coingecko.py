@@ -1,0 +1,114 @@
+"""CoinGecko: fuente principal de los precios de cripto.
+
+El plan gratuito da 1 año de cierres diarios por moneda (sin máximos ni mínimos del día) y
+unas 30 peticiones por minuto. Por eso:
+- El último año sale de CoinGecko y manda sobre cualquier otra fuente.
+- Yahoo solo aporta los años anteriores y los máximos/mínimos de cada día, y únicamente en los
+  días en que su cierre coincide con el de CoinGecko (±2 %). Si no coincide, se usa CoinGecko.
+- Si Yahoo no tiene la moneda o la tiene mal (otra moneda con el mismo código, precios redondeados),
+  se usa solo CoinGecko.
+
+Clave opcional: variable de entorno COINGECKO_API_KEY (clave «Demo» gratuita de coingecko.com).
+Sin clave funciona igual, pero más despacio para no superar el límite.
+"""
+import os
+import time
+
+import numpy as np
+import pandas as pd
+
+BASE = "https://api.coingecko.com/api/v3"
+KEY = os.environ.get("COINGECKO_API_KEY", "").strip()
+PAUSE = 2.2 if KEY else 6.5  # segundos entre peticiones (≈27/min con clave, ≈9/min sin ella)
+_last = [0.0]
+
+
+def _get(path, params):
+    import requests
+    headers = {"accept": "application/json"}
+    if KEY:
+        headers["x-cg-demo-api-key"] = KEY
+    for intento in range(5):
+        wait = PAUSE - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last[0] = time.time()
+        r = requests.get(BASE + path, params=params, headers=headers, timeout=40)
+        if r.status_code == 429:
+            time.sleep(30 * (intento + 1))
+            continue
+        r.raise_for_status()
+        return r.json()
+    raise RuntimeError("CoinGecko: demasiadas peticiones")
+
+
+def daily(cg_id, days=365):
+    """Velas diarias (UTC) de CoinGecko con el mismo calendario que Yahoo.
+
+    CoinGecko da el precio a las 00:00 UTC de cada día, que es el CIERRE del día anterior.
+    El último punto es el precio de ahora mismo: cierre provisional de hoy.
+    """
+    js = _get(f"/coins/{cg_id}/market_chart", {"vs_currency": "usd", "days": days, "interval": "daily",
+                                                "precision": "full"})
+    return from_chart(js)
+
+
+def from_chart(js):
+    pr = pd.DataFrame(js.get("prices", []), columns=["t", "close"])
+    vo = pd.DataFrame(js.get("total_volumes", []), columns=["t", "volume"])
+    if pr.empty:
+        return None
+    ts = pd.to_datetime(pr["t"], unit="ms")
+    midnight = (ts == ts.dt.normalize())
+    day = ts.dt.normalize() - pd.to_timedelta(midnight.astype(int), unit="D")
+    df = pd.DataFrame({"close": pr["close"].to_numpy(), "volume": vo["volume"].reindex(pr.index).to_numpy()}, index=day)
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    df = df[df["close"] > 0]
+    df["open"] = df["close"].shift().fillna(df["close"])
+    df["high"] = df[["open", "close"]].max(axis=1)
+    df["low"] = df[["open", "close"]].min(axis=1)
+    df.index.name = "Date"
+    return df[["open", "high", "low", "close", "volume"]]
+
+
+def _quantized(close):
+    c = close.dropna()
+    return len(c) > 30 and (c.diff().iloc[1:] == 0).mean() > 0.25
+
+
+def match(yahoo, cg):
+    """Mediana del error relativo entre Yahoo y CoinGecko en los días comunes (None si no hay)."""
+    if yahoo is None or cg is None:
+        return None
+    common = yahoo.index.intersection(cg.index[:-1])  # sin el día de hoy (provisional)
+    if len(common) < 30:
+        return None
+    return float(np.nanmedian(np.abs(yahoo.loc[common, "close"].to_numpy() / cg.loc[common, "close"].to_numpy() - 1)))
+
+
+def merge(yahoo, cg, tol=0.02):
+    """Une Yahoo (historial largo y máximos/mínimos) con CoinGecko (precio de referencia).
+
+    Devuelve (velas, resumen).
+    """
+    if cg is None or cg.empty:
+        return yahoo, "solo Yahoo (CoinGecko sin datos)"
+    err = match(yahoo, cg)
+    if yahoo is None or err is None or err > tol or _quantized(yahoo.loc[yahoo.index >= cg.index[0], "close"]):
+        why = ("Yahoo no la tiene" if yahoo is None else "precios de Yahoo redondeados"
+               if err is not None and err <= tol else "Yahoo no coincide")
+        return cg.copy(), f"solo CoinGecko ({len(cg)} días; {why})"
+    y = yahoo.copy()
+    y = y[y.index <= cg.index[-1]]
+    days = cg.index
+    yc = y["close"].reindex(days)
+    bad = (yc.isna()) | ((yc / cg["close"] - 1).abs() > tol)
+    fixed = int(bad.sum())
+    out = pd.concat([y[~y.index.isin(days[bad.to_numpy()])], cg[bad.to_numpy()]]).sort_index()
+    # cierre de cada día del último año = CoinGecko; máximos y mínimos ajustados para contenerlo
+    c = cg["close"].reindex(out.index)
+    has = c.notna()
+    out.loc[has, "close"] = c[has]
+    out.loc[has, "high"] = out.loc[has, ["high", "close", "open"]].max(axis=1)
+    out.loc[has, "low"] = out.loc[has, ["low", "close", "open"]].min(axis=1)
+    return out, f"CoinGecko {len(cg)} días ({fixed} corregidos) + Yahoo {int((out.index < days[0]).sum())} días anteriores"

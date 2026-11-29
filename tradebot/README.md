@@ -80,3 +80,18 @@ Cuantas más reglas pruebes, más exigente se vuelve la corrección estadística
 - Modelo que combine varias señales (con validación temporal estricta).
 - Alertas por Telegram o correo.
 - Conexión a un exchange, solo después de semanas de paper trading y con límites de pérdida.
+
+## Fuentes de precios
+
+- **Cripto: CoinGecko.** El último año de cierres diarios y el precio actual salen de CoinGecko y mandan
+  sobre cualquier otra fuente. El plan gratuito de CoinGecko solo da 1 año de historial y sin máximos ni
+  mínimos del día, así que Yahoo completa los años anteriores y los máximos/mínimos **solo si su precio
+  coincide con el de CoinGecko** (±2 %). Si no coincide o no tiene la moneda, se usa solo CoinGecko.
+  Opcional: crea una clave «Demo» gratuita en coingecko.com y guárdala en GitHub como secreto
+  `COINGECKO_API_KEY` (Settings → Secrets and variables → Actions) y en Netlify como variable de entorno
+  con el mismo nombre. Sin clave funciona igual, pero más despacio.
+- **Acciones: Yahoo Finance** (historial) y Nasdaq (capitalización).
+- **Precios en directo (cada minuto):** la función `netlify/functions/precios.mjs` (ruta `/api/precios`)
+  consulta CoinGecko para cripto y Yahoo para acciones (con preapertura y after-hours) y los futuros del
+  S&P 500, Nasdaq 100, Dow Jones y Russell 2000, que cotizan casi 24 horas y dan el pulso del mercado
+  cuando la bolsa está cerrada. Solo funciona en la web publicada en Netlify.

@@ -24,6 +24,8 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}   # opcional: clave Demo gratuita de CoinGecko
     defaults:
       run:
         working-directory: tradebot

@@ -42,6 +42,41 @@ def _fetch(yf, tickers, period, interval, threads):
     return out
 
 
+def _crypto_daily(yf, item, options, got, period, interval):
+    """Cripto diaria: CoinGecko manda; Yahoo completa años anteriores y máximos/mínimos si coincide."""
+    import time
+    from . import coingecko
+    try:
+        cg = coingecko.daily(item["cg_id"])
+    except Exception as e:
+        cg = None
+        print(f"  {item['symbol']}: CoinGecko no responde ({type(e).__name__}); se usa Yahoo")
+    best = None
+    for k, t in enumerate(options):
+        sub = got.get(t) if k == 0 else None
+        for _ in range(2):
+            if sub is not None:
+                break
+            sub = _fetch(yf, [t], period, interval, threads=False).get(t)
+            time.sleep(0.3)
+        if sub is None:
+            continue
+        if cg is None:
+            ref = item.get("ref_price")
+            if len(sub) >= 250 and not (ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15):
+                return sub
+            continue
+        e = coingecko.match(sub, cg)
+        if e is not None and e <= 0.02:
+            best = sub
+            break
+    if cg is None:
+        return None
+    out, note = coingecko.merge(best, cg)
+    print(f"  {item['symbol']}: {note}")
+    return out if out is not None and len(out) >= 250 else None
+
+
 def download(universe, interval=config.INTERVAL, years=config.YEARS):
     """Descarga velas en bloques, reintenta una a una las que fallen y prueba códigos alternativos.
     En cripto comprueba que el precio de Yahoo coincide con el de CoinGecko (el mismo símbolo
@@ -67,6 +102,15 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
                 break
             options = [item["ticker"]] + ALT_TICKERS.get(item["symbol"], []) if cls == "cripto" else [item["ticker"]]
             chosen = None
+            if cls == "cripto" and interval == "1d" and item.get("cg_id"):
+                chosen = _crypto_daily(yf, item, options, got, period, interval)
+                if chosen is None:
+                    print(f"Sin datos válidos para {item['symbol']}")
+                    continue
+                chosen.to_csv(_path(cls, item["ticker"], interval))
+                kept.append(item)
+                ok += 1
+                continue
             for k, t in enumerate(options):
                 sub = got.get(t) if k == 0 else None
                 for _ in range(2):  # reintento individual si falló en bloque
@@ -77,7 +121,7 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
                 if sub is None or (len(sub) < 250 and interval == "1d"):
                     continue
                 ref = item.get("ref_price")
-                if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15:
+                if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > (0.15 if interval == "1d" else 0.05):
                     print(f"Descarto {t}: el precio no coincide con CoinGecko (otra moneda con el mismo código)")
                     continue
                 chosen = sub

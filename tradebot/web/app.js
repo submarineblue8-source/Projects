@@ -53,6 +53,7 @@ async function load() {
   CACHE[S.itv] = D;
   LOADING = false;
   render();
+  if (!LIVE) pollLive();
 }
 
 const HL = (c, h) => (D && D.meta.hlabels && D.meta.hlabels[c] && D.meta.hlabels[c][h]) || `${h} vela${h > 1 ? 's' : ''}`;
@@ -262,6 +263,53 @@ function sentCard() {
   <p class="xs muted">«Compra cuando hay miedo» es una idea muy popular, pero no siempre se cumple: el miedo puede durar semanas y el precio seguir cayendo antes de girar. Arriba tienes lo que pasó de verdad en el historial, medido con los mismos filtros que el resto de señales.</p></div>`;
 }
 
+/* ---------- precios en directo (cada minuto) ---------- */
+// Cripto: CoinGecko. Acciones y futuros: Yahoo (incluye preapertura y after-hours).
+// Los sirve la función de Netlify /api/precios; donde no existe (copia sin servidor), no se muestra.
+let LIVE = null, LIVE_ERR = 0;
+const lvKey = a => a.clase + '|' + a.symbol;
+const lv = a => !LIVE || !a.live ? null : (a.clase === 'cripto' ? (LIVE.cripto || {})[a.live] : (LIVE.acciones || {})[a.live]) || null;
+const curPrice = a => { const l = lv(a); return l && l.p != null ? l.p : a.price; };
+const ST = {abierto: 'en directo', pre: 'preapertura', post: 'after-hours', cerrado: 'mercado cerrado'};
+const lp = a => `<span data-lp="${esc(lvKey(a))}">${price(curPrice(a))}</span>`;
+function lcTxt(a, long) {
+  const l = lv(a);
+  if (!l || l.ch == null) return {t: pct(a.r1, true) + (long ? ' ' + U().r1 : ''), c: cls(a.r1)};
+  const lab = a.clase === 'cripto' ? '24 h' : l.st === 'abierto' ? 'hoy' : l.st === 'pre' ? 'preapertura' : l.st === 'post' ? 'con after-hours' : 'último cierre';
+  return {t: pct(l.ch, true) + (long ? ' ' + lab : ''), c: cls(l.ch)};
+}
+const lc = (a, long) => { const x = lcTxt(a, long); return `<span data-lc="${esc(lvKey(a))}" data-long="${long ? 1 : 0}" class="${x.c}">${x.t}</span>`; };
+function liveStrip() {
+  if (!LIVE) return '';
+  const ago = Math.max(0, Math.round((Date.now() - LIVE.t) / 1000));
+  const st = LIVE.estado, closed = st && st !== 'abierto';
+  const fut = (LIVE.futuros || []).map(f => `<span class="lf"><span class="muted">${esc(f.name)}</span> <b class="mono">${price(f.p)}</b> <span class="mono ${cls(f.ch)}">${pct(f.ch, true, 2)}</span></span>`).join('');
+  return `<div class="livebar"><span class="ldot ${LIVE_ERR ? 'off' : ''}"></span><span class="sm"><b>Precios ${LIVE_ERR ? 'sin conexión' : 'en directo'}</b> <span class="muted">· cripto de CoinGecko · bolsa: ${esc(ST[st] || '–')} · hace ${ago < 60 ? ago + ' s' : Math.round(ago / 60) + ' min'}</span></span>
+  ${fut ? `<span class="sm lfut"><span class="muted">${closed ? 'Futuros (bolsa cerrada):' : 'Futuros:'}</span> ${fut}</span>` : ''}</div>`;
+}
+function patchLive() {
+  const el = $('#live'); if (el) el.innerHTML = liveStrip();
+  if (!D) return;
+  const byKey = new Map(D.assets.map(a => [lvKey(a), a]));
+  document.querySelectorAll('[data-lp]').forEach(n => { const a = byKey.get(n.dataset.lp); if (a) n.textContent = price(curPrice(a)); });
+  document.querySelectorAll('[data-lc]').forEach(n => { const a = byKey.get(n.dataset.lc); if (!a) return; const x = lcTxt(a, n.dataset.long === '1'); n.textContent = x.t; n.className = x.c; });
+}
+async function pollLive() {
+  if (!D || document.hidden) return;
+  const c = D.assets.filter(a => a.clase === 'cripto' && a.live).map(a => a.live), s = D.assets.filter(a => a.clase === 'acciones' && a.live).map(a => a.live);
+  try {
+    const r = await fetch(`/api/precios?c=${encodeURIComponent(c.join(','))}&s=${encodeURIComponent(s.join(','))}`, {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    if (!j || !j.t) throw 0;
+    LIVE = j; LIVE_ERR = 0;
+  } catch (e) { if (LIVE) LIVE_ERR = 1; }
+  patchLive();
+}
+setInterval(pollLive, 60000);
+setInterval(() => { if (LIVE) { const el = $('#live'); if (el) el.innerHTML = liveStrip(); } }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLive(); });
+
 /* ---------- views ---------- */
 function vOpps() {
   const all0 = D.opportunities.filter(o => (S.plazo === 'all' || HL(o.clase, o.horizonte) === S.plazo) && inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
@@ -277,7 +325,7 @@ function vOpps() {
     const dirTag = isAbs ? `<span class="tag c-pink">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'solid-up' : 'solid-dn'}">${up ? '↑ Largo' : '↓ Corto'}</span>`;
     const fam = (D.info[o.regla] || {}).family;
     return `<button class="card ${isAbs ? 'd-vol' : up ? 'd-up' : 'd-dn'}" data-asset="${esc(o.clase)}|${esc(o.activo)}">
-      <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${price(o.precio)}</span></div><div class="xs muted mono">${rankTxt(a)}</div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
+      <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${a ? lp(a) : price(o.precio)}</span></div><div class="xs muted mono">${rankTxt(a)}</div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
       <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">⏱ ${HL(o.clase, o.horizonte)}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
       <p class="sig">${fam ? famTag(fam) + ' ' : ''}${esc(o.senal)}</p>
       ${!isAbs && a && (() => { const v = verdict(a); return v.d !== 'W' && v.d !== (up ? 'L' : 'S') ? `<p class="sm">Ojo: sumando todas sus señales, la conclusión del activo es ${vpill(v)}. Esta señal sola apunta al otro lado.</p>` : ''; })()}
@@ -450,8 +498,8 @@ function vMarket() {
   ${sentCard()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los largos</option><option value="short">Primero los cortos</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">${S.itv === '1h' ? 'Última hora' : 'Último día'}</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num">Qué hacer</span></div>
-  ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${price(a.price)}</span><span class="num ${cls(a.r1)}">${pct(a.r1, true)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${vpill(verdict(a))}</span></button>`).join('')}</div>`;
+  <div class="list" role="list"><div class="li h" aria-hidden="true"><span>Activo</span><span>Últimos 90</span><span class="num">Precio</span><span class="num">Variación</span><span class="num hm">5 velas</span><span class="num hm">RSI</span><span class="num">Qué hacer</span></div>
+  ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span style="height:26px">${spark(a.spark)}</span><span class="num">${lp(a)}</span><span class="num">${lc(a, false)}</span><span class="num hm ${cls(a.r5)}">${pct(a.r5, true)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${vpill(verdict(a))}</span></button>`).join('')}</div>`;
 }
 
 const Z = (v, b) => Math.max(0, Math.min(100, (v - (b - .12)) / .24 * 100));
@@ -499,7 +547,7 @@ function vDrawer() {
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
   <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
-  <div><div class="big">${price(a.price)}</div><div class="chg mono sm"><span class="${cls(a.r1)}">${pct(a.r1, true)} ${U().r1}</span><span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
+  <div><div class="big">${lp(a)}</div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
   ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : verdictCard(a)}
   <div class="chart">${bigChart(a.spark, a.ind)}</div><p class="xs muted" style="margin-top:-12px">Últimas 90 ${U().unit} · <span style="color:var(--blue)">- - -</span> media de 200</p>
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
@@ -522,6 +570,7 @@ function render() {
   $('#app').innerHTML = (S.tab === 'track' ? '' : bar) + demo + ({opps: vOpps, rank: vRank, track: vTrack, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab])();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
+  const lvEl = $('#live'); if (lvEl) lvEl.innerHTML = liveStrip();
   document.body.style.overflow = S.asset ? 'hidden' : '';
   const g = new Date(D.meta.generated);
   $('#stamp').textContent = `Actualizado el ${g.toLocaleString('es-ES', {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos`;

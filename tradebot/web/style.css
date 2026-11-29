@@ -188,3 +188,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .fgbar{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--dn),var(--orange),var(--amber),var(--teal),var(--up));opacity:.85;margin:2px 0}
 .fgbar i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
 .ctr{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.22);border:1px solid currentColor;opacity:.95;white-space:nowrap}
+.livebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:12px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 var(--up);animation:lpulse 2s infinite}
+.ldot.off{background:var(--muted);animation:none}
+@keyframes lpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 50%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.lfut{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.lf{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ldot{animation:none}}
