@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 58 de 180 con historial propio
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 60 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -67,15 +67,15 @@ $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-$UB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['UB-USD']: No data found, symbol may be delisted
 $GRASS-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
   cripto: 100 revisados, 93 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
 cripto: 100 activos · fuentes: {'Binance': 71, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
 Descargados 200 activos.
@@ -95,27 +95,27 @@ Descargados 200 activos.
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-11-30.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 1 guardada (200 activos, 66 oportunidades) · 2538 predicciones al día
+Base de datos: pasada 2 guardada (200 activos, 67 oportunidades) · 2221 predicciones al día
 ¿Rentable? Pocos datos · 285 operaciones en 10 fotos · media -0.55 % tras costes
 
 Reglas con ventaja validada: 6
-Señales activas hoy: 66
+Señales activas hoy: 67
    clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
   cripto    JST              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-  cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498643     0.470801
-  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2) Prometedora          alcista         14     0.479369     0.430337
-  cripto    JST                            RSI(14) por encima de 70    Validada          alcista          1     0.474520     0.470801
-  cripto    JST  Rotura de 20 velas confirmada por el volumen (OBV) Prometedora          alcista          1     0.499775     0.470801
-  cripto    BTW Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498643     0.470801
-  cripto    JST            A menos del 2 % del máximo de 52 semanas Prometedora          alcista          7     0.544643     0.439954
-  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488867     0.470801
-  cripto    BTW                            RSI(14) por encima de 70    Validada          alcista          1     0.474520     0.470801
-  cripto    BTW         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488867     0.470801
-  cripto    JST                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465263     0.470801
-  cripto     UB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498778     0.471104
+  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2) Prometedora          alcista         14     0.479369     0.430420
+  cripto    JST                            RSI(14) por encima de 70    Validada          alcista          1     0.474520     0.471104
+  cripto    BTW Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498778     0.471104
+  cripto    JST  Rotura de 20 velas confirmada por el volumen (OBV) Prometedora          alcista          1     0.499775     0.471104
+  cripto    BTW                            RSI(14) por encima de 70    Validada          alcista          1     0.474520     0.471104
+  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488871     0.471104
+  cripto    BTW         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488871     0.471104
   cripto    BSV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto     UB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    JST                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465536     0.471104
 acciones    CCZ              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-  cripto    BTW                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465263     0.470801
+  cripto    BTW                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465536     0.471104
+acciones   NVDA                   Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.608232     0.543911
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
