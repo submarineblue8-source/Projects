@@ -53,7 +53,22 @@ async function nasdaqDaily(sym) {
   if (!rows.length) throw new Error('Nasdaq sin datos');
   const bars = rows.map(r => { const [m, d, y] = r.date.split('/'); return [Date.UTC(+y, +m - 1, +d), num(r.open), num(r.high), num(r.low), num(r.close), num(r.volume)]; })
     .filter(b => b.slice(1, 5).every(x => x > 0)).sort((a, b) => a[0] - b[0]);
-  // el historial de Nasdaq va unos días por detrás: se añade el último cierre oficial de la cotización
+  // el historial de Nasdaq va unos días por detrás: los días que faltan (y la vela de hoy, con su apertura,
+  // máximo y mínimo reales) se completan con el diario reciente de Yahoo; si no, con el último precio de Nasdaq
+  try {
+    let js;
+    for (const host of ['query1', 'query2']) {
+      try { js = await j(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1mo`); break; } catch (e) { /* siguiente */ }
+    }
+    const r = js?.chart?.result?.[0], q = r?.indicators?.quote?.[0];
+    if (r && q) {
+      const last = bars.at(-1)[0];
+      r.timestamp.forEach((t, i) => {
+        const d = new Date(t * 1000), day = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+        if (day > last && q.close[i] > 0 && q.open[i] > 0) bars.push([day, q.open[i], q.high[i], q.low[i], q.close[i], q.volume[i] || 0]);
+      });
+    }
+  } catch (e) { /* sin Yahoo */ }
   try {
     const q = (await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=stocks`, {headers: NQ}))?.data || {};
     for (const x of [q.secondaryData, q.primaryData]) {
