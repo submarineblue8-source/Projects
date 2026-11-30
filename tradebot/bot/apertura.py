@@ -31,7 +31,7 @@ INDICES = [("SPY", "S&P 500"), ("QQQ", "Nasdaq 100"), ("DIA", "Dow Jones"), ("IW
 FUTUROS = {"SPY": ("ES=F", "S&P 500"), "QQQ": ("NQ=F", "Nasdaq 100"), "DIA": ("YM=F", "Dow Jones"), "IWM": ("RTY=F", "Russell 2000")}
 CRIPTO = [("BTC", "Bitcoin", "BTC-USD"), ("ETH", "Ethereum", "ETH-USD")]
 HIGH = ["cpi", "consumer price", "nonfarm", "non-farm", "unemployment rate", "ppi", "producer price", "retail sales", "gdp",
-        "pce", "ism", "fed ", "fomc", "interest rate decision", "powell", "jobless claims", "jolts", "adp", "michigan",
+        "pce", "ism manufacturing", "ism services", "ism non", "fomc", "fed chair", "fed interest", "interest rate decision", "powell", "jobless claims", "jolts", "adp", "michigan",
         "consumer confidence", "core inflation", "employment change", "average hourly"]
 
 
@@ -198,22 +198,31 @@ def crypto_overnight(ticker):
 
 
 def agenda(days=6):
-    """Datos macro de EE. UU. de hoy y los próximos días hábiles, con la hora en UTC."""
-    out, d = [], dt.date.today()
-    n = 0
+    """Datos macro de EE. UU. de hoy y los próximos días hábiles.
+
+    Ojo: el calendario de Nasdaq devuelve con ?date=D los eventos del día anterior (hora de Nueva York),
+    y la columna «gmt» viene en realidad en hora de Nueva York (p. ej. Chicago PMI a las 9:45).
+    """
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(NY)
+    out, d, n = [], pd.Timestamp.now(tz=NY).date(), 0
+    clean = lambda v: None if str(v).strip() in ("", "&nbsp;", "-") else str(v).strip()
     while n < days:
         if d.weekday() < 5:
-            js = _nq("calendar/economicevents", {"date": d.isoformat()}) or {}
+            js = _nq("calendar/economicevents", {"date": (d + dt.timedelta(days=1)).isoformat()}) or {}
             for r in js.get("rows") or []:
                 if r.get("country") != "United States":
                     continue
                 name = re.sub(r"\s+", " ", str(r.get("eventName") or "")).strip()
                 g = str(r.get("gmt") or "")
-                hora = g if re.match(r"^\d{1,2}:\d{2}$", g) else None
-                clean = lambda v: None if str(v).strip() in ("", "&nbsp;", "-") else str(v).strip()
-                out.append({"fecha": d.isoformat(), "hora": hora, "evento": name,
+                ts = None
+                if re.match(r"^\d{1,2}:\d{2}$", g):
+                    hh, mm = map(int, g.split(":"))
+                    ts = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=tz).astimezone(dt.timezone.utc).isoformat(timespec="minutes")
+                low = name.lower()
+                out.append({"fecha": d.isoformat(), "ts": ts, "evento": name,
                             "real": clean(r.get("actual")), "previsto": clean(r.get("consensus")), "anterior": clean(r.get("previous")),
-                            "alto": any(k in name.lower() for k in HIGH)})
+                            "alto": any(k in low for k in HIGH) and "speculative" not in low and "auction" not in low})
             n += 1
         d += dt.timedelta(days=1)
     return out
