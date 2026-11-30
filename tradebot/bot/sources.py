@@ -76,6 +76,29 @@ def nasdaq_last(sym, assetclass="stocks"):
     return best
 
 
+def _fill_recent(df, symbol):
+    """El historial de Nasdaq tarda unos días en publicar las últimas sesiones (p. ej. el viernes 27/11):
+    esos días se completan con el diario reciente de Yahoo, con apertura, máximo y mínimo reales."""
+    if df is None or not len(df):
+        return df
+    for host in ("query1", "query2"):
+        try:
+            r = S().get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{symbol}", params={"interval": "1d", "range": "1mo"}, timeout=20)
+            res = r.json()["chart"]["result"][0]
+            q = res["indicators"]["quote"][0]
+            y = pd.DataFrame({c: q[c] for c in COLS}, index=pd.to_datetime(res["timestamp"], unit="s"))
+            y.index = y.index.tz_localize("UTC").tz_convert("America/New_York").tz_localize(None).normalize()
+            y = y.dropna()
+            y = y[(y[["open", "high", "low", "close"]] > 0).all(axis=1) & (y.index > df.index[-1])]
+            if len(y):
+                df = pd.concat([df, y[COLS]]).sort_index()
+                df = df[~df.index.duplicated(keep="last")]
+            return df
+        except Exception:
+            continue
+    return df
+
+
 def nasdaq_daily(symbol, years=10, assetclass="stocks"):
     """Historial diario de Nasdaq + el último cierre. Precios ajustados por splits, no por dividendos."""
     sym = symbol.replace("-", ".").upper()  # BRK-B -> BRK.B
@@ -94,6 +117,7 @@ def nasdaq_daily(symbol, years=10, assetclass="stocks"):
                     for c in COLS:
                         df[c] = df[c].map(_num)
                     df = _clean(df)
+                    df = _fill_recent(df, symbol)
                     last = nasdaq_last(sym, assetclass)
                     if df is not None and last and last[0] > df.index[-1]:
                         df.loc[last[0]] = [last[1], last[1], last[1], last[1], 0.0]
