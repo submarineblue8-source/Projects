@@ -1,7 +1,8 @@
 {
 const RAW = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/main/tradebot/web/data/latest.json';
 const FILE = itv => itv === '1d' ? 'latest.json' : `latest_${itv}.json`;
-const SOURCES = itv => [RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
+const VIVO = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/';  // cada 15 min (rama «vivo»)
+const SOURCES = itv => [VIVO + FILE(itv), RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
 const CACHE = {};
 /* ---------- idioma (es / en) ---------- */
 let LANG = (() => { try { const v = localStorage.getItem('radar-lang'); if (v) return v; } catch (e) {} return /^es\b/i.test(navigator.language || 'es') ? 'es' : 'en'; })();
@@ -147,6 +148,23 @@ async function ensureItv(itv) {
   CACHE[itv] = await fetchItv(itv);
   render();
 }
+// Cada 5 minutos: si hay indicadores nuevos (se recalculan cada 15 min), se cargan sin recargar la página
+async function refreshData() {
+  if (document.hidden) return;
+  for (const itv of ['1d', '1h']) {
+    const old = CACHE[itv];
+    if (!old || old === 'loading') continue;
+    const X = await fetchItv(itv);
+    if (X && X.meta.generated > old.meta.generated) {
+      CACHE[itv] = X;
+      if (S.itv === itv) D = X;
+      if (!(CH && CH.drag)) render();
+    }
+  }
+}
+setInterval(refreshData, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
+
 async function load() {
   if (CACHE[S.itv] !== undefined && CACHE[S.itv] !== 'loading') { D = CACHE[S.itv]; return render(); }
   LOADING = true; render();
@@ -1062,7 +1080,7 @@ function render() {
   if (LANG === 'en' && !trObs) trNode(document.body);
   document.body.style.overflow = S.asset ? 'hidden' : '';
   const g = new Date(D.meta.generated);
-  $('#stamp').textContent = `Actualizado el ${g.toLocaleString(LOC(), {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos`;
+  $('#stamp').textContent = `Actualizado el ${g.toLocaleString(LOC(), {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos` + (D.meta.vivo ? ` · indicadores y señales recalculados cada 15 minutos` + (typeof D.meta.vivo === 'string' ? `; reglas validadas el ${new Date(D.meta.vivo).toLocaleString(LOC(), {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'})}` : '') : '');
 }
 
 document.addEventListener('click', e => {

@@ -139,7 +139,7 @@ def _sentiment(prep):
         return {"amplitud": breadth}
 
 
-def build(prep, graded, opps, universe, interval, demo=False):
+def build(prep, graded, opps, universe, interval, demo=False, live=False):
     from .stats import asset_stats
     best = {}
     order = {"Validada": 0, "Prometedora": 1, "Sin evidencia": 2, "Pocos datos": 3}
@@ -190,7 +190,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
         op.append(row)
     payload = {
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
-                 "demo": demo, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": {c: config.horizons(c, interval) for c in prep}, "hlabels": {c: config.hlabels(c, interval) for c in prep},
+                 "demo": demo, "vivo": live, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": {c: config.horizons(c, interval) for c in prep}, "hlabels": {c: config.hlabels(c, interval) for c in prep},
                  "counts": {cls: len(v) for cls, v in prep.items()},
                  "sentimiento": _sentiment(prep)},
         "opportunities": op, "assets": assets, "rules": rules, "ruleInfo": info, "streaks": streak_table(prep),

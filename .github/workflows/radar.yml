@@ -35,6 +35,16 @@ jobs:
         working-directory: tradebot
     steps:
       - uses: actions/checkout@v4
+      - name: Recuperar las velas de la pasada anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            tradebot/data/1d
+            tradebot/data/1h
+            tradebot/data/universo.json
+            tradebot/data/graded_*.pkl
+          key: radar-data-${{ github.run_id }}
+          restore-keys: radar-data-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,6 +55,16 @@ jobs:
         run: |
           set -o pipefail
           python main.py todo 2>&1 | tee web/data/ultimo_registro.txt
+      - name: Guardar las velas para la actualización en vivo
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            tradebot/data/1d
+            tradebot/data/1h
+            tradebot/data/universo.json
+            tradebot/data/graded_*.pkl
+          key: radar-data-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Guardar los resultados para la web
         if: always()
         run: |

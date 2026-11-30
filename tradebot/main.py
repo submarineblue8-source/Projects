@@ -4,6 +4,7 @@ Uso:
   python main.py todo            # descarga datos, estudia las reglas y busca oportunidades
   python main.py actualizar      # solo descarga/actualiza datos
   python main.py analizar        # estudia reglas y busca oportunidades con los datos guardados
+  python main.py vivo            # cada 15 min: velas recientes + indicadores y señales (1 día y 1 hora)
   python main.py demo            # prueba completa con datos simulados (sin internet)
   python main.py rachas BTC-USD --intervalo 5m   # estudia rachas de velas rojas/verdes en un activo
 
@@ -18,6 +19,10 @@ from bot import config, data, export, report, scanner, stats, universe
 def analyze(uni, dat, interval, demo=False):
     prep = stats.prepare(dat, interval)
     graded = stats.study(prep, interval)
+    if not demo:  # la actualización en vivo (cada 15 min) reutiliza esta validación
+        import pickle
+        config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+        (config.DATA_DIR / f"graded_{interval}.pkl").write_bytes(pickle.dumps({"graded": graded, "fecha": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")}))
     opps = scanner.scan(prep, graded)
     n = {k: len(v) for k, v in dat.items()}
     meta = (f"Generado el {dt.datetime.now():%d/%m/%Y %H:%M} · velas {interval} · "
@@ -74,7 +79,7 @@ def rachas(ticker, interval, max_len=12):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("orden", choices=["todo", "actualizar", "analizar", "demo", "rachas"])
+    ap.add_argument("orden", choices=["todo", "actualizar", "analizar", "demo", "rachas", "vivo"])
     ap.add_argument("ticker", nargs="?", default="BTC-USD")
     ap.add_argument("--intervalo", default=config.INTERVAL)
     ap.add_argument("--anios", type=int, default=config.YEARS)
@@ -85,6 +90,10 @@ def main():
         uni, dat = data.synthetic()
         print("Datos simulados sin ventajas reales: lo correcto es que casi nada salga «Validada».")
         return analyze(uni, dat, "1d", demo=True)
+    if a.orden == "vivo":
+        from bot import vivo
+        ok = [vivo.run(i) for i in ("1d", "1h")]
+        raise SystemExit(0 if any(ok) else 1)
     if a.orden == "rachas":
         return rachas(a.ticker, a.intervalo)
     if a.orden in ("todo", "actualizar"):
