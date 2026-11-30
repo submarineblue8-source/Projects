@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 3 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 4 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -34,16 +34,16 @@ $BTW-USD: No data found, symbol may be delisted
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
   Sin datos válidos para BTW
-$EURSAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['EURSAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EURSAFO
 $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
   Sin datos válidos para RAIN
+$EURSAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EURSAFO-USD']: No data found, symbol may be delisted
+  Sin datos válidos para EURSAFO
   Sin datos válidos para M
   cripto: 40 revisados, 33 válidos · fuentes {'Binance': 25, 'Yahoo (respaldo)': 7, 'Coinbase': 1}
   cripto: 60 revisados, 53 válidos · fuentes {'Binance': 39, 'Yahoo (respaldo)': 12, 'Coinbase': 2}
@@ -126,19 +126,29 @@ Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
   Sentimiento · miedo y codicia acciones (CNN): 250 días, último 2026-11-27 = 25
   Sentimiento · VIX: 2517 días, último 2026-11-27 = 24
-  Macro · FRED WALCL: no disponible (ReadTimeout)
-  Macro · FRED WTREGEN: no disponible (ReadTimeout)
-  Macro · FRED RRPONTSYD: no disponible (ReadTimeout)
-  Macro · FRED WRESBAL: no disponible (ReadTimeout)
-  Macro · FRED M2SL: no disponible (ReadTimeout)
-  Macro · FRED DFF: no disponible (ReadTimeout)
-  Macro · FRED DFEDTARU: no disponible (ReadTimeout)
-  Macro · FRED DGS3MO: no disponible (ReadTimeout)
-  Macro · FRED DGS6MO: no disponible (ReadTimeout)
-  Macro · FRED DGS1: no disponible (ReadTimeout)
-  Macro · FRED DGS2: no disponible (ReadTimeout)
-  Macro · FRED DGS10: no disponible (ReadTimeout)
-  Macro · FRED T10Y2Y: no disponible (ReadTimeout)
-  Macro · FRED T10Y3M: no disponible (ReadTimeout)
-  Macro · FRED DFII10: no disponible (ReadTimeout)
-  Macro · FRED T5YIE: no disponible (ReadTimeout)
+  Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
+  Macro: 0 de 35 series de FRED descargadas
+Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
+Foto del día guardada: 2026-11-30.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+
+Reglas con ventaja validada: 8
+Señales activas hoy: 78
+   clase   activo                                    senal     nota direccion  horizonte  prob_subida  prob_normal
+  cripto      JST A menos del 2 % del máximo de 52 semanas Validada   alcista          7     0.526882     0.443400
+acciones       MU        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones     AMAT        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones      ARM        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones     LRCX        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+  cripto PIEVERSE                 RSI(14) por encima de 70 Validada   alcista          1     0.476426     0.473250
+acciones     PLTR        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones     ASML        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones      CAT        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones     NVDA        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones      AMD        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones      TSM        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones     SHOP        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones     DELL        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+acciones      GEV        Caída de más del 15 % en 20 velas Validada   alcista         20     0.614887     0.578069
+
+Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
+Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
