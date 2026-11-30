@@ -117,4 +117,39 @@ def add_all(df, bars_per_year=252):
     ll = l.rolling(20).min()
     df["hh_hl"] = (hh > hh.shift(20)) & (ll > ll.shift(20))
     df["lh_ll"] = (hh < hh.shift(20)) & (ll < ll.shift(20))
+    for kname, kv in divergences(df).items():
+        df[kname] = kv
+    df["bull_div"] = df["bull_div_rsi"] | df["bull_div_macd"]
+    df["bear_div"] = df["bear_div_rsi"] | df["bear_div_macd"]
     return df
+
+
+def divergences(df, k=3, min_gap=5, max_gap=60):
+    """Divergencias alcistas y bajistas con RSI(14) y con el histograma del MACD.
+
+    Alcista: el precio marca un mínimo más bajo que el mínimo anterior, pero el indicador marca un
+    mínimo más alto (la presión vendedora se agota). Bajista: lo contrario en los máximos.
+    Un mínimo/máximo solo cuenta cuando lo confirman las k velas siguientes, así que la señal sale
+    k velas después del giro, sin mirar al futuro. Los dos giros deben estar a 5–60 velas de distancia.
+    """
+    n = len(df)
+    pos = pd.Series(np.arange(n, dtype=float), index=df.index)
+    rsi14 = df["rsi14"] if "rsi14" in df else rsi(df["close"], 14)
+    hist = df["macd"] - df["macd_sig"]
+    out = {}
+    w = 2 * k + 1
+    for kind, price, ext in (("bull", df["low"], "min"), ("bear", df["high"], "max")):
+        roll = price.rolling(w).min() if ext == "min" else price.rolling(w).max()
+        is_p = (price.shift(k) == roll) & roll.notna()
+        for name, ind in (("rsi", rsi14), ("macd", hist)):
+            P = pd.DataFrame({"pr": price.shift(k)[is_p], "iv": ind.shift(k)[is_p], "ps": pos.shift(k)[is_p]}).dropna()
+            gap = P.ps - P.ps.shift()
+            ok_gap = (gap >= min_gap) & (gap <= max_gap)
+            if kind == "bull":
+                cond = (P.pr < P.pr.shift()) & (P.iv > P.iv.shift()) & ok_gap
+                cond &= (P.iv < 40) if name == "rsi" else (P.iv < 0)
+            else:
+                cond = (P.pr > P.pr.shift()) & (P.iv < P.iv.shift()) & ok_gap
+                cond &= (P.iv > 60) if name == "rsi" else (P.iv > 0)
+            out[f"{kind}_div_{name}"] = cond.reindex(df.index, fill_value=False).astype(bool)
+    return out

@@ -131,7 +131,7 @@ const NOW = {
   rotura_con_volumen: i => `Máximo de 20 velas ${price(i.dc20_hi)} · volumen ${nf(i.vol_z)} σ · OBV ${i.obv > i.obv_ma ? 'sobre' : 'bajo'} su media`,
 };
 
-const FAMC = {Macro: 'teal', Sentimiento: 'pink', Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'amber'};
+const FAMC = {Divergencias: 'violet', Macro: 'teal', Sentimiento: 'pink', Swing: 'green', Tendencia: 'blue', Impulso: 'violet', 'Reversión': 'orange', Rachas: 'amber', Volumen: 'teal', Volatilidad: 'amber'};
 const famTag = f => `<span class="tag c-${FAMC[f] || 'blue'}">${esc(f)}</span>`;
 const mix = (v, p) => `color-mix(in srgb,var(--${v}) ${p}%,transparent)`;
 function meter(o) {
@@ -202,7 +202,7 @@ function bigChart(v, i) {
 }
 const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
 const bestRow = (c, id, pl = 'all') => (D.byRule[c + '|' + id] || []).filter(r => pl === 'all' || HL(c, r.h) === pl).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
-const FAMS = ['Macro', 'Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
+const FAMS = ['Divergencias', 'Macro', 'Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
 function trendCard(t, v) {
   if (!t) return '';
   const up = t.items.filter(x => x.state > 0).length, dn = t.items.filter(x => x.state < 0).length;

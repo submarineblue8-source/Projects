@@ -14,6 +14,44 @@ BARS_PER_YEAR = {
 }
 
 
+def multi_tf(d):
+    """Divergencias en velas de 4 y 12 horas construidas con las de 1 hora, y su coincidencia.
+
+    Una vela de 4 h solo se usa cuando ha cerrado: su señal se conoce en la vela de 1 h que termina a la
+    vez que ella. Cada señal se mantiene «reciente» un tiempo (1 h: 6 velas; 4 h: 8; 12 h: 24) para
+    poder ver si coinciden varias temporalidades.
+    """
+    from .indicators import divergences, rsi as _rsi
+    ohlc = {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
+    end_last = d.index[-1] + pd.Timedelta(hours=1)
+    recent = {"1h": d["bull_div"].rolling(6, min_periods=1).max().astype(bool),
+              "1h_bear": d["bear_div"].rolling(6, min_periods=1).max().astype(bool)}
+    new = {}
+    for tf, hours, keep in (("4h", 4, 8), ("12h", 12, 24)):
+        r = d[list(ohlc)].resample(f"{hours}h", label="left", closed="left").agg(ohlc).dropna(subset=["close"])
+        r = r[r.index + pd.Timedelta(hours=hours) <= end_last]  # solo velas ya cerradas
+        if len(r) < 60:
+            for x in ("bull", "bear"):
+                new[f"{x}_div_{tf}"] = pd.Series(False, index=d.index)
+            continue
+        r["rsi14"] = _rsi(r["close"], 14)
+        e12, e26 = r["close"].ewm(span=12, adjust=False).mean(), r["close"].ewm(span=26, adjust=False).mean()
+        r["macd"] = e12 - e26
+        r["macd_sig"] = r["macd"].ewm(span=9, adjust=False).mean()
+        dv = divergences(r)
+        for x in ("bull", "bear"):
+            sig = dv[f"{x}_div_rsi"] | dv[f"{x}_div_macd"]
+            known = pd.Series(sig.to_numpy(), index=r.index + pd.Timedelta(hours=hours - 1))  # vela de 1 h que cierra con ella
+            known = known[~known.index.duplicated(keep="last")]
+            ev = known.reindex(known.index.union(d.index)).fillna(False).astype(bool).reindex(d.index).fillna(False)
+            new[f"{x}_div_{tf}"] = ev.rolling(keep, min_periods=1).max().astype(bool)
+    n_bull = recent["1h"].astype(int) + new["bull_div_4h"].astype(int) + new["bull_div_12h"].astype(int)
+    n_bear = recent["1h_bear"].astype(int) + new["bear_div_4h"].astype(int) + new["bear_div_12h"].astype(int)
+    new["bull_div_tfs"] = n_bull
+    new["bear_div_tfs"] = n_bear
+    return pd.concat([d, pd.DataFrame(new, index=d.index)], axis=1)
+
+
 def quality_bad(d):
     """Datos poco fiables: precios tan redondeados que el cierre se repite (monedas de fracciones de céntimo).
 
@@ -36,6 +74,8 @@ def prepare(data, interval=config.INTERVAL, sent=None):
     for cls, assets in data.items():
         bpy = BARS_PER_YEAR.get((cls, interval), 252)
         base = {sym: add_all(df, bpy) for sym, df in assets.items()}
+        if interval == "1h":
+            base = {sym: multi_tf(d) for sym, d in base.items()}
         bad = {sym for sym, d in base.items() if quality_bad(d)}
         # Amplitud: % de activos de la clase por encima de su media de 200 (solo si hay al menos 20 con dato)
         above = pd.DataFrame({sym: (d["close"] > d["sma200"]).astype(float).where(d["sma200"].notna())
