@@ -79,10 +79,34 @@ MONTH_CODE = "FGHJKMNQUVXZ"
 
 
 # ------------------------------------------------------------------ descarga
+_FRED_STATE = {"fails": 0}
+
+
 def _fred(sid):
+    """Serie de FRED. Con FRED_API_KEY usa la API oficial; si no, la descarga CSV pública.
+    Si FRED no responde dos veces seguidas, se deja de intentar en esta ejecución (no bloquea el bot)."""
+    import os
     import requests
-    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, headers=UA, timeout=60)
-    r.raise_for_status()
+    if _FRED_STATE["fails"] >= 2:
+        raise TimeoutError("FRED no responde en esta ejecución")
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    try:
+        if key:
+            r = requests.get("https://api.stlouisfed.org/fred/series/observations",
+                             params={"series_id": sid, "api_key": key, "file_type": "json"}, timeout=25)
+            r.raise_for_status()
+            obs = r.json().get("observations", [])
+            s = pd.Series(pd.to_numeric([o["value"] for o in obs], errors="coerce"),
+                          index=pd.to_datetime([o["date"] for o in obs])).dropna().sort_index()
+            _FRED_STATE["fails"] = 0
+            return s
+        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": sid}, headers=UA,
+                         timeout=(10, 20))
+        r.raise_for_status()
+    except Exception:
+        _FRED_STATE["fails"] += 1
+        raise
+    _FRED_STATE["fails"] = 0
     df = pd.read_csv(io.StringIO(r.text), na_values=".")
     df.columns = ["date", "v"]
     s = pd.Series(pd.to_numeric(df["v"], errors="coerce").to_numpy(), index=pd.to_datetime(df["date"])).dropna()
@@ -157,7 +181,10 @@ def update():
             _save(sid, _fred(sid))
             ok += 1
         except Exception as e:
-            print(f"  Macro · FRED {sid}: no disponible ({type(e).__name__})")
+            if _FRED_STATE["fails"] >= 2 and ok == 0:
+                print("  Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas", flush=True)
+                break
+            print(f"  Macro · FRED {sid}: no disponible ({type(e).__name__})", flush=True)
     from . import sources
     for t, sym in (("BTC-USD", "BTC"), ("GC=F", "PAXG")):
         try:
