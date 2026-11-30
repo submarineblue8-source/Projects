@@ -55,15 +55,36 @@ def _clean(df):
 
 
 # ------------------------------------------------------------------ Nasdaq (acciones, diario)
-def nasdaq_daily(symbol, years=10):
-    """Historial diario de Nasdaq. Precios ajustados por splits, no por dividendos."""
+def nasdaq_last(sym, assetclass="stocks"):
+    """Último cierre oficial (el historial de Nasdaq va unos días por detrás)."""
+    import re
+    try:
+        r = S().get(f"https://api.nasdaq.com/api/quote/{sym}/info", params={"assetclass": assetclass}, timeout=20)
+        d = (r.json() or {}).get("data") or {}
+    except Exception:
+        return None
+    best = None
+    for k in ("secondaryData", "primaryData"):  # fuera de horario, el cierre está en secondaryData
+        x = d.get(k) or {}
+        m = re.search(r"([A-Z][a-z]{2} \d{1,2}, \d{4})", str(x.get("lastTradeTimestamp") or ""))
+        p = _num(x.get("lastSalePrice"))
+        if m and p == p:
+            ts = "after" in str(x.get("lastTradeTimestamp")).lower() or "pre" in str(x.get("lastTradeTimestamp")).lower()
+            if not ts:
+                best = (pd.Timestamp(dt.datetime.strptime(m.group(1), "%b %d, %Y")), p)
+                break
+    return best
+
+
+def nasdaq_daily(symbol, years=10, assetclass="stocks"):
+    """Historial diario de Nasdaq + el último cierre. Precios ajustados por splits, no por dividendos."""
     sym = symbol.replace("-", ".").upper()  # BRK-B -> BRK.B
     end = dt.date.today()
     start = end - dt.timedelta(days=int(365.25 * years))
     for attempt in range(3):
         try:
             r = S().get(f"https://api.nasdaq.com/api/quote/{sym}/historical",
-                        params={"assetclass": "stocks", "fromdate": start.isoformat(), "todate": end.isoformat(),
+                        params={"assetclass": assetclass, "fromdate": start.isoformat(), "todate": end.isoformat(),
                                 "limit": 9999}, timeout=40)
             if r.status_code == 200:
                 rows = ((r.json().get("data") or {}).get("tradesTable") or {}).get("rows") or []
@@ -72,7 +93,12 @@ def nasdaq_daily(symbol, years=10):
                     df.index = pd.to_datetime(df["date"], format="%m/%d/%Y")
                     for c in COLS:
                         df[c] = df[c].map(_num)
-                    return _clean(df)
+                    df = _clean(df)
+                    last = nasdaq_last(sym, assetclass)
+                    if df is not None and last and last[0] > df.index[-1]:
+                        df.loc[last[0]] = [last[1], last[1], last[1], last[1], 0.0]
+                        df = df.sort_index()
+                    return df
                 return None
         except Exception:
             pass

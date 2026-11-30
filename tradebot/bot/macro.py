@@ -175,10 +175,11 @@ def kalshi():
 
 
 def update():
-    ok = 0
+    ok, saved = 0, set()
     for sid in FRED:
         try:
             _save(sid, _fred(sid))
+            saved.add(sid)
             ok += 1
         except Exception as e:
             if _FRED_STATE["fails"] >= 2 and ok == 0:
@@ -186,6 +187,12 @@ def update():
                 break
             print(f"  Macro · FRED {sid}: no disponible ({type(e).__name__})", flush=True)
     from . import sources
+    missing = [k for k in FRED if k not in saved]
+    if missing:
+        from . import official
+        for sid, ser in official.fetch_all(set(missing)).items():
+            _save(sid, ser)
+            ok += 1
     for t, sym in (("BTC-USD", "BTC"), ("GC=F", "PAXG")):
         try:
             df, _ = sources.crypto(sym, "1d", days=4500)
@@ -204,7 +211,7 @@ def update():
             (DIR / "kalshi.json").write_text(json.dumps(k, ensure_ascii=False))
     except Exception:
         pass
-    print(f"  Macro: {ok} de {len(FRED)} series de FRED descargadas")
+    print(f"  Macro: {ok} de {len(FRED)} series descargadas (FRED: {len(saved)}; el resto de fuentes oficiales)")
 
 
 def load():

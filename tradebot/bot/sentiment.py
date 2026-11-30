@@ -62,7 +62,14 @@ def fetch_fng_stocks():
 
 
 def fetch_vix(years=config.YEARS):
-    """VIX diario de FRED (serie VIXCLS, de Cboe). Yahoo solo si FRED falla."""
+    """VIX diario de Cboe (fuente oficial); FRED o Yahoo solo si falla."""
+    try:
+        from .official import cboe_vix
+        s = cboe_vix()["VIXCLS"]
+        if len(s) > 250:
+            return _save("vix", s.astype(float))
+    except Exception:
+        pass
     try:
         from .macro import _fred
         s = _fred("VIXCLS")
