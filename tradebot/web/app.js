@@ -1134,7 +1134,7 @@ function ladder(i) {
   (lv.res || []).forEach(([v, n]) => add(v, `Resistencia (${n} toque${n > 1 ? 's' : ''})`, 'r'));
   (lv.sup || []).forEach(([v, n]) => add(v, `Soporte (${n} toque${n > 1 ? 's' : ''})`, 's'));
   const srt = L.filter(x => Math.abs(x.v / p - 1) < 0.08).sort((a, b) => b.v - a.v), mg = [];
-  srt.forEach(x => { const m = mg[mg.length - 1]; if (m && Math.abs(m.v / x.v - 1) < 0.001) m.lab += ' · ' + x.lab; else mg.push({...x}); });  // mismos niveles juntos
+  srt.forEach(x => { const m = mg[mg.length - 1]; if (m && Math.abs(m.v / x.v - 1) < 0.0003) m.lab += ' · ' + x.lab; else mg.push({...x}); });  // mismos niveles juntos
   const ab = mg.filter(x => x.v >= p).slice(-5), be = mg.filter(x => x.v < p).slice(0, 5), near = ab.concat(be);
   const k = ab.length;
   const rows = near.map(x => `<div class="lvr ${x.v > p ? 'ab' : 'be'}"><span>${esc(x.lab)}</span><span class="num">${price(x.v)}</span><span class="num xs ${cls(dist(x.v, p))}">${pct(dist(x.v, p), true)}</span></div>`);
@@ -1237,7 +1237,7 @@ function vPre() {
   h += `<details class="sect" open><summary><b>2 · Agenda: datos macro y resultados</b><span class="chev">›</span></summary><div class="sectb">
   <div class="chips"><button class="chip" data-agall="0" aria-pressed="${!S.agAll}">Solo alto impacto</button><button class="chip" data-agall="1" aria-pressed="${!!S.agAll}">Todos los datos de EE. UU.</button></div>
   ${Object.keys(byDay).sort().map(d => `<div class="card" style="gap:6px"><b>${d === today ? 'Hoy' : fday(d)}</b>
-    ${byDay[d].m.map(x => `<div class="agr${x.alto ? ' hi' : ''}"><span class="num xs">${hloc(x.ts)}</span><span>${x.alto ? '● ' : ''}${esc(x.evento)}</span><span class="xs muted">${x.real ? `real <b>${esc(x.real)}</b> · ` : ''}${x.previsto ? `previsto ${esc(x.previsto)}` : ''}${x.anterior ? ` · anterior ${esc(x.anterior)}` : ''}</span></div>`).join('')}
+    ${byDay[d].m.map(x => `<div class="agr${x.alto ? ' hi' : ''}"><span class="num xs">${hloc(x.ts)}</span><span>${x.alto ? '● ' : ''}${esc(x.evento)}</span><span class="xs muted">${[x.real ? `real <b>${esc(x.real)}</b>` : '', x.previsto ? `previsto ${esc(x.previsto)}` : '', x.anterior ? `anterior ${esc(x.anterior)}` : ''].filter(Boolean).join(' · ')}</span></div>`).join('')}
     ${byDay[d].e.length ? `<div class="xs" style="margin-top:4px"><b>Resultados:</b> ${byDay[d].e.map(x => `<button class="lnk" data-asset="acciones|${esc(x.symbol)}"><b>${esc(x.symbol)}</b></button> <span class="muted">${x.cuando === 'antes' ? 'antes de abrir' : x.cuando === 'despues' ? 'tras el cierre' : 'hora sin confirmar'}${x.eps ? ` · BPA previsto ${esc(x.eps)}` : ''}</span>`).join(' · ')}</div>` : ''}</div>`).join('') || '<div class="empty">Sin eventos de alto impacto en los próximos días.</div>'}
   <p class="xs muted">Horas en tu zona horaria. Fuente: calendario económico y de resultados de Nasdaq; reuniones de la Fed, calendario oficial.</p></div></details>`;
   // 3. niveles clave
