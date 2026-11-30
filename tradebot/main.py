@@ -93,7 +93,9 @@ def main():
             print("Buscando las acciones y criptomonedas más valiosas…")
             uni = universe.build()
         print(f"{len(uni['acciones'])} acciones y {len(uni['cripto'])} criptomonedas. Descargando velas…")
-        print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.")
+        from bot import coingecko
+        coingecko.backfill(uni["cripto"])  # caché de CoinGecko, unas cuantas monedas por pasada
+        print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.", flush=True)
         from bot import sentiment
         sentiment.update()
         if a.intervalo == "1d":

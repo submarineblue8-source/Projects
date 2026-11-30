@@ -54,5 +54,5 @@ jobs:
           git add web/data/latest_1h.json web/data/ultimo_registro_1h.txt 2>/dev/null || true
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Radar: datos del $(date -u +%F) [skip netlify]"
-          git pull --rebase
+          git pull --rebase --autostash
           git push

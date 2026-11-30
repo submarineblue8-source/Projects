@@ -21,7 +21,7 @@ BASE = "https://api.coingecko.com/api/v3"
 KEY = os.environ.get("COINGECKO_API_KEY", "").strip()
 PAUSE = 2.2 if KEY else 6.5  # segundos entre peticiones (≈27/min con clave, ≈9/min sin ella)
 _last = [0.0]
-BUDGET = 20 * 60          # segundos máximos de CoinGecko por ejecución (el resto, otro día: hay caché)
+BUDGET = (6 if KEY else 3) * 60  # segundos máximos de CoinGecko por ejecución; el resto se completa en las siguientes
 _state = {"start": None, "fails": 0, "off": False}
 
 
@@ -74,7 +74,48 @@ def daily(cg_id, days=365):
 CACHE = None  # se fija al importar config (abajo)
 
 
-def cached_daily(item):
+def cache_path(cid):
+    from . import config
+    d = config.DATA_DIR / "coingecko"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / f"{cid}.csv"
+
+
+def backfill(items, max_coins=None):
+    """Rellena la caché de las monedas que aún no la tienen (o la tienen atrasada), por orden de capitalización.
+
+    Se ejecuta en cada pasada (también cada 2 horas) con el presupuesto de tiempo: sin clave caben unas
+    15-25 monedas por pasada, así que la caché completa se forma en unas horas sin bloquear nada.
+    """
+    today = pd.Timestamp.utcnow().tz_localize(None).normalize()
+    done = 0
+    for it in items:
+        cid = it.get("cg_id")
+        if not cid or _state["off"]:
+            continue
+        p = cache_path(cid)
+        if p.exists():
+            try:
+                last = pd.read_csv(p, index_col=0, parse_dates=True).index[-1]
+                if last >= today - pd.Timedelta(days=1):
+                    continue
+            except Exception:
+                pass
+        try:
+            cached_daily(it, allow_fetch=True)
+            done += 1
+        except Skip:
+            break
+        except Exception:
+            continue
+        if max_coins and done >= max_coins:
+            break
+    have = sum(1 for it in items if it.get("cg_id") and cache_path(it["cg_id"]).exists())
+    print(f"  CoinGecko: {done} monedas añadidas a la caché en esta pasada; {have} de {len(items)} con historial propio", flush=True)
+    return done
+
+
+def cached_daily(item, allow_fetch=False):
     """Velas diarias con caché en data/coingecko/<id>.csv (se guarda en el repositorio).
 
     - Si la caché llega hasta ayer: no se llama a CoinGecko; el cierre provisional de hoy es el precio
@@ -82,11 +123,8 @@ def cached_daily(item):
     - Si faltan días: se piden solo esos días (una llamada).
     - Si no hay caché: se descarga el año completo (solo la primera vez).
     """
-    from . import config
-    cache_dir = config.DATA_DIR / "coingecko"
-    cache_dir.mkdir(parents=True, exist_ok=True)
     cid = item["cg_id"]
-    p = cache_dir / f"{cid}.csv"
+    p = cache_path(cid)
     today = pd.Timestamp.utcnow().tz_localize(None).normalize()
     old = None
     if p.exists():
@@ -96,6 +134,8 @@ def cached_daily(item):
             old = None
     if old is not None and len(old) and old.index[-1] >= today - pd.Timedelta(days=1):
         closed = old
+    elif not allow_fetch and (old is None or not len(old)):
+        return None  # sin caché todavía: la rellenará backfill() poco a poco
     else:
         gap = 365 if old is None or not len(old) else int((today - old.index[-1]).days) + 2
         js = _get(f"/coins/{cid}/market_chart", {"vs_currency": "usd", "days": min(365, max(2, gap)),

@@ -42,6 +42,20 @@ def _fetch(yf, tickers, period, interval, threads):
     return out
 
 
+def _with_cg_price(df, ref):
+    """El precio de hoy siempre es el de CoinGecko, aunque el historial venga de Yahoo."""
+    if not ref:
+        return df
+    df = df.copy()
+    today = pd.Timestamp.utcnow().tz_localize(None).normalize()
+    if df.index[-1] >= today:
+        i = df.index[-1]
+        df.loc[i, "close"] = float(ref)
+        df.loc[i, "high"] = max(df.loc[i, "high"], float(ref))
+        df.loc[i, "low"] = min(df.loc[i, "low"], float(ref))
+    return df
+
+
 def _crypto_daily(yf, item, options, got, period, interval):
     """Cripto diaria: CoinGecko manda; Yahoo completa años anteriores y máximos/mínimos si coincide."""
     import time
@@ -66,7 +80,7 @@ def _crypto_daily(yf, item, options, got, period, interval):
         if cg is None:
             ref = item.get("ref_price")
             if len(sub) >= 250 and not (ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15):
-                return sub
+                return _with_cg_price(sub, ref)
             continue
         e = coingecko.match(sub, cg)
         if e is not None and e <= 0.02:
