@@ -1,17 +1,17 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 10 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 13 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   Sin datos válidos para CCZ
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796002625. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796004079. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796002625. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796004079. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 76 válidos · fuentes {'Yahoo (respaldo)': 76}
   acciones: 100 revisados, 96 válidos · fuentes {'Yahoo (respaldo)': 96}
@@ -104,25 +104,25 @@ Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
   Sentimiento · miedo y codicia acciones (CNN): 250 días, último 2026-11-27 = 25
   Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
-Foto del día guardada: 2026-11-30T01.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Foto del día guardada: 2026-11-30T02.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 17
+Señales activas hoy: 18
    clase   activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto     WLFI                   Caída de más del 10 % en 5 velas Validada          alcista          4     0.570866     0.476644
-  cripto     WLFI                  Caída de más del 15 % en 20 velas Validada          alcista         72     0.539062     0.440703
-  cripto      HTX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto      LEO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto     WLFI                   Caída de más del 10 % en 5 velas Validada          alcista          4     0.573123     0.476734
+  cripto     WLFI                  Caída de más del 15 % en 20 velas Validada          alcista         72     0.543307     0.440691
+  cripto     LUNC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto PIEVERSE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto      BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto     WLFI                           RSI(14) por debajo de 30 Validada          alcista         72     0.499649     0.440703
-acciones    BRK-A Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+  cripto      LEO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto      HTX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto      OZO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto     WLFI                           RSI(14) por debajo de 30 Validada          alcista         72     0.500176     0.440691
 acciones      WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     TMUS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    BRK-A Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones      PEP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      MCD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     TMUS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones      KOF Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones       PG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones      MCD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones       PM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
