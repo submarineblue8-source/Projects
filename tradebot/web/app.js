@@ -109,7 +109,7 @@ const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0
 const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
-const TABS = [['market', 'Mercado'], ['opps', 'Oportunidades'], ['rank', 'Ranking'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
+const TABS = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Oportunidades'], ['rank', 'Ranking'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
 const I = {
   sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -151,6 +151,7 @@ async function ensureItv(itv) {
 // Cada 5 minutos: si hay indicadores nuevos (se recalculan cada 15 min), se cargan sin recargar la página
 async function refreshData() {
   if (document.hidden) return;
+  if (AP !== undefined) loadAP();
   for (const itv of ['1d', '1h']) {
     const old = CACHE[itv];
     if (!old || old === 'loading') continue;
@@ -172,6 +173,7 @@ async function load() {
   CACHE[S.itv] = D;
   LOADING = false;
   if (MAC === undefined) loadMacro();
+  if (AP === undefined) loadAP();
   ensureItv('1d'); ensureItv('1h');
   render();
   if (!LIVE) pollLive();
@@ -418,7 +420,7 @@ function patchLive() {
 }
 async function pollLive() {
   if (!D || document.hidden) return;
-  const c = D.assets.filter(a => a.clase === 'cripto' && a.live).map(a => a.live), s = D.assets.filter(a => a.clase === 'acciones' && a.live).map(a => a.live);
+  const c = D.assets.filter(a => a.clase === 'cripto' && a.live).map(a => a.live), s = D.assets.filter(a => a.clase === 'acciones' && a.live).map(a => a.live).concat(S.tab === 'pre' ? ['SPY', 'QQQ', 'DIA', 'IWM'] : []);
   try {
     const r = await fetch(`/api/precios?c=${encodeURIComponent(c.join(','))}&s=${encodeURIComponent(s.join(','))}`, {cache: 'no-store'});
     if (!r.ok) throw 0;
@@ -1050,9 +1052,10 @@ function vDrawer() {
     ${b && isAbs ? `<span class="sm muted">En ${HL(c, b.h)} · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
-  <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
+  <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><div class="row" style="gap:8px"><button class="icon star${inWL(c + '|' + s) ? ' on' : ''}" data-wl="${esc(c + '|' + s)}" aria-label="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}" title="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}">${inWL(c + '|' + s) ? '★' : '☆'}</button><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div></div>
+  ${(() => { const e = earnOf(s); return e && c === 'acciones' ? `<div class="warnbox">📅 <b>Presenta resultados el ${fday(e.fecha)}</b>${e.cuando ? (e.cuando === 'antes' ? ', antes de la apertura' : ', tras el cierre') : ''}${e.eps ? ` · BPA previsto ${esc(e.eps)}` : ''}${ivOf(s) ? ` · las opciones descuentan ±${pct(ivOf(s).mov, false, 1)} hasta el ${fday(ivOf(s).vence)}` : ''}. El precio puede abrir con un hueco grande.</div>` : ''; })()}
   <div><div class="big">${lp(a)}</div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
-  ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : hzCard(c, s) + verdictCard(a)}
+  ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : hzCard(c, s) + verdictCard(a) + planCard(a)}
   ${chartShell(c, s, a)}
   <details class="sect"><summary><b>Tendencia e indicadores</b><span class="chev">›</span></summary><div class="sectb">
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
@@ -1060,10 +1063,205 @@ function vDrawer() {
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Indicadores clave</h2><p class="sm muted">Dónde está cada indicador ahora mismo y qué significa.</p><div class="meters">${keyMeters(a)}</div></div>
   </div></details>
   <details class="sect"><summary><b>Señales activas</b> <span class="tag act">${a.signals.length}</span> <span class="xs muted">${a.signals.filter(id => (D.byRule[c + '|' + id] || []).some(r => r.nota === 'Validada' || r.nota === 'Prometedora')).length} con ventaja</span><span class="chev">›</span></summary><div class="sectb">${sigs || '<div class="empty">Ninguna señal activa en la última vela.</div>'}</div></details>
+  ${c === 'acciones' ? `<details class="sect"${NEWS[s] && NEWS[s] !== 'loading' ? ' open' : ''}><summary><b>Noticias</b><span class="chev">›</span></summary><div class="sectb">${NEWS[s] && NEWS[s] !== 'loading' ? `<div class="news">${NEWS[s].rows.length ? NEWS[s].rows.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)} <span class="xs muted">· ${esc(x.src || '')} · ${esc(x.ago || x.fecha || '')}</span></a>`).join('') : '<span class="xs muted">Sin noticias recientes.</span>'}</div>` : `<button class="chip" data-news="${esc(s)}">${NEWS[s] === 'loading' ? 'Cargando…' : 'Cargar las últimas noticias'}</button>`}<p class="xs muted">Fuente: Nasdaq.</p></div></details>` : ''}
+  ${a.lv ? `<details class="sect"><summary><b>Niveles clave</b><span class="chev">›</span></summary><div class="sectb">${ladder({symbol: a.symbol, name: a.name, clase: a.clase, precio: curPrice(a), lv: a.lv, _a: a})}</div></details>` : ''}
   <details class="sect"><summary><b>Todas las señales explicadas</b><span class="chev">›</span></summary><div class="sectb"><p class="sm muted">Cada idea que analiza el bot, su valor ahora mismo en ${esc(a.symbol)} y lo que pasó históricamente cuando se activó.</p>
   ${FAMS.map(f => { const rs = D.ruleInfo.filter(r => r.family === f); if (!rs.length) return ''; const act = rs.filter(r => a.signals.includes(r.id)).length;
     return `<details class="fam"><summary><span><span class="fdot" style="background:var(--${FAMC[f]})"></span><b>${esc(f)}</b> <span class="muted sm">· ${rs.length} señales</span></span><span class="row" style="gap:8px">${act ? `<span class="tag act">${act} activa${act > 1 ? 's' : ''}</span>` : ''}<span class="chev">›</span></span></summary>${rs.slice().sort((x, y) => a.signals.includes(y.id) - a.signals.includes(x.id)).map(r => ruleRow(c, a, r)).join('')}</details>`; }).join('')}</div></details>
   <p class="sm muted">Las probabilidades se miden en todos los activos de ${CLS[c].toLowerCase()}, contando como un solo caso las señales que se dieron a la vez en varios activos.</p></aside>`;
+}
+
+/* ---------- Antes de la apertura ---------- */
+let AP;  // apertura.json (undefined = sin pedir, 'loading', null = no disponible)
+async function loadAP() {
+  if (AP === 'loading') return;
+  const first = AP === undefined; if (first) AP = 'loading';
+  const js = await fetch(VIVO + 'apertura.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (js || first) AP = js;
+  if (S.tab === 'pre' || first) render();
+}
+const store = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch (e) { return def; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let WL = store('radar-watch', []);           // ["cripto|BTC", "acciones|NVDA"]
+let POS = store('radar-pos', []);            // [{k, side, entry, qty, stop, target, t}]
+const inWL = k => WL.includes(k);
+const toggleWL = k => { WL = inWL(k) ? WL.filter(x => x !== k) : [...WL, k]; save('radar-watch', WL); render(); };
+const NEWS = {};
+async function loadNews(sym) {
+  if (NEWS[sym]) return;
+  NEWS[sym] = 'loading'; render();
+  NEWS[sym] = await fetch(`/api/noticias?s=${encodeURIComponent(sym)}`).then(r => r.ok ? r.json() : null).catch(() => null) || {rows: []};
+  render();
+}
+// sesión de Wall Street (9:30–16:00 en Nueva York)
+function nySession() {
+  const now = new Date();
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(now).map(p => [p.type, p.value]));
+  const mins = +parts.hour * 60 + +parts.minute, wd = parts.weekday, we = wd === 'Sat' || wd === 'Sun';
+  const open = 570, close = 960;
+  const off = (new Date(now.toLocaleString('en-US', {timeZone: 'America/New_York'})) - new Date(now.toLocaleString('en-US', {timeZone: 'UTC'}))) / 6e4;
+  const openUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, open - off));
+  const loc = openUTC.toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'});
+  const hm = m => `${Math.floor(m / 60)} h ${m % 60} min`;
+  if (we) return {st: 'cerrado', txt: `Wall Street cerrado (fin de semana) · abre el lunes a las ${loc}`};
+  if (mins < 240) return {st: 'cerrado', txt: `Wall Street cerrado · preapertura desde las 4:00 de Nueva York · abre a las ${loc}`};
+  if (mins < open) return {st: 'pre', txt: `Preapertura · abre en ${hm(open - mins)} (a las ${loc})`};
+  if (mins < close) return {st: 'abierto', txt: `Sesión abierta · cierra en ${hm(close - mins)}`};
+  return {st: 'post', txt: `Sesión cerrada · after-hours hasta las 20:00 de Nueva York · mañana abre a las ${loc}`};
+}
+const dist = (v, p) => v && p ? (v / p - 1) : null;
+const fx = (v, p) => v == null ? '–' : `${price(v)} <span class="xs ${cls(dist(v, p))}">${pct(dist(v, p), true)}</span>`;
+const idxPrice = i => { if (i._a) return curPrice(i._a); const l = i.clase === 'cripto' ? (LIVE && (LIVE.cripto || {})[i.symbol === 'BTC' ? 'bitcoin' : 'ethereum']) : (LIVE && (LIVE.acciones || {})[i.symbol]); return l && l.p != null ? l.p : i.precio; };
+function gapRow(i) {
+  const p = idxPrice(i), lv = i.lv || {}, f = i.futuro || {}, n = i.noche || {};
+  const g = dist(p, lv.pdc);
+  const where = p == null || lv.pdh == null ? '' : p > lv.pdh ? '<span class="tag up">sobre el máximo de ayer</span>' : p < lv.pdl ? '<span class="tag dn">bajo el mínimo de ayer</span>' : '<span class="tag">dentro del rango de ayer</span>';
+  const fch = f.ultimo && f.cierre_ref ? f.ultimo / f.cierre_ref - 1 : null;
+  const rng = i.clase === 'cripto' ? n : f;
+  return `<div class="card" style="gap:6px"><div class="row between"><b>${esc(i.symbol)} <span class="muted xs">${esc(i.name)}</span></b><span class="num"><b>${price(p)}</b> <span class="${cls(g)}">${pct(g, true, 2)}</span></span></div>
+  <div class="row between wrapr" style="gap:6px"><span class="xs muted">frente al cierre de ayer (${price(lv.pdc)})</span>${where}</div>
+  <div class="xs muted">Ayer: máx. ${price(lv.pdh)} · mín. ${price(lv.pdl)}${lv.atr ? ` · ATR ${price(lv.atr)} (${pct(lv.atr / (p || 1), false, 1)})` : ''}</div>
+  ${rng && rng.alto ? `<div class="xs muted">${i.clase === 'cripto' ? 'Últimas 24 h' : `Noche (futuro ${esc(f.symbol || '')})`}: ${price(rng.bajo)} – ${price(rng.alto)}${fch != null ? ` · futuro ${pct(fch, true, 2)}` : ''}</div>` : ''}</div>`;
+}
+function ladder(i) {
+  const p = idxPrice(i), lv = i.lv; if (!lv) return '';
+  const L = [];
+  const add = (v, lab, kind) => { if (v != null) L.push({v, lab, kind}); };
+  add(lv.pdh, 'Máximo de ayer', 'd'); add(lv.pdl, 'Mínimo de ayer', 'd'); add(lv.pdc, 'Cierre de ayer', 'd');
+  add(lv.pwh, 'Máximo semana anterior', 'w'); add(lv.pwl, 'Mínimo semana anterior', 'w');
+  add(lv.piv && lv.piv.R1, 'Pivote R1', 'p'); add(lv.piv && lv.piv.S1, 'Pivote S1', 'p'); add(lv.piv && lv.piv.P, 'Pivote', 'p');
+  add(lv.sma50, 'Media de 50', 'm'); add(lv.sma200, 'Media de 200', 'm');
+  (lv.res || []).forEach(([v, n]) => add(v, `Resistencia (${n} toque${n > 1 ? 's' : ''})`, 'r'));
+  (lv.sup || []).forEach(([v, n]) => add(v, `Soporte (${n} toque${n > 1 ? 's' : ''})`, 's'));
+  const srt = L.filter(x => Math.abs(x.v / p - 1) < 0.08).sort((a, b) => b.v - a.v), mg = [];
+  srt.forEach(x => { const m = mg[mg.length - 1]; if (m && Math.abs(m.v / x.v - 1) < 0.001) m.lab += ' · ' + x.lab; else mg.push({...x}); });  // mismos niveles juntos
+  const ab = mg.filter(x => x.v >= p).slice(-5), be = mg.filter(x => x.v < p).slice(0, 5), near = ab.concat(be);
+  const k = ab.length;
+  const rows = near.map(x => `<div class="lvr ${x.v > p ? 'ab' : 'be'}"><span>${esc(x.lab)}</span><span class="num">${price(x.v)}</span><span class="num xs ${cls(dist(x.v, p))}">${pct(dist(x.v, p), true)}</span></div>`);
+  rows.splice(k < 0 ? rows.length : k, 0, `<div class="lvr now"><span>Precio actual</span><span class="num"><b>${price(p)}</b></span><span></span></div>`);
+  return `<div class="card" style="gap:6px"><b>${esc(i.symbol)} <span class="muted xs">${esc(i.name)}</span></b><div class="lvl">${rows.join('')}</div></div>`;
+}
+const earnOf = sym => AP && AP !== 'loading' ? (AP.resultados || []).find(r => r.symbol === sym) : null;
+const ivOf = sym => AP && AP !== 'loading' ? (AP.implicito || {})[sym] : null;
+const fday = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(LOC(), {weekday: 'short', day: 'numeric', month: 'short'});
+function nearLv(a) {
+  const lv = a.lv, p = curPrice(a); if (!lv || !p) return null;
+  const s = (lv.sup || []).map(x => x[0]).concat([lv.pdl, lv.pwl].filter(Boolean)).filter(v => v < p).sort((x, y) => y - x)[0];
+  const r = (lv.res || []).map(x => x[0]).concat([lv.pdh, lv.pwh].filter(Boolean)).filter(v => v > p).sort((x, y) => x - y)[0];
+  const atr = lv.atr || p * 0.02;
+  return {s, r, atS: s && (p - s) < 0.5 * atr, atR: r && (r - p) < 0.5 * atr};
+}
+function wlRow(a) {
+  const k = lvKey(a), n = nearLv(a) || {}, e = earnOf(a.symbol), iv = ivOf(a.symbol), v = verdict(a), news = NEWS[a.symbol];
+  const p = curPrice(a);
+  return `<div class="card" style="gap:6px"><div class="row between"><button class="lnk" data-asset="${esc(k)}"><b>${esc(a.symbol)}</b> <span class="xs muted">${esc(a.name)}</span></button><span class="num">${lp(a)} ${lc(a, false)}</span></div>
+  <div class="row wrapr" style="gap:6px">${vpill(v)}${n.atS ? '<span class="tag up">en soporte</span>' : ''}${n.atR ? '<span class="tag dn">en resistencia</span>' : ''}${e ? `<span class="tag warn">resultados ${fday(e.fecha)}${e.cuando ? (e.cuando === 'antes' ? ' antes de abrir' : ' tras el cierre') : ''}</span>` : ''}</div>
+  <div class="xs muted">Soporte ${n.s ? fx(n.s, p) : '–'} · Resistencia ${n.r ? fx(n.r, p) : '–'}${iv && iv.mov_dia ? ` · movimiento implícito ±${pct(iv.mov_dia, false, 1)} al día` : ''}</div>
+  ${a.clase === 'acciones' ? (news && news !== 'loading' ? `<div class="news">${news.rows.length ? news.rows.slice(0, 4).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)} <span class="xs muted">· ${esc(x.src || '')} · ${esc(x.ago || x.fecha || '')}</span></a>`).join('') : '<span class="xs muted">Sin noticias recientes.</span>'}</div>` : `<button class="chip" data-news="${esc(a.symbol)}" style="align-self:flex-start">${news === 'loading' ? 'Cargando…' : 'Ver noticias'}</button>`) : ''}
+  <button class="xs muted lnk" data-wl="${esc(k)}" style="align-self:flex-end">Quitar de la lista</button></div>`;
+}
+function planOf(a) {
+  // Plan de trader: stop bajo el soporte más cercano (o sobre la resistencia en cortos) con un margen de ¼ de ATR,
+  // entre 1 y 2,5 ATR del precio; objetivo en el siguiente nivel con al menos 1,5 veces el riesgo, o 2 veces el riesgo.
+  const v = verdict(a); if (v.d === 'W' || !v.b || !a.lv || !a.lv.atr) return null;
+  const b = v.b, p = curPrice(a), L = v.d === 'L', atr = a.lv.atr, lv = a.lv;
+  const lvls = (lv.sup || []).concat(lv.res || []).map(x => x[0]).concat([lv.pdh, lv.pdl, lv.pwh, lv.pwl].filter(Boolean));
+  const sgn = L ? 1 : -1;
+  const near = lvls.filter(x => (p - x) * sgn > 0).sort((x, y) => (p - x) * sgn - (p - y) * sgn)[0];
+  let stop = near != null ? near - sgn * 0.25 * atr : p - sgn * 1.5 * atr, how = near != null ? (L ? 'bajo el soporte' : 'sobre la resistencia') : '1,5 ATR';
+  const d = Math.abs(p - stop);
+  if (d < atr) { stop = p - sgn * atr; how = '1 ATR (el soporte está demasiado cerca)'; }
+  if (d > 2.5 * atr) { stop = p - sgn * 2.5 * atr; how = '2,5 ATR (el nivel está lejos)'; }
+  const risk = Math.abs(p - stop);
+  const tl = lvls.filter(x => (x - p) * sgn >= 1.5 * risk).sort((x, y) => (x - p) * sgn - (y - p) * sgn)[0];
+  const tgt = tl != null ? tl : p + sgn * 2 * risk;
+  const pw = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
+  return {L, p, stop, tgt, how, tHow: tl != null ? 'siguiente nivel' : '2 veces el riesgo', rr: Math.abs(tgt - p) / risk, h: HL(a.clase, b.h), conf: v.conf, pw, base, atr};
+}
+function planCard(a, compact) {
+  const pl = planOf(a); if (!pl) return '';
+  return `<div class="card plan" style="gap:8px">${compact ? `<div class="row between"><button class="lnk" data-asset="${esc(lvKey(a))}"><b>${esc(a.symbol)}</b> <span class="xs muted">${esc(a.name)}</span></button>${vpill(verdict(a))}</div>` : `<div class="row between"><b>Plan de la operación</b>${vpill(verdict(a))}</div>`}
+  <div class="p3"><div><span class="xs muted">Entrada</span><b class="num">${price(pl.p)}</b></div><div><span class="xs muted">Stop</span><b class="num dn">${price(pl.stop)}</b><span class="xs muted">${pct(pl.stop / pl.p - 1, true)}</span></div><div><span class="xs muted">Objetivo</span><b class="num up">${price(pl.tgt)}</b><span class="xs muted">${pct(pl.tgt / pl.p - 1, true)}</span></div></div>
+  <div class="xs muted">Riesgo/beneficio <b>1 : ${pl.rr.toFixed(1).replace('.', ',')}</b> · stop ${esc(pl.how)} · objetivo: ${esc(pl.tHow)} · plazo ${esc(pl.h)} · en el historial ${pl.L ? 'subió' : 'bajó'} el ${pct(pl.pw, false, 0)} de las veces (normal ${pct(pl.base, false, 0)}) · confianza ${esc(pl.conf.toLowerCase())}</div></div>`;
+}
+function posRow(x, i) {
+  const [c, s] = x.k.split('|'), a = asset(c, s);
+  if (!a) return '';
+  const p = curPrice(a), L = x.side === 'L', sg = L ? 1 : -1;
+  const pnl = (p - x.entry) * x.qty * sg, pnlp = (p / x.entry - 1) * sg;
+  const atr = a.lv && a.lv.atr, prevC = a.lv && a.lv.pdc;
+  const warn = [];
+  if (x.stop) {
+    const dS = Math.abs(p - x.stop);
+    if ((L && p <= x.stop) || (!L && p >= x.stop)) warn.push('⚠ El precio ya ha pasado tu stop');
+    else if (atr && dS < 0.5 * atr) warn.push('Stop muy cerca: menos de medio rango diario (se puede saltar por ruido)');
+    if (prevC && ((L && prevC > x.stop && p < x.stop) || (!L && prevC < x.stop && p > x.stop))) warn.push('El gap de hoy ha saltado el stop: la salida será peor de lo previsto');
+  }
+  const e = earnOf(s); if (e) warn.push(`Presenta resultados el ${fday(e.fecha)}: puede abrir con un hueco grande`);
+  const v = verdict(a); if (v.d !== 'W' && v.d !== x.side) warn.push(`El análisis de hoy dice ${v.d === 'L' ? 'largo' : 'corto'}: va en contra de tu posición`);
+  const risk = x.stop ? Math.abs(x.entry - x.stop) * x.qty : null;
+  return `<div class="card" style="gap:6px"><div class="row between"><button class="lnk" data-asset="${esc(x.k)}"><b>${esc(s)}</b> <span class="vp ${L ? 'l' : 's'}">${L ? '↑ Largo' : '↓ Corto'}</span></button><b class="num ${cls(pnl)}">${pnl >= 0 ? '+' : '−'}${price(Math.abs(pnl))} $ <span class="xs">${pct(pnlp, true)}</span></b></div>
+  <div class="xs muted">Entrada ${price(x.entry)} · ahora ${price(p)} · cantidad ${String(x.qty).replace('.', ',')}${x.stop ? ` · stop ${price(x.stop)} (${pct(x.stop / p - 1, true)}${atr ? `, ${(Math.abs(p - x.stop) / atr).toFixed(1).replace('.', ',')} ATR` : ''})` : ' · sin stop'}${x.target ? ` · objetivo ${price(x.target)}` : ''}${risk ? ` · riesgo ${price(risk)} $` : ''}${prevC ? ` · desde el cierre de ayer ${pct((p / prevC - 1), true)}` : ''}</div>
+  ${warn.map(w => `<div class="xs" style="color:var(--amber)">${esc(w)}</div>`).join('')}
+  <button class="xs muted lnk" data-delpos="${i}" style="align-self:flex-end">Cerrar / borrar</button></div>`;
+}
+function posForm() {
+  const opts = D.assets.slice().sort((a, b) => a.symbol.localeCompare(b.symbol)).map(a => `<option value="${esc(lvKey(a))}">${esc(a.symbol)} · ${esc(a.name)}</option>`).join('');
+  return `<details class="sect"><summary><b>Añadir posición</b><span class="chev">›</span></summary><div class="sectb"><form id="posf" class="pform">
+  <label>Activo<select name="k">${opts}</select></label>
+  <label>Dirección<select name="side"><option value="L">Largo (compra)</option><option value="S">Corto (venta)</option></select></label>
+  <label>Precio de entrada<input name="entry" inputmode="decimal" required></label>
+  <label>Cantidad<input name="qty" inputmode="decimal" required value="1"></label>
+  <label>Stop (opcional)<input name="stop" inputmode="decimal"></label>
+  <label>Objetivo (opcional)<input name="target" inputmode="decimal"></label>
+  <button class="chip" type="submit" aria-pressed="true">Guardar</button>
+  <p class="xs muted" style="grid-column:1/-1">Se guarda solo en este dispositivo. No se envía a ningún sitio.</p></form></div></details>`;
+}
+function vPre() {
+  const ses = nySession();
+  let h = `<div class="head"><h1>Antes de la apertura</h1><p>Lo que conviene revisar antes de que abra Wall Street: dónde abre el mercado, qué datos y resultados hay hoy, los niveles clave, tu lista, tus posiciones, lo que descuentan las opciones y un plan para cada oportunidad.</p></div>
+  <div class="livebar"><span class="ldot ${ses.st === 'abierto' ? '' : 'off'}"></span><span><b>${esc(ses.txt)}</b>${AP && AP !== 'loading' ? ` · datos de las ${new Date(AP.generado).toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'})}` : ''}</span></div>`;
+  if (AP === undefined) loadAP();
+  if (!AP || AP === 'loading') return h + `<div class="empty">${AP === null ? 'Aún no hay datos de apertura: se generan en la próxima actualización (cada 15 minutos).' : 'Cargando…'}</div>`;
+  const idx = AP.indices || [];
+  // 1. futuros y gaps
+  h += `<details class="sect" open><summary><b>1 · Futuros y gaps</b><span class="chev">›</span></summary><div class="sectb"><p class="xs muted">Dónde está el precio frente al cierre, máximo y mínimo de la sesión anterior, y el rango de los futuros durante la noche.</p>${idx.map(gapRow).join('')}</div></details>`;
+  // 2. agenda
+  const today = new Date().toISOString().slice(0, 10);
+  const ag = (AP.agenda || []).filter(x => S.agAll || x.alto);
+  const byDay = {};
+  ag.forEach(x => (byDay[x.fecha] ||= {m: [], e: []}).m.push(x));
+  (AP.resultados || []).forEach(x => (byDay[x.fecha] ||= {m: [], e: []}).e.push(x));
+  (AP.fomc || []).forEach(f => { if (byDay[f] || f <= new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)) (byDay[f] ||= {m: [], e: []}).m.unshift({ts: `${f}T${[3, 4, 5, 6, 7, 8, 9, 10].includes(+f.slice(5, 7)) ? '18' : '19'}:00:00Z`, evento: 'Decisión de tipos de la Fed (FOMC) y rueda de prensa', alto: true, fed: true}); });
+  const hloc = ts => ts ? new Date(ts).toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'}) : 'todo el día';
+  h += `<details class="sect" open><summary><b>2 · Agenda: datos macro y resultados</b><span class="chev">›</span></summary><div class="sectb">
+  <div class="chips"><button class="chip" data-agall="0" aria-pressed="${!S.agAll}">Solo alto impacto</button><button class="chip" data-agall="1" aria-pressed="${!!S.agAll}">Todos los datos de EE. UU.</button></div>
+  ${Object.keys(byDay).sort().map(d => `<div class="card" style="gap:6px"><b>${d === today ? 'Hoy' : fday(d)}</b>
+    ${byDay[d].m.map(x => `<div class="agr${x.alto ? ' hi' : ''}"><span class="num xs">${hloc(x.ts)}</span><span>${x.alto ? '● ' : ''}${esc(x.evento)}</span><span class="xs muted">${x.real ? `real <b>${esc(x.real)}</b> · ` : ''}${x.previsto ? `previsto ${esc(x.previsto)}` : ''}${x.anterior ? ` · anterior ${esc(x.anterior)}` : ''}</span></div>`).join('')}
+    ${byDay[d].e.length ? `<div class="xs" style="margin-top:4px"><b>Resultados:</b> ${byDay[d].e.map(x => `<button class="lnk" data-asset="acciones|${esc(x.symbol)}"><b>${esc(x.symbol)}</b></button> <span class="muted">${x.cuando === 'antes' ? 'antes de abrir' : x.cuando === 'despues' ? 'tras el cierre' : 'hora sin confirmar'}${x.eps ? ` · BPA previsto ${esc(x.eps)}` : ''}</span>`).join(' · ')}</div>` : ''}</div>`).join('') || '<div class="empty">Sin eventos de alto impacto en los próximos días.</div>'}
+  <p class="xs muted">Horas en tu zona horaria. Fuente: calendario económico y de resultados de Nasdaq; reuniones de la Fed, calendario oficial.</p></div></details>`;
+  // 3. niveles clave
+  const main = idx.filter(i => ['SPY', 'QQQ', 'BTC'].includes(i.symbol)), rest = idx.filter(i => !['SPY', 'QQQ', 'BTC'].includes(i.symbol));
+  h += `<details class="sect"><summary><b>3 · Niveles clave de SPY, QQQ y BTC</b><span class="chev">›</span></summary><div class="sectb"><p class="xs muted">Niveles a menos de un 8 % del precio: máximos y mínimos de ayer y de la semana anterior, pivotes clásicos, medias y soportes y resistencias donde el precio giró antes (cuantos más toques, más relevantes).</p>${main.map(ladder).join('')}${rest.length ? `<details class="sect"><summary>Más: ${rest.map(i => esc(i.symbol)).join(', ')}<span class="chev">›</span></summary><div class="sectb">${rest.map(ladder).join('')}</div></details>` : ''}</div></details>`;
+  // 4. watchlist
+  const wl = WL.map(k => { const [c, s] = k.split('|'); return asset(c, s); }).filter(Boolean);
+  const auto = D.assets.filter(a => !inWL(lvKey(a)) && (() => { const n = nearLv(a); return n && (n.atS || n.atR); })() && (a.clase === 'cripto' ? a.rank <= 30 : a.rank <= 50)).slice(0, 8);
+  h += `<details class="sect" open><summary><b>4 · Tu lista</b> <span class="tag act">${wl.length}</span><span class="chev">›</span></summary><div class="sectb">
+  ${wl.length ? wl.map(wlRow).join('') : '<div class="empty">Tu lista está vacía. Abre cualquier activo y pulsa ☆ para añadirlo.</div>'}
+  ${auto.length ? `<p class="sm"><b>Ahora mismo en soporte o resistencia</b> <span class="xs muted">(grandes del top)</span></p><div class="row wrapr" style="gap:6px">${auto.map(a => { const n = nearLv(a); return `<button class="chip" data-asset="${esc(lvKey(a))}">${esc(a.symbol)} · ${n.atS ? 'soporte' : 'resistencia'}</button>`; }).join('')}</div>` : ''}</div></details>`;
+  // 5. posiciones
+  h += `<details class="sect"${POS.length ? ' open' : ''}><summary><b>5 · Tus posiciones</b> <span class="tag act">${POS.length}</span><span class="chev">›</span></summary><div class="sectb">${POS.map(posRow).join('') || '<div class="empty">No tienes posiciones guardadas.</div>'}${posForm()}<p class="xs muted">Revisa cada mañana: si algo abrió con hueco, si el stop sigue teniendo sentido (fuera del ruido diario) y si el tamaño encaja con lo que estás dispuesto a perder.</p></div></details>`;
+  // 6. movimiento implícito
+  const iv = AP.implicito || {};
+  const ivl = D.assets.filter(a => a.clase === 'acciones' && iv[a.symbol]).map(a => ({a, x: iv[a.symbol]})).sort((p, q) => q.x.mov_dia - p.x.mov_dia);
+  const ivi = ['SPY', 'QQQ', 'DIA', 'IWM', 'BTC', 'ETH'].filter(s => iv[s]).map(s => ({s, x: iv[s]}));
+  h += `<details class="sect"><summary><b>6 · Movimiento implícito (opciones)</b><span class="chev">›</span></summary><div class="sectb"><p class="xs muted">Cuánto espera moverse el precio el mercado de opciones, en cualquier dirección: el straddle en el dinero del primer vencimiento (acciones e índices) o el índice DVOL de Deribit (BTC y ETH). Si una acción presenta resultados antes del vencimiento, el movimiento incluye esa sorpresa.</p>
+  <div class="row wrapr" style="gap:6px">${ivi.map(({s, x}) => `<span class="tag">${esc(s)} ±${pct(x.mov_dia, false, 1)}/día${x.dvol ? ` · DVOL ${String(x.dvol).replace('.', ',')}` : ''}</span>`).join('')}</div>
+  <div class="list">${ivl.slice(0, 40).map(({a, x}) => `<button class="li ivr" data-asset="${esc(lvKey(a))}"><span><b>${esc(a.symbol)}</b>${earnOf(a.symbol) ? ' <span class="tag warn">resultados</span>' : ''}</span><span class="num">±${pct(x.mov_dia, false, 1)} <span class="xs muted">al día</span></span><span class="num xs muted">±${pct(x.mov, false, 1)} hasta ${fday(x.vence)}</span></button>`).join('')}</div></div></details>`;
+  // 7. plan
+  const plans = D.assets.filter(a => planOf(a)).sort((p, q) => verdict(q).t.score - verdict(p).t.score).slice(0, 12);
+  h += `<details class="sect"><summary><b>7 · Plan para las oportunidades</b> <span class="tag act">${plans.length}</span><span class="chev">›</span></summary><div class="sectb"><p class="xs muted">Para cada activo con ventaja demostrada: entrada al precio actual, stop donde la idea deja de valer (al otro lado del soporte o la resistencia más cercana, entre 1 y 2,5 veces el rango diario) y objetivo en el siguiente nivel. Es información, no una recomendación.</p>${plans.map(a => planCard(a, true)).join('') || '<div class="empty">Hoy no hay oportunidades con ventaja demostrada.</div>'}</div></details>`;
+  return h;
 }
 
 function render() {
@@ -1073,7 +1271,7 @@ function render() {
   const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
-  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' ? '' : bar) + demo + ({opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab] || vOpps)();
+  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' || S.tab === 'pre' ? '' : bar) + demo + ({pre: vPre, opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab] || vOpps)();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   if (S.asset) setTimeout(mountChart, 0);
@@ -1084,8 +1282,20 @@ function render() {
   $('#stamp').textContent = `Actualizado el ${g.toLocaleString(LOC(), {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos` + (D.meta.vivo ? ` · indicadores y señales recalculados cada 15 minutos` + (typeof D.meta.vivo === 'string' ? `; reglas validadas el ${new Date(D.meta.vivo).toLocaleString(LOC(), {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'})}` : '') : '');
 }
 
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'posf') return;
+  e.preventDefault();
+  const f = new FormData(e.target), n = k => { const v = parseFloat(String(f.get(k) || '').replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
+  const x = {k: f.get('k'), side: f.get('side'), entry: n('entry'), qty: n('qty'), stop: n('stop'), target: n('target'), t: Date.now()};
+  if (!x.entry || !x.qty) return;
+  POS.push(x); save('radar-pos', POS); render();
+});
 document.addEventListener('click', e => {
   if (e.target.closest('#lang')) return setLang(LANG === 'en' ? 'es' : 'en');
+  const wlb = e.target.closest('[data-wl]'); if (wlb) { e.preventDefault(); return toggleWL(wlb.dataset.wl); }
+  const nb = e.target.closest('[data-news]'); if (nb) { e.preventDefault(); return loadNews(nb.dataset.news); }
+  const dp = e.target.closest('[data-delpos]'); if (dp) { e.preventDefault(); POS.splice(+dp.dataset.delpos, 1); save('radar-pos', POS); return render(); }
+  const ag = e.target.closest('[data-agall]'); if (ag) { S.agAll = ag.dataset.agall === '1'; return render(); }
   const ctf = e.target.closest('[data-ctf]');
   if (ctf) { CH.tf = ctf.dataset.ctf; CH.n = startBars(); CH.off = 0; CH.cross = null; document.querySelectorAll('[data-ctf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ctf === CH.tf)); return mountChart(); }
   const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-dv],[data-asset],[data-close],#theme');

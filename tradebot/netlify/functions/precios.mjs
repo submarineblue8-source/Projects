@@ -52,7 +52,7 @@ const NQ = {'user-agent': UA, accept: 'application/json, text/plain, */*', origi
 const num = x => x == null ? null : +String(x).replace(/[$,%+]/g, '').trim();
 const ST = s => { s = (s || '').toLowerCase(); return s.includes('pre') ? 'pre' : s.includes('after') ? 'post' : s.includes('open') && !s.includes('closed') ? 'abierto' : 'cerrado'; };
 async function nasdaq(sym) {
-  const r = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=stocks`, {headers: NQ});
+  const r = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=${['SPY', 'QQQ', 'DIA', 'IWM'].includes(sym) ? 'etf' : 'stocks'}`, {headers: NQ});
   if (!r.ok) throw new Error('Nasdaq ' + r.status);
   const d = (await r.json())?.data;
   const p1 = d?.primaryData, p2 = d?.secondaryData;
