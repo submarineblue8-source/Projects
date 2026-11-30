@@ -51,8 +51,20 @@ async function nasdaqDaily(sym) {
   const js = await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/historical?assetclass=stocks&fromdate=${from.toISOString().slice(0, 10)}&todate=${to.toISOString().slice(0, 10)}&limit=9999`, {headers: NQ});
   const rows = js?.data?.tradesTable?.rows || [];
   if (!rows.length) throw new Error('Nasdaq sin datos');
-  return rows.map(r => { const [m, d, y] = r.date.split('/'); return [Date.UTC(+y, +m - 1, +d), num(r.open), num(r.high), num(r.low), num(r.close), num(r.volume)]; })
+  const bars = rows.map(r => { const [m, d, y] = r.date.split('/'); return [Date.UTC(+y, +m - 1, +d), num(r.open), num(r.high), num(r.low), num(r.close), num(r.volume)]; })
     .filter(b => b.slice(1, 5).every(x => x > 0)).sort((a, b) => a[0] - b[0]);
+  // el historial de Nasdaq va unos días por detrás: se añade el último cierre oficial de la cotización
+  try {
+    const q = (await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=stocks`, {headers: NQ}))?.data || {};
+    for (const x of [q.secondaryData, q.primaryData]) {
+      const m = String(x?.lastTradeTimestamp || '').match(/([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/);
+      if (!m || /after|pre/i.test(x.lastTradeTimestamp)) continue;
+      const t = Date.UTC(+m[3], 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1]) / 3, +m[2]), p = num(x.lastSalePrice);
+      if (p > 0 && t > bars.at(-1)[0]) bars.push([t, bars.at(-1)[4], Math.max(p, bars.at(-1)[4]), Math.min(p, bars.at(-1)[4]), p, 0]);
+      break;
+    }
+  } catch (e) { /* sin último cierre */ }
+  return bars;
 }
 
 async function yahooIntraday(sym, tf) {
