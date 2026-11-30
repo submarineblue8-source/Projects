@@ -69,5 +69,5 @@ jobs:
           git add data/sentimiento data/coingecko 2>/dev/null || true
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Radar: datos corto plazo $(date -u +'%F %H:%M') [skip netlify]"
-          git pull --rebase --autostash
+          git pull --rebase -X theirs --autostash
           git push
