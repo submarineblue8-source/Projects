@@ -4,7 +4,7 @@ Fuentes (todas gratuitas y sin clave):
 - Cripto: Crypto Fear & Greed Index de alternative.me (diario desde febrero de 2018).
 - Acciones: Fear & Greed Index de CNN (su API solo da ~1 año; el bot guarda cada día
   el valor nuevo, así que el historial crece con el tiempo).
-- VIX (índice del miedo de la bolsa de EE. UU., Cboe) desde Yahoo Finance: historial largo
+- VIX (índice del miedo de la bolsa de EE. UU., Cboe) desde FRED: historial largo
   para poder medir el "comprar con miedo" en acciones.
 - Amplitud: % de los 100 activos de cada clase que están por encima de su media de 200.
   Se calcula con nuestros propios datos (ver stats.prepare).
@@ -62,6 +62,14 @@ def fetch_fng_stocks():
 
 
 def fetch_vix(years=config.YEARS):
+    """VIX diario de FRED (serie VIXCLS, de Cboe). Yahoo solo si FRED falla."""
+    try:
+        from .macro import _fred
+        s = _fred("VIXCLS")
+        if len(s) > 250:
+            return _save("vix", s.astype(float))
+    except Exception:
+        pass
     import yfinance as yf
     df = yf.download("^VIX", period=f"{max(years, 10)}y", interval="1d", auto_adjust=True, progress=False, threads=False)
     if isinstance(df.columns, pd.MultiIndex):

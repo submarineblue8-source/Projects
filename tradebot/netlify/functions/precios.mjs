@@ -1,6 +1,6 @@
 // Precios en directo para la web (se piden cada minuto).
 // - Cripto: CoinGecko /simple/price (una sola petición para todas las monedas).
-// - Acciones: Yahoo Finance, gráfico de 1 minuto con preapertura y after-hours.
+// - Acciones: Nasdaq (precio con preapertura y after-hours); Yahoo solo si Nasdaq falla para un valor.
 // - Futuros de índices (S&P 500, Nasdaq 100, Dow Jones, Russell 2000): cotizan casi 24 horas,
 //   así que dan el pulso del mercado cuando la bolsa está cerrada.
 // La CDN de Netlify guarda la respuesta 60 s: aunque haya muchas personas mirando, se consulta
@@ -48,6 +48,25 @@ async function yahoo(sym) {
     ext: reg && last && Math.abs(last / reg - 1) > 1e-9 ? last / reg - 1 : 0, st, t: (lastT || 0) * 1000};
 }
 
+const NQ = {'user-agent': UA, accept: 'application/json, text/plain, */*', origin: 'https://www.nasdaq.com', referer: 'https://www.nasdaq.com/'};
+const num = x => x == null ? null : +String(x).replace(/[$,%+]/g, '').trim();
+const ST = s => { s = (s || '').toLowerCase(); return s.includes('pre') ? 'pre' : s.includes('after') ? 'post' : s.includes('open') && !s.includes('closed') ? 'abierto' : 'cerrado'; };
+async function nasdaq(sym) {
+  const r = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=stocks`, {headers: NQ});
+  if (!r.ok) throw new Error('Nasdaq ' + r.status);
+  const d = (await r.json())?.data;
+  const p1 = d?.primaryData, p2 = d?.secondaryData;
+  if (!p1 || num(p1.lastSalePrice) == null) throw new Error('Nasdaq vacío');
+  const st = ST(d.marketStatus);
+  const reg = num(p1.lastSalePrice), prev = reg - (num(p1.netChange) || 0);
+  // fuera de horario, Nasdaq pone el precio de preapertura/after-hours en primaryData y el cierre en secondaryData
+  const last = reg, regClose = p2 && num(p2.lastSalePrice) != null && st !== 'abierto' ? num(p2.lastSalePrice) : reg;
+  const prevClose = p2 && st !== 'abierto' ? regClose - (num(p2.netChange) || 0) : prev;
+  return {p: last, reg: regClose, prev: prevClose, ch: prevClose ? last / prevClose - 1 : null, chReg: prevClose ? regClose / prevClose - 1 : null,
+    ext: regClose ? last / regClose - 1 : 0, st, t: Date.now(), src: 'Nasdaq'};
+}
+const stock = sym => nasdaq(sym).catch(() => yahoo(sym).then(x => ({...x, src: 'Yahoo'})));
+
 async function pool(items, n, fn) {
   const out = {};
   let k = 0;
@@ -66,7 +85,7 @@ export default async (req) => {
   const syms = clean(u.searchParams.get('s'), 160, /^[A-Z0-9.^=-]{1,15}$/);
   const [c, s, f] = await Promise.all([
     crypto(ids).catch(() => null),
-    pool(syms, 16, yahoo),
+    pool(syms, 10, stock),
     pool(FUT.map(x => x[0]), 4, yahoo),
   ]);
   const fut = FUT.filter(([k]) => f[k]).map(([k, name]) => ({k, name, ...f[k]}));

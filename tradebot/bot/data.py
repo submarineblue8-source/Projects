@@ -56,101 +56,83 @@ def _with_cg_price(df, ref):
     return df
 
 
-def _crypto_daily(yf, item, options, got, period, interval):
-    """Cripto diaria: CoinGecko manda; Yahoo completa años anteriores y máximos/mínimos si coincide."""
-    import time
-    from . import coingecko
+def _yahoo_one(item, cls, period, interval):
+    """Último recurso: Yahoo (solo si las fuentes principales no tienen el activo)."""
     try:
-        cg = coingecko.cached_daily(item)
-    except coingecko.Skip:
-        cg = None
-    except Exception as e:
-        cg = None
-        print(f"  {item['symbol']}: CoinGecko no responde ({type(e).__name__}); se usa Yahoo")
-    best = None
-    for k, t in enumerate(options):
-        sub = got.get(t) if k == 0 else None
-        for _ in range(2):
-            if sub is not None:
-                break
+        import yfinance as yf
+        try:
+            yf.set_tz_cache_location(str(config.DATA_DIR / ".yf_cache"))
+        except Exception:
+            pass
+    except Exception:
+        return None
+    opts = [item["ticker"]] + (ALT_TICKERS.get(item["symbol"], []) if cls == "cripto" else [])
+    for t in opts:
+        try:
             sub = _fetch(yf, [t], period, interval, threads=False).get(t)
-            time.sleep(0.3)
+        except Exception:
+            sub = None
         if sub is None:
             continue
-        if cg is None:
-            ref = item.get("ref_price")
-            if len(sub) >= 250 and not (ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.15):
-                return _with_cg_price(sub, ref)
+        ref = item.get("ref_price")
+        if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > 0.10:
             continue
-        e = coingecko.match(sub, cg)
-        if e is not None and e <= 0.02:
-            best = sub
-            break
-    if cg is None:
-        return None
-    out, note = coingecko.merge(best, cg)
-    print(f"  {item['symbol']}: {note}")
-    return out if out is not None and len(out) >= 250 else None
+        return sub
+    return None
 
 
 def download(universe, interval=config.INTERVAL, years=config.YEARS):
-    """Descarga velas en bloques, reintenta una a una las que fallen y prueba códigos alternativos.
-    En cripto comprueba que el precio de Yahoo coincide con el de CoinGecko (el mismo símbolo
-    puede ser otra moneda en Yahoo) y se queda con las N primeras válidas, en orden de capitalización."""
-    import time
-    import yfinance as yf
-    try:
-        yf.set_tz_cache_location(str(config.DATA_DIR / ".yf_cache"))
-    except Exception:
-        pass
+    """Descarga las velas de cada activo con la mejor fuente disponible (ver bot/sources.py).
+
+    Acciones: Nasdaq (diario) y Alpaca (1 hora, con clave gratuita). Cripto: Binance o Coinbase, con el
+    precio verificado y el cierre del último año de CoinGecko. Yahoo solo si ninguna tiene el activo.
+    Se queda con los N primeros válidos en orden de capitalización.
+    """
+    from collections import Counter
+    from . import coingecko, sources
     period = PERIOD.get(interval) or f"{years}y"
     limits = {"acciones": config.N_STOCKS, "cripto": config.N_CRYPTO}
+    min_rows = 250 if interval == "1d" else 300
     ok = 0
     for cls, items in universe.items():
-        got = {}
-        tickers = [x["ticker"] for x in items]
-        for i in range(0, len(tickers), 20):
-            got.update(_fetch(yf, tickers[i:i + 20], period, interval, threads=False))
-            time.sleep(0.5)
-        kept = []
-        print(f"{cls}: {len(got)} de {len(tickers)} descargados de Yahoo; comprobando uno a uno…", flush=True)
+        kept, src_count = [], Counter()
+        print(f"{cls}: descargando velas de {interval}…", flush=True)
         for n_item, item in enumerate(items, 1):
-            if n_item % 10 == 0:
-                print(f"  {cls}: {n_item}/{len(items)} revisados, {len(kept)} válidos", flush=True)
             if len(kept) >= limits.get(cls, 10**9):
                 break
-            options = [item["ticker"]] + ALT_TICKERS.get(item["symbol"], []) if cls == "cripto" else [item["ticker"]]
-            chosen = None
-            if cls == "cripto" and interval == "1d" and item.get("cg_id"):
-                chosen = _crypto_daily(yf, item, options, got, period, interval)
-                if chosen is None:
-                    print(f"Sin datos válidos para {item['symbol']}")
-                    continue
-                chosen.to_csv(_path(cls, item["ticker"], interval))
-                kept.append(item)
-                ok += 1
+            if n_item % 20 == 0:
+                print(f"  {cls}: {n_item} revisados, {len(kept)} válidos · fuentes {dict(src_count)}", flush=True)
+            df, src = None, None
+            if cls == "acciones":
+                if interval == "1d":
+                    df, src = sources.nasdaq_daily(item["ticker"], years), "Nasdaq"
+                else:
+                    df, src = sources.alpaca_hourly(item["ticker"]), "Alpaca"
+            else:
+                df, src = sources.crypto(item["symbol"], interval, item.get("ref_price"))
+                if interval == "1d" and item.get("cg_id"):
+                    try:
+                        cg = coingecko.cached_daily(item)
+                    except Exception:
+                        cg = None
+                    if cg is not None and len(cg) >= min_rows and df is None:
+                        df, src = cg, "CoinGecko"
+                    elif cg is not None and df is not None:
+                        df, _ = coingecko.merge(df, cg)
+                        src = f"{src} + CoinGecko"
+            if df is None or len(df) < min_rows:
+                df, src = _yahoo_one(item, cls, period, interval), "Yahoo (respaldo)"
+            if df is None or len(df) < min_rows:
+                print(f"  Sin datos válidos para {item['symbol']}", flush=True)
                 continue
-            for k, t in enumerate(options):
-                sub = got.get(t) if k == 0 else None
-                for _ in range(2):  # reintento individual si falló en bloque
-                    if sub is not None:
-                        break
-                    sub = _fetch(yf, [t], period, interval, threads=False).get(t)
-                    time.sleep(0.3)
-                if sub is None or (len(sub) < 250 and interval == "1d"):
-                    continue
-                ref = item.get("ref_price")
-                if ref and abs(float(sub["close"].iloc[-1]) / float(ref) - 1) > (0.15 if interval == "1d" else 0.05):
-                    print(f"Descarto {t}: el precio no coincide con CoinGecko (otra moneda con el mismo código)")
-                    continue
-                chosen = sub
-                break
-            if chosen is None:
-                print(f"Sin datos válidos para {item['symbol']}")
-                continue
-            chosen.to_csv(_path(cls, item["ticker"], interval))
+            if cls == "cripto" and interval == "1d":
+                df = _with_cg_price(df, item.get("ref_price"))
+            df.to_csv(_path(cls, item["ticker"], interval))
+            item = dict(item, fuente=src)
             kept.append(item)
+            src_count[src.split(" +")[0]] += 1
             ok += 1
+        print(f"{cls}: {len(kept)} activos · fuentes: {dict(src_count)}", flush=True)
         universe[cls] = kept
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     import json

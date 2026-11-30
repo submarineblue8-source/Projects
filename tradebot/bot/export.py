@@ -150,6 +150,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
         best[(cls, rid)] = int(grp.iloc[0].h)
     names = {cls: {x["symbol"]: x.get("name") or x["symbol"] for x in items} for cls, items in universe.items()}
     caps = {cls: {x["symbol"]: x.get("market_cap") or 0 for x in items} for cls, items in universe.items()}
+    srcs = {cls: {x["symbol"]: x.get("fuente") for x in items} for cls, items in universe.items()}
     ids = {cls: {x["symbol"]: (x.get("cg_id") if cls == "cripto" else x.get("ticker")) for x in items}
            for cls, items in universe.items()}
     assets = []
@@ -158,7 +159,7 @@ def build(prep, graded, opps, universe, interval, demo=False):
             last = d.iloc[-1]
             sigs = [r.id for r in RULES if bool(last.get("sig_" + r.id, False))]
             assets.append({
-                "clase": cls, "symbol": sym, "name": names.get(cls, {}).get(sym, sym), "live": ids.get(cls, {}).get(sym), "cap": caps.get(cls, {}).get(sym, 0),
+                "clase": cls, "symbol": sym, "name": names.get(cls, {}).get(sym, sym), "live": ids.get(cls, {}).get(sym), "fuente": srcs.get(cls, {}).get(sym), "cap": caps.get(cls, {}).get(sym, 0),
                 "price": _sig(last.close), **({"r1": None, "r5": None, "r20": None} if d.attrs.get("bad") else
                                                {"r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20)}),
                 "rsi": _f(last.rsi14, 1),

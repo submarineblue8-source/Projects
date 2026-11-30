@@ -1,0 +1,194 @@
+"""Fuentes de velas (sin Yahoo salvo como último recurso).
+
+- Acciones, diario: Nasdaq (api.nasdaq.com), la misma web oficial que ya usamos para la capitalización.
+- Acciones, 1 hora: Alpaca (cuenta gratuita; variables ALPACA_KEY y ALPACA_SECRET). Sin clave, Yahoo.
+- Cripto, diario y 1 hora: Binance (dominio público de datos, sin clave) y, si no tiene la moneda,
+  Coinbase Exchange (sin clave). El precio se verifica siempre con CoinGecko.
+"""
+import datetime as dt
+import os
+import time
+
+import pandas as pd
+
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/126.0 Safari/537.36", "Accept": "application/json, text/plain, */*",
+      "Accept-Language": "en-US,en;q=0.9", "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/"}
+COLS = ["open", "high", "low", "close", "volume"]
+
+
+def _session():
+    import requests
+    s = requests.Session()
+    s.headers.update(UA)
+    return s
+
+
+_S = None
+
+
+def S():
+    global _S
+    if _S is None:
+        _S = _session()
+    return _S
+
+
+def _num(x):
+    if x is None:
+        return float("nan")
+    x = str(x).replace("$", "").replace(",", "").strip()
+    try:
+        return float(x)
+    except ValueError:
+        return float("nan")
+
+
+def _clean(df):
+    if df is None or df.empty:
+        return None
+    df = df[COLS].astype(float).dropna()
+    df = df[(df[["open", "high", "low", "close"]] > 0).all(axis=1)]
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    df.index.name = "Date"
+    return df if len(df) else None
+
+
+# ------------------------------------------------------------------ Nasdaq (acciones, diario)
+def nasdaq_daily(symbol, years=10):
+    """Historial diario de Nasdaq. Precios ajustados por splits, no por dividendos."""
+    sym = symbol.replace("-", ".").upper()  # BRK-B -> BRK.B
+    end = dt.date.today()
+    start = end - dt.timedelta(days=int(365.25 * years))
+    for attempt in range(3):
+        try:
+            r = S().get(f"https://api.nasdaq.com/api/quote/{sym}/historical",
+                        params={"assetclass": "stocks", "fromdate": start.isoformat(), "todate": end.isoformat(),
+                                "limit": 9999}, timeout=40)
+            if r.status_code == 200:
+                rows = ((r.json().get("data") or {}).get("tradesTable") or {}).get("rows") or []
+                if rows:
+                    df = pd.DataFrame(rows)
+                    df.index = pd.to_datetime(df["date"], format="%m/%d/%Y")
+                    for c in COLS:
+                        df[c] = df[c].map(_num)
+                    return _clean(df)
+                return None
+        except Exception:
+            pass
+        time.sleep(1.5 * (attempt + 1))
+    return None
+
+
+# ------------------------------------------------------------------ Alpaca (acciones, 1 hora)
+def alpaca_ok():
+    return bool(os.environ.get("ALPACA_KEY") and os.environ.get("ALPACA_SECRET"))
+
+
+def alpaca_hourly(symbol, days=730):
+    if not alpaca_ok():
+        return None
+    import requests
+    h = {"APCA-API-KEY-ID": os.environ["ALPACA_KEY"], "APCA-API-SECRET-KEY": os.environ["ALPACA_SECRET"]}
+    start = (dt.datetime.utcnow() - dt.timedelta(days=days)).strftime("%Y-%m-%dT00:00:00Z")
+    rows, token = [], None
+    for _ in range(40):
+        p = {"timeframe": "1Hour", "start": start, "limit": 10000, "adjustment": "split", "feed": "iex"}
+        if token:
+            p["page_token"] = token
+        r = requests.get(f"https://data.alpaca.markets/v2/stocks/{symbol.replace('-', '.')}/bars", params=p,
+                         headers=h, timeout=40)
+        if r.status_code != 200:
+            break
+        js = r.json()
+        rows += js.get("bars") or []
+        token = js.get("next_page_token")
+        if not token:
+            break
+    if not rows:
+        return None
+    df = pd.DataFrame(rows)
+    df.index = pd.to_datetime(df["t"], utc=True).dt.tz_convert(None)
+    df = df.rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
+    # solo sesión regular (9:30-16:00 Nueva York), como el resto del bot
+    ny = df.index.tz_localize("UTC").tz_convert("America/New_York")
+    mins = ny.hour * 60 + ny.minute
+    df = df[(mins >= 9 * 60) & (mins < 16 * 60)]
+    return _clean(df)
+
+
+# ------------------------------------------------------------------ Binance (cripto)
+BINANCE = "https://data-api.binance.vision/api/v3/klines"
+
+
+def binance(symbol, interval="1d", days=3650):
+    pair = f"{symbol.upper()}USDT"
+    start = int((time.time() - days * 86400) * 1000)
+    rows = []
+    for _ in range(60):
+        try:
+            r = S().get(BINANCE, params={"symbol": pair, "interval": interval, "startTime": start, "limit": 1000},
+                        timeout=30)
+        except Exception:
+            return None
+        if r.status_code != 200:
+            return None if not rows else _bin_df(rows)
+        js = r.json()
+        if not js:
+            break
+        rows += js
+        if len(js) < 1000:
+            break
+        start = js[-1][0] + 1
+        time.sleep(0.05)
+    return _bin_df(rows) if rows else None
+
+
+def _bin_df(rows):
+    df = pd.DataFrame([r[:6] for r in rows], columns=["t"] + COLS)
+    df.index = pd.to_datetime(df["t"], unit="ms")
+    return _clean(df)
+
+
+# ------------------------------------------------------------------ Coinbase (cripto, respaldo)
+def coinbase(symbol, interval="1d", days=3650):
+    gran = 86400 if interval == "1d" else 3600
+    prod = f"{symbol.upper()}-USD"
+    end = dt.datetime.utcnow()
+    start_lim = end - dt.timedelta(days=days)
+    rows = []
+    for _ in range(80):
+        st = max(start_lim, end - dt.timedelta(seconds=gran * 299))
+        try:
+            r = S().get(f"https://api.exchange.coinbase.com/products/{prod}/candles",
+                        params={"granularity": gran, "start": st.isoformat(), "end": end.isoformat()}, timeout=30)
+        except Exception:
+            break
+        if r.status_code != 200:
+            break
+        js = r.json()
+        if not js:
+            break
+        rows += js
+        end = st
+        if end <= start_lim:
+            break
+        time.sleep(0.12)
+    if not rows:
+        return None
+    df = pd.DataFrame(rows, columns=["t", "low", "high", "open", "close", "volume"])
+    df.index = pd.to_datetime(df["t"], unit="s")
+    return _clean(df)
+
+
+def crypto(symbol, interval, ref=None, days=None):
+    """Binance y, si no, Coinbase. Se descarta si el precio no coincide con CoinGecko (±5 %)."""
+    days = days or (3650 if interval == "1d" else 730)
+    for name, fn in (("Binance", binance), ("Coinbase", coinbase)):
+        df = fn(symbol, interval, days)
+        if df is None or len(df) < 60:
+            continue
+        if ref and abs(float(df["close"].iloc[-1]) / float(ref) - 1) > 0.05:
+            continue  # otra moneda con el mismo código o par poco líquido
+        return df, name
+    return None, None

@@ -2,7 +2,8 @@
 
 Fuentes gratuitas y sin clave:
 - FRED (Reserva Federal de St. Louis), descarga CSV pública: fred.stlouisfed.org/graph/fredgraph.csv?id=SERIE
-- Yahoo Finance: S&P 500, bitcoin, futuros de fondos federales (ZQ), dólar, petróleo, oro, cobre, MOVE.
+- FRED también para S&P 500, VIX, petróleo y cobre; Binance para bitcoin y oro (PAXG).
+- Yahoo Finance solo para los futuros de fondos federales (ZQ), que no tienen fuente gratuita alternativa.
 - Kalshi (mercado de predicción regulado por la CFTC): probabilidades de la próxima decisión de la Fed.
 
 Cada indicador se puntúa +1 (viento a favor para comprar riesgo), 0 o -1 (en contra) con reglas
@@ -61,9 +62,14 @@ FRED = {
     "BAMLC0A0CM": ("Diferencial de bonos corporativos con grado de inversión (p. p.)", 1),
     "NFCI": ("Índice de condiciones financieras de la Fed de Chicago", 7),
     "DTWEXBGS": ("Índice amplio del dólar", 1),
+    # Mercados (antes en Yahoo)
+    "SP500": ("S&P 500", 1),
+    "VIXCLS": ("VIX", 1),
+    "DCOILWTICO": ("Petróleo WTI ($/barril)", 7),
+    "PCOPPUSDM": ("Cobre ($/tonelada, mensual)", 30),
 }
-YAHOO = {"^GSPC": "S&P 500", "BTC-USD": "Bitcoin", "DX-Y.NYB": "Índice del dólar (DXY)", "CL=F": "Petróleo WTI",
-         "GC=F": "Oro", "HG=F": "Cobre", "^MOVE": "Volatilidad de los bonos (MOVE)"}
+# Series de mercado que no están en FRED: bitcoin y oro (token PAXG, respaldado por oro físico) desde Binance.
+YAHOO = {"BTC-USD": "Bitcoin", "GC=F": "Oro (PAXG)"}
 
 # Calendario oficial de reuniones de la Fed (federalreserve.gov, revisado el 12/11/2026).
 # Fecha = día del anuncio. La reunión del 27/10/2027 es de estrategia y no lleva decisión de tipos.
@@ -152,8 +158,14 @@ def update():
             ok += 1
         except Exception as e:
             print(f"  Macro · FRED {sid}: no disponible ({type(e).__name__})")
-    for t, s in _yahoo(list(YAHOO)).items():
-        _save(t, s)
+    from . import sources
+    for t, sym in (("BTC-USD", "BTC"), ("GC=F", "PAXG")):
+        try:
+            df, _ = sources.crypto(sym, "1d", days=4500)
+            if df is not None:
+                _save(t, df["close"])
+        except Exception:
+            pass
     try:
         fut = fed_futures()
         (DIR / "futuros_fed.json").write_text(json.dumps(fut))
@@ -199,7 +211,7 @@ def daily_panel(S, start="2003-01-01"):
         if k is not None:
             cols[sid] = k.reindex(k.index.union(idx)).ffill().reindex(idx)
     for t in YAHOO:
-        k = _known(S.get(t), 1 if t not in ("^GSPC", "BTC-USD") else 0)
+        k = _known(S.get(t), 0)
         if k is not None:
             cols[t] = k.reindex(k.index.union(idx)).ffill(limit=5).reindex(idx)
     P = pd.DataFrame(cols, index=idx)
@@ -347,7 +359,7 @@ def study(P, C, score):
     Muestras mensuales (último día de cada mes) para no contar el mismo episodio muchas veces.
     """
     res = {}
-    for asset, name in (("^GSPC", "S&P 500"), ("BTC-USD", "Bitcoin")):
+    for asset, name in (("SP500", "S&P 500"), ("BTC-USD", "Bitcoin")):
         if asset not in P or score is None:
             continue
         px = P[asset].dropna()
@@ -492,17 +504,21 @@ def build():
         "materias": {},
         "historia": study(P, C, score),
     }
-    for t in ("DX-Y.NYB", "CL=F", "GC=F", "HG=F", "^MOVE"):
+    names = {"DCOILWTICO": "Petróleo WTI", "GC=F": "Oro (PAXG)", "PCOPPUSDM": "Cobre (mensual)", "VIXCLS": "VIX"}
+    for t in ("DCOILWTICO", "GC=F", "PCOPPUSDM", "VIXCLS"):
         s = S.get(t)
-        if s is not None and len(s) > 70:
-            out["materias"][t] = {"nombre": YAHOO[t], "valor": round(float(s.iloc[-1]), 4),
-                                  "cambio_3m": round(float(s.iloc[-1] / s.iloc[-64] - 1), 4), "hist": _hist(s, 104, 5)}
-    if "HG=F" in S and "GC=F" in S:
-        r = (S["HG=F"] / S["GC=F"]).dropna()
-        if len(r) > 70:
-            out["materias"]["cobre_oro"] = {"nombre": "Cobre / oro (×1000)", "valor": round(float(r.iloc[-1] * 1000), 4),
-                                            "cambio_3m": round(float(r.iloc[-1] / r.iloc[-64] - 1), 4),
-                                            "hist": [[d, v * 1000] for d, v in _hist(r, 104, 5)]}
+        if s is not None and len(s) > (24 if t == "PCOPPUSDM" else 70):
+            back = 3 if t == "PCOPPUSDM" else 64
+            out["materias"][t] = {"nombre": names[t], "valor": round(float(s.iloc[-1]), 4),
+                                  "cambio_3m": round(float(s.iloc[-1] / s.iloc[-1 - back] - 1), 4),
+                                  "hist": _hist(s, 104, 1 if t == "PCOPPUSDM" else 5)}
+    if "PCOPPUSDM" in S and "GC=F" in S:
+        g = S["GC=F"].resample("MS").mean()
+        r = (S["PCOPPUSDM"] / g.reindex(S["PCOPPUSDM"].index)).dropna()
+        if len(r) > 12:
+            out["materias"]["cobre_oro"] = {"nombre": "Cobre / oro", "valor": round(float(r.iloc[-1]), 4),
+                                            "cambio_3m": round(float(r.iloc[-1] / r.iloc[-4] - 1), 4),
+                                            "hist": _hist(r, 60, 1)}
 
     def clean(o):
         if isinstance(o, dict):

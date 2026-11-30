@@ -83,15 +83,16 @@ Cuantas más reglas pruebes, más exigente se vuelve la corrección estadística
 
 ## Fuentes de precios
 
-- **Cripto: CoinGecko.** El último año de cierres diarios y el precio actual salen de CoinGecko y mandan
-  sobre cualquier otra fuente. El plan gratuito de CoinGecko solo da 1 año de historial y sin máximos ni
-  mínimos del día, así que Yahoo completa los años anteriores y los máximos/mínimos **solo si su precio
-  coincide con el de CoinGecko** (±2 %). Si no coincide o no tiene la moneda, se usa solo CoinGecko.
-  Opcional: crea una clave «Demo» gratuita en coingecko.com y guárdala en GitHub como secreto
-  `COINGECKO_API_KEY` (Settings → Secrets and variables → Actions) y en Netlify como variable de entorno
-  con el mismo nombre. Sin clave funciona igual, pero más despacio.
-- **Acciones: Yahoo Finance** (historial) y Nasdaq (capitalización).
-- **Precios en directo (cada minuto):** la función `netlify/functions/precios.mjs` (ruta `/api/precios`)
-  consulta CoinGecko para cripto y Yahoo para acciones (con preapertura y after-hours) y los futuros del
-  S&P 500, Nasdaq 100, Dow Jones y Russell 2000, que cotizan casi 24 horas y dan el pulso del mercado
-  cuando la bolsa está cerrada. Solo funciona en la web publicada en Netlify.
+| Dato | Fuente | Clave |
+|---|---|---|
+| Acciones, velas diarias (10 años) | Nasdaq (api.nasdaq.com) | No |
+| Acciones, velas de 1 hora | Alpaca (feed IEX) | Gratuita: secretos `ALPACA_KEY` y `ALPACA_SECRET` |
+| Cripto, velas diarias y de 1 hora | Binance (data-api.binance.vision) y, si no está, Coinbase Exchange | No |
+| Cripto, precio de referencia y último año de cierres | CoinGecko (manda sobre las demás) | Opcional: `COINGECKO_API_KEY` |
+| Capitalización | Nasdaq (acciones) y CoinGecko (cripto) | No |
+| Macro, VIX, S&P 500, petróleo, cobre | FRED (Reserva Federal de St. Louis) | No |
+| Miedo y codicia | alternative.me (cripto) y CNN (bolsa) | No |
+| Precios en directo | CoinGecko (cripto), Nasdaq (acciones), Yahoo (futuros) | No |
+
+Yahoo Finance queda solo como último recurso (activos que no estén en las fuentes anteriores, velas de 1 hora
+de acciones sin clave de Alpaca, futuros de la Fed y de índices).

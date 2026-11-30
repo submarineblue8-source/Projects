@@ -20,7 +20,9 @@ jobs:
     timeout-minutes: 40
     env:
       PYTHONUNBUFFERED: "1"
-      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}   # opcional: clave Demo gratuita de CoinGecko
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      ALPACA_KEY: ${{ secrets.ALPACA_KEY }}         # opcional: velas de 1 hora de acciones (cuenta gratuita de Alpaca)
+      ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}   # opcional: clave Demo gratuita de CoinGecko
     defaults:
       run:
         working-directory: tradebot
