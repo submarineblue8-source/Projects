@@ -1,17 +1,17 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 46 de 180 con historial propio
+  CoinGecko: 9 monedas añadidas a la caché en esta pasada; 54 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   Sin datos válidos para CCZ
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796060313. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796064884. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796060313. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796064884. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 76 válidos · fuentes {'Yahoo (respaldo)': 76}
   acciones: 100 revisados, 96 válidos · fuentes {'Yahoo (respaldo)': 96}
@@ -23,14 +23,91 @@ $FIGR_HELOC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['FIGR_HELOC-USD']: No data found, symbol may be delisted
   Sin datos válidos para FIGR_HELOC
-Traceback (most recent call last):
-  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 122, in <module>
-    main()
-  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 107, in main
-    print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.", flush=True)
-                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/Projects/Projects/tradebot/bot/data.py", line 117, in download
-    if old is not None and len(old) and old.index[0] < df.index[0]:
-                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "pandas/_libs/tslibs/timestamps.pyx", line 649, in pandas._libs.tslibs.timestamps._Timestamp.__richcmp__
-TypeError: Cannot compare tz-naive and tz-aware timestamps
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 15, 'OKX': 1, 'Kraken': 2}
+$CC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['CC-USD']: No data found, symbol may be delisted
+$EURSAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EURSAFO-USD']: No data found, symbol may be delisted
+  Sin datos válidos para EURSAFO
+$RAIN-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['RAIN-USD']: No data found, symbol may be delisted
+$BTW-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
+  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Coinbase': 1, 'KuCoin': 1, 'Gate': 2}
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'OKX': 4, 'Kraken': 5, 'Coinbase': 2, 'KuCoin': 3, 'Gate': 3}
+$USTB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['USTB-USD']: No data found, symbol may be delisted
+  Sin datos válidos para USTB
+$JAAA-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['JAAA-USD']: No data found, symbol may be delisted
+  Sin datos válidos para JAAA
+$PI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PI-USD']: No data found, symbol may be delisted
+$EUTBL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EUTBL-USD']: No data found, symbol may be delisted
+  Sin datos válidos para EUTBL
+  cripto: 80 revisados, 74 válidos · fuentes {'Binance': 51, 'OKX': 5, 'Kraken': 7, 'Coinbase': 4, 'KuCoin': 4, 'Gate': 3}
+$HASH-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HASH-USD']: No data found, symbol may be delisted
+  Sin datos válidos para HASH
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+$ONYC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['ONYC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para ONYC
+  cripto: 100 revisados, 92 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'KuCoin': 5, 'Gate': 4}
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
+$SAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SAFO-USD']: No data found, symbol may be delisted
+  Sin datos válidos para SAFO
+cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Coinbase': 8, 'KuCoin': 6, 'Gate': 4}
+Descargados 200 activos.
+  Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
+  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 31
+  Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
+Foto del día guardada: 2026-11-30T19.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+
+Reglas con ventaja validada: 7
+Señales activas hoy: 7
+   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto   LUNC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto  PEARL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto     CC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   WLFI                  Caída de más del 15 % en 20 velas Validada          alcista         72     0.533333     0.442445
+acciones    PFE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones  BRK-A Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    PEP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+
+Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
+Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
