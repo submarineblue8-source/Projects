@@ -1,17 +1,17 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 56 de 180 con historial propio
+  CoinGecko: 1 monedas añadidas a la caché en esta pasada; 56 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   Sin datos válidos para CCZ
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796067868. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796074271. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796067868. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796074271. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 76 válidos · fuentes {'Yahoo (respaldo)': 76}
   acciones: 100 revisados, 96 válidos · fuentes {'Yahoo (respaldo)': 96}
@@ -42,11 +42,11 @@ $BTW-USD: No data found, symbol may be delisted
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
   cripto: 40 revisados, 37 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Coinbase': 1, 'KuCoin': 1, 'Gate': 2}
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'KuCoin': 3, 'Gate': 3}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'OKX': 4, 'Kraken': 5, 'Coinbase': 2, 'KuCoin': 3, 'Gate': 3}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -91,28 +91,27 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-cripto: 100 activos · fuentes: {'Binance': 70, 'OKX': 5, 'Kraken': 8, 'Coinbase': 7, 'KuCoin': 6, 'Gate': 4}
+cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Coinbase': 8, 'KuCoin': 6, 'Gate': 4}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 30
+  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 29
   Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
-Foto del día guardada: 2026-11-30T19.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Foto del día guardada: 2026-11-30T21.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 12
+Señales activas hoy: 11
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   RAIN                   Caída de más del 10 % en 5 velas Validada          alcista          4     0.580282     0.475377
-  cripto     CC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    LEO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   WLFI                  Caída de más del 15 % en 20 velas Validada          alcista         72     0.526316     0.442718
-acciones    PEP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    RTX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+  cripto   LUNC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    TRX                           RSI(14) por debajo de 30 Validada          alcista         24     0.529714     0.464592
 acciones     PG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones  BRK-A Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   ORCL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   CSCO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   INTC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    RTX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    ABT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    PEP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    PFE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-  cripto    FLR                           RSI(14) por debajo de 30 Validada          alcista         24     0.530437     0.465135
-  cripto   KITE                           RSI(14) por debajo de 30 Validada          alcista         24     0.530437     0.465135
+acciones    WMB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
