@@ -1,6 +1,8 @@
 [build]
   publish = "public"
   command = "echo 'Cripto Alertas listo'"
+  # Solo publica si cambia Cripto Alertas (los cambios del Radar no gastan créditos aquí)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)tradebot'"
 
 [functions]
   directory = "netlify/functions"
