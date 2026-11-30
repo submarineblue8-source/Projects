@@ -123,6 +123,35 @@ def snapshot(prep, graded, interval):
     return p
 
 
+_MISS = {}
+
+
+def _missing(it, interval):
+    """Velas recientes de un activo que ya no está en la lista, comprobando que es el mismo (precio de la foto ±3 %)."""
+    key = (it["clase"], it["symbol"])
+    if key in _MISS:
+        return _MISS[key]
+    from . import data, sources
+    df = None
+    try:
+        if it["clase"] == "cripto":
+            df, _ = sources.crypto(it["symbol"], interval, None, days=90 if interval == "1d" else 25, min_rows=1)
+        elif interval == "1d":
+            df = sources.nasdaq_daily(it["symbol"], years=0.4)
+        else:
+            df = data._yahoo_one({"ticker": it["symbol"], "symbol": it["symbol"]}, "acciones", "1mo", "1h")
+        if df is not None and len(df):
+            df = df.copy()
+            df.index = pd.to_datetime(df.index, utc=True).tz_convert(None)
+            i = int(df.index.searchsorted(pd.Timestamp(it["fecha_vela"]), side="right")) - 1
+            if i < 0 or abs(float(df["close"].iloc[i]) / float(it["precio"]) - 1) > 0.03:
+                df = None
+    except Exception:
+        df = None
+    _MISS[key] = df
+    return df
+
+
 def evaluate(prep, interval):
     """Comprueba todas las fotos guardadas contra los precios actuales."""
     hd = hist_dir(interval)
@@ -136,6 +165,8 @@ def evaluate(prep, interval):
             continue
         for it in snap.get("items", []):
             d = prep.get(it["clase"], {}).get(it["symbol"])
+            if d is None:  # el activo salió del top 100: se siguen descargando sus velas hasta resolver la predicción
+                d = _missing(it, interval)
             rec = dict(it, foto=snap["fecha"], metodo=snap.get("metodo", "v1"), estado="sin datos")
             if d is not None:
                 idx = int(d.index.searchsorted(pd.Timestamp(it["fecha_vela"]), side="right")) - 1

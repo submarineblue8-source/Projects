@@ -24,7 +24,7 @@ SKIP_CRYPTO = {
     "wbtc", "steth", "wsteth", "weth", "weeth", "cbbtc", "wbeth", "reth", "jitosol", "msol",
     "bnsol", "cbeth", "ezeth", "rseth", "lbtc", "solvbtc", "tbtc", "meth", "xaut", "paxg",
     "buidl", "usdf", "bfusd", "syrupusdc", "usdg", "usdy", "usat", "usdb", "usd0", "usdl", "eurt",
-    "kag", "kau", "xaum", "pyusd", "fdusd", "ousg", "usyc", "bnb-usd", "a7a5", "eure", "gho", "crvusd",
+    "kag", "kau", "xaum", "nvdab", "eurcv", "eurc", "pyusd", "fdusd", "ousg", "usyc", "bnb-usd", "a7a5", "eure", "gho", "crvusd",
 }
 
 
@@ -34,7 +34,11 @@ def _is_stable(c):
     name = (c.get("name") or "").lower()
     hi, lo = c.get("high_24h") or p, c.get("low_24h") or p
     pegged = 0.97 < p < 1.03 and p and (hi - lo) / p < 0.02
-    return pegged or any(w in name for w in ("stable", "usd", "dollar", "euro", "gold", "silver", "treasury", "wrapped", "staked"))
+    eur = 1.0 < p < 1.35 and (hi - lo) / p < 0.01  # monedas estables en euros (EURC, EURCV…)
+    return pegged or eur or any(w in name for w in (
+        "stable", "usd", "dollar", "euro", "eur ", "gold", "silver", "treasury", "wrapped", "staked",
+        # acciones convertidas en token (NVDAB, TSLAX…): no son criptomonedas
+        "xstock", "tokenized", "backed", "bstock", "(ondo", "ondo global", "stock token"))
 
 
 def top_crypto(n=config.N_CRYPTO):

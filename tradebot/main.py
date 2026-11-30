@@ -44,6 +44,16 @@ def analyze(uni, dat, interval, demo=False):
         seg = tracking.evaluate(prep, interval)
         if snap:
             print(f"Foto del día guardada: {snap.name} · seguimiento: {seg}")
+        try:
+            from bot import db
+            db.record_run(interval, graded)
+            rep = db.build_report()
+            db.pack()
+            g = ((rep.get("metodos") or {}).get(tracking.METHOD) or {}).get("global")
+            if g:
+                print(f"¿Rentable? {g['veredicto']} · {g['n']} operaciones en {g['fotos']} fotos · media {g['medio'] * 100:+.2f} % tras costes")
+        except Exception as e:
+            print(f"Base de datos: no se pudo actualizar ({type(e).__name__}: {e})")
     val = graded[graded.nota == "Validada"]
     print(f"\nReglas con ventaja validada: {val[['clase', 'regla']].drop_duplicates().shape[0]}")
     print(f"Señales activas hoy: {len(opps)}")

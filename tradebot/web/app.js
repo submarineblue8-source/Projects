@@ -930,12 +930,39 @@ function verdictCard(a) {
   <p class="xs" style="opacity:.8">Probabilidades del pasado, no una recomendación. Usa siempre un stop y arriesga poco por operación.</p></div>`;
 }
 
+/* ---------- ¿Es rentable? (base de datos) ---------- */
+let RENT;
+async function loadRent() {
+  RENT = 'loading';
+  const got = await Promise.all([RAW.replace('latest.json', 'rentabilidad.json'), 'data/rentabilidad.json'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
+  RENT = got.filter(Boolean).sort((a, b) => (b.generado > a.generado) - (b.generado < a.generado))[0] || null;
+  render();
+}
+function rentCard() {
+  if (RENT === undefined) loadRent();
+  if (!RENT || RENT === 'loading') return '';
+  const M = RENT.metodos && (RENT.metodos.v2 || Object.values(RENT.metodos).pop());
+  if (!M || !M.global) return '';
+  const g = M.global, vcol = g.veredicto === 'Rentable' ? 'var(--up)' : g.veredicto === 'Pierde dinero' ? 'var(--dn)' : 'var(--amber)';
+  let eq = 0; const pts = (M.curva || []).map(([d, v]) => (eq += v, [d, eq]));
+  const curve = pts.length > 1 ? spark(pts.map(p => p[1]), 300, 60) : '';
+  const vc = x => x.veredicto === 'Rentable' ? 'var(--up)' : x.veredicto === 'Pierde dinero' ? 'var(--dn)' : 'var(--muted)';
+  const row = (k, x) => x ? `<div class="li rtr"><span><b>${esc(k)}</b><br><span class="xs" style="color:${vc(x)}">${esc(x.veredicto)}</span><span class="xs muted"> · ${x.fotos} fotos</span></span><span class="num">${x.n}</span><span class="num">${pct(x.aciertos, false, 0)}</span><span class="num ${cls(x.medio)}">${pct(x.medio, true, 2)}</span></div>` : '';
+  const tbl = (title, o, lim) => o ? `<details class="sect"><summary><b>${title}</b><span class="chev">›</span></summary><div class="sectb"><div class="list"><div class="li rtr h"><span></span><span class="num">Nº</span><span class="num">Acierto</span><span class="num">Media</span></div>${Object.entries(o).filter(([, x]) => x).sort((a, b) => b[1].n - a[1].n).slice(0, lim || 50).map(([k, x]) => row(k, x)).join('')}</div></div></details>` : '';
+  return `<div class="card" style="gap:10px"><div class="row between"><b style="font-size:18px">¿Es rentable el algoritmo?</b><b style="color:${vcol}">${esc(g.veredicto)}</b></div>
+  <p class="sm">Si hubieras invertido <b>100 $ en cada predicción</b> (${g.n.toLocaleString(LOC())} operaciones ya cerradas, costes incluidos), el resultado sería <b class="${cls(g.total)}">${g.total >= 0 ? '+' : '−'}${Math.abs(g.total * 100).toLocaleString(LOC(), {maximumFractionDigits: 0})} $</b>: ${pct(g.medio, true, 2)} de media por operación, ${pct(g.aciertos, false, 0)} de aciertos (el bot esperaba ${pct(g.esperado, false, 0)}).</p>
+  ${curve ? `<div>${curve}<div class="xs muted">Ganancia acumulada por día de cierre</div></div>` : ''}
+  <div class="g4 rk"><div class="kpi"><span class="xs muted">Factor de beneficio</span><b class="num">${g.factor != null ? String(g.factor).replace('.', ',') : '–'}</b><span class="xs muted">ganado ÷ perdido</span></div><div class="kpi"><span class="xs muted">Fotos independientes</span><b class="num">${g.fotos}</b><span class="xs muted">hacen falta ≥ 20</span></div><div class="kpi"><span class="xs muted">Mejor / peor</span><b class="num">${pct(g.mejor, true, 1)} / ${pct(g.peor, true, 1)}</b></div><div class="kpi"><span class="xs muted">Estadístico t</span><b class="num">${g.t != null ? String(g.t).replace('.', ',') : '–'}</b><span class="xs muted">&gt; 2 = no es suerte</span></div></div>
+  <p class="xs muted">Las predicciones de una misma foto dependen del mismo movimiento del mercado, por eso la prueba cuenta cada foto como un solo caso. «Rentable» exige al menos 20 fotos y un t mayor que 2. Todo se guarda en una base de datos (SQLite) con cada pasada: activos, señales, oportunidades, reglas y predicciones con su resultado. <a href="https://github.com/submarineblue8-source/Projects/raw/datos/radar.db.gz">Descargar la base de datos</a> · <a href="${RAW.replace('latest.json', 'predicciones.csv')}">predicciones en CSV</a></p>
+  ${tbl('Por temporalidad', {'Velas diarias': (M.intervalo || {})['1d'], 'Velas de 1 hora': (M.intervalo || {})['1h']})}${tbl('Por plazo', M.plazo)}${tbl('Por confianza', M.conf)}${tbl('Por clase', M.clase)}${tbl('Por dirección', {'Largo': (M.dir || {}).L, 'Corto': (M.dir || {}).S})}${tbl('Por señal', M.senal, 40)}</div>`;
+}
 function vTrack() {
   const m = S.tm, CP = m === '1h';
   const tchip = (v, n) => `<button class="chip" data-tm="${v}" aria-pressed="${m === v}">${n}</button>`;
-  const head = `<div class="head"><h1>¿Acierta el bot?</h1><p>${CP ? 'Cada 2 horas se guarda una foto de las conclusiones con velas de 1 hora (plazos de 1 hora a 3 días). Como a tan corto plazo casi ninguna señal cubre los costes, aquí se guardan también las <b>experimentales</b>: las que acertaron más de lo normal en el pasado aunque no lleguen a ganar tras comisiones. Mañana ya se sabe si acertaron.' : 'Cada día se guarda una foto de las conclusiones (largo o corto, plazo y precio de entrada). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.'}</p></div>
+  const head0 = `<div class="head"><h1>¿Acierta el bot?</h1><p>${CP ? 'Cada 2 horas se guarda una foto de las conclusiones con velas de 1 hora (plazos de 1 hora a 3 días). Como a tan corto plazo casi ninguna señal cubre los costes, aquí se guardan también las <b>experimentales</b>: las que acertaron más de lo normal en el pasado aunque no lleguen a ganar tras comisiones. Mañana ya se sabe si acertaron.' : 'Cada día se guarda una foto de las conclusiones (largo o corto, plazo y precio de entrada). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.'}</p></div>
   <div class="chips" role="group" aria-label="Plazo del seguimiento">${tchip('d', 'Diario · 1 día a 1 mes')}${tchip('1h', 'Corto plazo · 1 hora a 3 días')}</div>`;
   if (TRKS[m] === undefined) loadTrack(m);
+  const rc = rentCard(), head = head0 + rc;
   if (TRKS[m] === undefined || TRKS[m] === 'loading') return head + `<div class="empty">Cargando seguimiento…</div>`;
   const TRK = TRKS[m];
   if (!TRK || !TRK.total) return head + `<div class="empty">${CP ? 'Aún no hay predicciones de corto plazo. La primera foto se guarda en la próxima pasada del bot (cada 2 horas) y las de 1 hora se comprueban en la siguiente.' : 'Aún no hay predicciones guardadas. La primera foto se guarda en la próxima ejecución del bot; las de 1 día se comprueban al día siguiente y las de 1 mes, a los 30 días.'}</div>`;

@@ -54,10 +54,25 @@ jobs:
           cache: pip
           cache-dependency-path: tradebot/requirements.txt
       - run: pip install -r requirements.txt
+      - name: Recuperar la base de datos (rama «datos»)
+        run: |
+          mkdir -p data
+          git fetch -q --depth=1 origin datos && git show origin/datos:radar.db.gz > data/radar.db.gz && echo "Base de datos recuperada" || echo "Base de datos nueva"
       - name: Ejecutar el bot
         run: |
           set -o pipefail
           python main.py todo 2>&1 | tee web/data/ultimo_registro.txt
+      - name: Guardar la base de datos (rama «datos»)
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          [ -f data/radar.db.gz ] || exit 0
+          rm -rf /tmp/datos && mkdir -p /tmp/datos && cp data/radar.db.gz /tmp/datos/
+          cd /tmp/datos && git init -q -b datos
+          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com add -A
+          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Base de datos del Radar $(date -u +'%F %H:%M') [skip netlify]"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" datos && echo "Base de datos guardada"
       - name: Guardar las velas para la actualización en vivo
         if: always()
         uses: actions/cache/save@v4
@@ -77,7 +92,7 @@ jobs:
           git config user.email "radar-bot@users.noreply.github.com"
           git add web/data/latest.json web/data/ultimo_registro.txt
           git add web/data/historial web/data/seguimiento.json 2>/dev/null || true
-          git add web/data/historial_1h web/data/seguimiento_1h.json web/data/predicciones.csv 2>/dev/null || true
+          git add web/data/historial_1h web/data/seguimiento_1h.json web/data/predicciones.csv web/data/rentabilidad.json 2>/dev/null || true
           git add data/sentimiento data/coingecko web/data/macro.json 2>/dev/null || true
           git add web/data/latest_1h.json web/data/ultimo_registro_1h.txt 2>/dev/null || true
           git diff --cached --quiet && echo "Sin cambios" && exit 0
