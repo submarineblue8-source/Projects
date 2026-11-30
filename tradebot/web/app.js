@@ -3,6 +3,95 @@ const RAW = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/ma
 const FILE = itv => itv === '1d' ? 'latest.json' : `latest_${itv}.json`;
 const SOURCES = itv => [RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
 const CACHE = {};
+/* ---------- idioma (es / en) ---------- */
+let LANG = (() => { try { const v = localStorage.getItem('radar-lang'); if (v) return v; } catch (e) {} return /^es\b/i.test(navigator.language || 'es') ? 'es' : 'en'; })();
+const LOC = () => 'es-ES';  // la página se genera en español; el traductor convierte números y fechas
+// Traducción: el texto se escribe en español y, en inglés, cada texto visible se traduce con EN (i18n-en.js).
+// Las frases se reconocen aunque cambien los números, los símbolos o los nombres de los activos.
+const NUM_RE = /[+\-−]?\d(?:[\d.,]*\d)?(?:\s?%)?/g;
+const MES = {enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December',
+  ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sept: 'Sep', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec'};
+const MES_RE = /(?<![\p{L}])(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sept|sep|oct|nov|dic)(?![\p{L}])\.?/gu;
+// número en formato español -> inglés: 4,9 % -> 4.9% · 24.311 -> 24,311 · 29/11/2026 -> 11/29/2026 (en fechas se reordena aparte)
+const enNum = v => v.replace(/[.,]/g, c => c === ',' ? '.' : ',').replace(/\s%/, '%');
+let SYM_RE = null;
+function setSyms(list) {
+  const toks = [...new Set(list.filter(x => x && x.length >= 2))].sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  TR_MEMO && TR_MEMO.clear && TR_MEMO.clear();
+  SYM_RE = toks.length ? new RegExp('(?<![\\p{L}\\d])(' + toks.join('|') + ')(?![\\p{L}\\d])', 'gu') : null;
+}
+function tKey(t) {
+  const vals = [];
+  let k = t;
+  if (SYM_RE) k = k.replace(SYM_RE, m => { vals.push(['s', m]); return '\u0001'; });
+  const M_ = [];
+  k = k.replace(MES_RE, (m, w) => { M_.push(MES[w.toLowerCase()] || m); return '\u0003'; });
+  k = k.replace(NUM_RE, m => { vals.push(['n', m]); return '\u0002'; });
+  // los valores se guardan en orden de aparición
+  const order = [];
+  k.replace(/[\u0001\u0002]/g, m => { order.push(m); return m; });
+  let si = 0, ni = 0;
+  const S_ = vals.filter(v => v[0] === 's').map(v => v[1]), N_ = vals.filter(v => v[0] === 'n').map(v => v[1]);
+  return {key: k.replace(/\u0001/g, '{s}').replace(/\u0002/g, '{n}').replace(/\u0003/g, '{m}'), S_, N_, M_};
+}
+const TR_MEMO = new Map();
+function tr(text) {
+  if (LANG !== 'en' || !text || !window.EN) return text;
+  const hit = TR_MEMO.get(text);
+  if (hit !== undefined) return hit;
+  const res = tr0(text);
+  if (TR_MEMO.size > 20000) TR_MEMO.clear();
+  TR_MEMO.set(text, res);
+  return res;
+}
+function tr0(text) {
+  const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0], core = text.trim();
+  if (!core) return text;
+  if (!/[a-záéíóúñ]/i.test(core)) return /\d[.,]\d|\d\s%/.test(core) ? lead + core.replace(NUM_RE, enNum) + trail : text;
+  if (EN[core] != null) return lead + EN[core] + trail;
+  const {key, S_, N_, M_} = tKey(core);
+  let out = EN[key];
+  if (out == null && core.startsWith('· ')) return lead + '· ' + tr(core.slice(2)) + trail;
+  if (out == null && core.includes(' · ')) return lead + core.split(' · ').map(x => tr(x)).join(' · ') + trail;
+  if (out == null && /^Fuente: /.test(core)) return lead + 'Source: ' + tr(core.slice(8)).replace(/ y /g, ' and ') + trail;
+  if (out == null) {
+    if (!/[a-záéíóúñ]{3,}/i.test(core.replace(SYM_RE || /$^/, '').replace(MES_RE, ''))) out = key;  // solo números, símbolos o fechas
+    else return text;
+  }
+  let si = 0, ni = 0, mi = 0;
+  return lead + out.replace(/\{s(\d*)\}|\{n(\d*)\}|\{m(\d*)\}/g, (m, a, b, c) => m[1] === 's' ? (S_[a !== '' ? +a : si++] ?? '')
+    : m[1] === 'n' ? enNum(N_[b !== '' ? +b : ni++] ?? '') : (M_[c !== '' ? +c : mi++] ?? '')) + trail;
+}
+const ATTRS = ['title', 'aria-label', 'placeholder'];
+const TR_DONE = new WeakMap();
+function trNode(root) {
+  if (LANG !== 'en' || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  // cada texto se traduce una sola vez: si ya es el resultado de una traducción, no se toca
+  for (const n of nodes) { if (TR_DONE.get(n) === n.nodeValue) continue; const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; TR_DONE.set(n, v); }
+  if (root.querySelectorAll) for (const el of [root, ...root.querySelectorAll('[title],[aria-label],[placeholder]')]) for (const a of ATTRS) if (el.getAttribute && el.hasAttribute(a)) {
+    const cur = el.getAttribute(a), done = TR_DONE.get(el) || {};
+    if (done[a] === cur) continue;
+    const v = tr(cur); if (v !== cur) el.setAttribute(a, v); done[a] = v; TR_DONE.set(el, done); }
+}
+let TR_BUSY = false;
+const trObs = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms => {
+  if (LANG !== 'en' || TR_BUSY) return;
+  TR_BUSY = true;
+  try { for (const m of ms) { if (m.type === 'characterData') trNode(m.target.parentNode); else m.addedNodes.forEach(n => n.nodeType === 1 ? trNode(n) : n.nodeType === 3 && n.parentNode && trNode(n.parentNode)); } }
+  finally { TR_BUSY = false; }
+}) : null;
+function setLang(l) {
+  LANG = l; try { localStorage.setItem('radar-lang', l); } catch (e) {}
+  document.documentElement.lang = l;
+  document.title = l === 'en' ? 'Radar · Market probabilities' : 'Radar · Probabilidades de mercado';
+  render();
+  const lb = document.getElementById('lang'); if (lb) lb.textContent = l === 'en' ? 'ES' : 'EN';
+}
+if (trObs && typeof document !== 'undefined' && document.body) trObs.observe(document.body, {childList: true, subtree: true, characterData: true});
+
 const TRKS = {};
 async function loadTrack(m) {
   const f = m === '1h' ? 'seguimiento_1h.json' : 'seguimiento.json';
@@ -16,7 +105,7 @@ let LOADING = false;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0 ? '+' : '') + (x * 100).toFixed(d).replace('.', ',') + ' %';
-const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString('es-ES', {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString('es-ES', {maximumFractionDigits: 2}) : x.toLocaleString('es-ES', {maximumSignificantDigits: 4});
+const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
 const TABS = [['opps', 'Oportunidades'], ['rank', 'Ranking'], ['market', 'Mercado'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
@@ -48,8 +137,10 @@ async function fetchItv(itv) {
       list.forEach((a, k) => a.rank = k + 1);
     }
   }
+  if (X) setSyms([...X.assets.map(a => a.symbol), ...X.assets.map(a => a.name), ...(SYM_LIST || [])]);
   return X;
 }
+let SYM_LIST = [];
 async function ensureItv(itv) {
   if (CACHE[itv] !== undefined) return;
   CACHE[itv] = 'loading';
@@ -93,7 +184,7 @@ function band(o, isAbs) {
 }
 const pbar = (lab, v, base, c = '') => `<div class="pb"><span class="muted">${lab}</span><div class="t"><i class="${base ? 'base' : c}" style="width:${(v || 0) * 100}%"></i></div><span class="v mono">${pct(v, false, 0)}</span></div>`;
 const asset = (c, s) => D.assets.find(a => a.clase === c && a.symbol === s);
-const nf = (x, d = 1) => x == null || isNaN(x) ? '–' : Number(x).toLocaleString('es-ES', {maximumFractionDigits: d});
+const nf = (x, d = 1) => x == null || isNaN(x) ? '–' : Number(x).toLocaleString(LOC(), {maximumFractionDigits: d});
 const pos = (i, k = 'sma200') => i.close == null || i[k] == null ? '' : ` · precio ${i.close > i[k] ? 'sobre' : 'bajo'} la ${k.toUpperCase()}`;
 const streakTxt = i => i.streak == null ? '–' : i.streak === 0 ? 'Última vela sin cambio' : `Racha actual: ${Math.abs(i.streak)} vela${Math.abs(i.streak) > 1 ? 's' : ''} ${i.streak > 0 ? 'verde' : 'roja'}${Math.abs(i.streak) > 1 ? 's' : ''} seguida${Math.abs(i.streak) > 1 ? 's' : ''}`;
 const NOW = {
@@ -256,8 +347,8 @@ function sentCard() {
   const cell = (title, val, sub, col, pctv, src) => `<div class="kpi" style="gap:6px"><span class="muted xs">${title}</span><b style="color:${col}">${val}</b>${pctv != null ? `<div class="fgbar"><i style="left:${Math.max(0, Math.min(100, pctv))}%"></i></div>` : ''}<span class="xs muted">${sub}</span>${src ? `<span class="xs muted" style="opacity:.75">${src}</span>` : ''}</div>`;
   const cells = [];
   const fc = M.fng_cripto, fa = M.fng_acciones, vx = M.vix, am = M.amplitud || {};
-  if (inCls('cripto') && fc) cells.push(cell('Miedo y codicia · cripto', Math.round(fc.valor), fc.etiqueta, fgCol(fc.valor), fc.valor, `alternative.me · ${new Date(fc.fecha).toLocaleDateString('es-ES')}`));
-  if (inCls('acciones') && fa) cells.push(cell('Miedo y codicia · bolsa', Math.round(fa.valor), fa.etiqueta, fgCol(fa.valor), fa.valor, `CNN · ${new Date(fa.fecha).toLocaleDateString('es-ES')}`));
+  if (inCls('cripto') && fc) cells.push(cell('Miedo y codicia · cripto', Math.round(fc.valor), fc.etiqueta, fgCol(fc.valor), fc.valor, `alternative.me · ${new Date(fc.fecha).toLocaleDateString(LOC())}`));
+  if (inCls('acciones') && fa) cells.push(cell('Miedo y codicia · bolsa', Math.round(fa.valor), fa.etiqueta, fgCol(fa.valor), fa.valor, `CNN · ${new Date(fa.fecha).toLocaleDateString(LOC())}`));
   if (vx) cells.push(cell('VIX · miedo en la bolsa', nf(vx.valor, 1), vx.valor > 30 ? 'Pánico' : vx.valor > 20 ? 'Nervios' : vx.valor < 13 ? 'Complacencia' : 'Calma', vx.valor > 30 ? 'var(--dn)' : vx.valor > 20 ? 'var(--orange)' : 'var(--up)', Math.min(100, vx.valor / 50 * 100), 'Cboe vía Yahoo'));
   for (const c of ['acciones', 'cripto']) { const b = am[c]; if (inCls(c) && b && b.valor != null) cells.push(cell(`Sobre su media de 200 · ${CLS[c].toLowerCase()}`, pct(b.valor, false, 0), b.valor < .15 ? 'Capitulación' : b.valor < .35 ? 'Mayoría bajista' : b.valor > .9 ? 'Euforia' : b.valor > .65 ? 'Mayoría alcista' : 'Mixto', fgCol(b.valor * 100), b.valor * 100, 'del top 100')); }
   if (!cells.length) return '';
@@ -340,7 +431,7 @@ const ptsTag = p => `<span class="mpt ${p > 0 ? 'up' : p < 0 ? 'dn' : 'nt'}">${p
 const regCol = r => r === 'a favor' ? 'var(--up)' : r === 'en contra' ? 'var(--dn)' : 'var(--amber)';
 const fmtV = (v, u, d = 2) => v == null ? '–' : u === '%' ? pct(v, true, 1) : nf(v, d) + (u ? ' ' + u : '');
 const bn = v => v == null ? '–' : (Math.abs(v) >= 1000 ? nf(v / 1000, 2) + ' bill. $' : nf(v, 0) + ' mil M$');
-const fdate = d => d ? new Date(d).toLocaleDateString('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const fdate = d => d ? new Date(d).toLocaleDateString(LOC(), {day: 'numeric', month: 'short', year: 'numeric'}) : '';
 const mv = n => { const a = Math.abs(n), w = a === 1 ? (n > 0 ? 'subida' : 'bajada') : (n > 0 ? 'subidas' : 'bajadas'); return n === 0 ? 'sin cambios' : `${nf(a, 1)} ${w}`; };
 function scoreGauge(sc, max) {
   const t = Math.max(-1, Math.min(1, sc / Math.max(4, max * .6))), ang = Math.PI * (1 - (t + 1) / 2);
@@ -426,7 +517,7 @@ function vMacro() {
     <table class="mini"><tr><th style="text-align:left">Situación</th><th>Sube</th><th>Media</th><th>Peor</th><th title="Meses · periodos independientes aproximados">Casos</th></tr>
     ${H[a].filas.filter(r => r.plazo === S.mh).map(r => `<tr><td style="font-family:Geist,sans-serif;text-align:left">${esc(r.grupo)}</td><td class="${r.sube > r.normal_sube + .05 ? 'up' : r.sube < r.normal_sube - .05 ? 'dn' : ''}">${pct(r.sube, false, 0)}</td><td class="${cls(r.media)}">${pct(r.media, true, 1)}</td><td class="dn">${pct(r.peor, true, 0)}</td><td>${r.n} · ~${r.independientes}</td></tr>`).join('')}</table></div>`).join('')}</div>
   <p class="xs muted">Lo que dicen los estudios: el S&P 500 subió de media en el año siguiente a la primera bajada de tipos, pero cuando hubo recesión cayó (Ned Davis Research, Carson Group, Goldman Sachs). Las correcciones del 10–20 % tardaron de media unos 8 meses en recuperarse (Invesco). Ninguna combinación garantiza no perder: en 2008 la Fed bajaba tipos y la bolsa siguió cayendo meses.</p></div>`;
-  return h + `<p class="sm muted">Datos: FRED (Reserva Federal de St. Louis), Yahoo Finance, CME (futuros de fondos federales)${F.kalshi ? ' y Kalshi' : ''}. Actualizado ${new Date(M.actualizado).toLocaleString('es-ES', {dateStyle: 'medium', timeStyle: 'short'})}.</p>`;
+  return h + `<p class="sm muted">Datos: FRED (Reserva Federal de St. Louis), Yahoo Finance, CME (futuros de fondos federales)${F.kalshi ? ' y Kalshi' : ''}. Actualizado ${new Date(M.actualizado).toLocaleString(LOC(), {dateStyle: 'medium', timeStyle: 'short'})}.</p>`;
 }
 
 /* ---------- divergencias por temporalidad ---------- */
@@ -465,7 +556,7 @@ function vDiv(head) {
   const cell = on => `<span class="dvc ${on ? (L ? 'on-up' : 'on-dn') : ''}">${on ? (L ? '↑' : '↓') : '·'}</span>`;
   h += `<div class="list"><div class="li h dvrow" aria-hidden="true"><span>Activo</span>${TF.map(t => `<span class="num">${t[0]}</span>`).join('')}<span class="num">Coinciden</span></div>
   ${list.slice(0, 120).map(({a, tf, n}) => `<button class="li dvrow" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><b>${esc(a.symbol)}</b><br><span class="xs muted">${CLS[a.clase]}</span></span>${TF.map(t => `<span class="num">${cell(tf[t[0]])}</span>`).join('')}<span class="num"><b style="color:${n >= 2 ? (L ? 'var(--up)' : 'var(--dn)') : 'inherit'}">${n}/4</b></span></button>`).join('')}</div>`;
-  return h + `<p class="sm muted">Divergencia ${L ? 'alcista: el precio marca un mínimo más bajo y el RSI o el MACD uno más alto' : 'bajista: el precio marca un máximo más alto y el RSI o el MACD uno más bajo'}. 1 h = señal en las últimas 6 horas; 4 h = en las últimas 8 horas; 12 h = en el último día; 1 d = en la última vela diaria. Las velas de 4 y 12 horas se construyen con las de 1 hora y solo cuentan cuando han cerrado. Datos de 1 hora del ${new Date(XH.meta.generated).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'})}.</p>`;
+  return h + `<p class="sm muted">Divergencia ${L ? 'alcista: el precio marca un mínimo más bajo y el RSI o el MACD uno más alto' : 'bajista: el precio marca un máximo más alto y el RSI o el MACD uno más bajo'}. 1 h = señal en las últimas 6 horas; 4 h = en las últimas 8 horas; 12 h = en el último día; 1 d = en la última vela diaria. Las velas de 4 y 12 horas se construyen con las de 1 hora y solo cuentan cuando han cerrado. Datos de 1 hora del ${new Date(XH.meta.generated).toLocaleString(LOC(), {dateStyle: 'short', timeStyle: 'short'})}.</p>`;
 }
 
 /* ---------- views ---------- */
@@ -490,7 +581,7 @@ function vOpps() {
       ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida, false, up ? 'c-up' : 'c-dn')}${pbar('Normal', o.prob_normal, true)}</div>`}
       <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} en ${HL(o.clase, o.horizonte)} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
       ${o.extra.length ? `<p class="sm"><b>+${o.extra.length} señal${o.extra.length > 1 ? 'es' : ''} más:</b> <span class="muted">${esc(o.extra.slice(0, 3).map(x => x.senal).join(' · '))}${o.extra.length > 3 ? '…' : ''}</span></p>` : ''}
-      <p class="sm muted">${o.casos.toLocaleString('es-ES')} casos históricos${(() => { const r = (D.byRule[o.clase + '|' + o.regla] || []).find(x => x.h === o.horizonte); return r && r.nef_ALL ? ` en ${Math.round(r.nef_ALL).toLocaleString('es-ES')} periodos independientes` : ''; })()}${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
+      <p class="sm muted">${o.casos.toLocaleString(LOC())} casos históricos${(() => { const r = (D.byRule[o.clase + '|' + o.regla] || []).find(x => x.h === o.horizonte); return r && r.nef_ALL ? ` en ${Math.round(r.nef_ALL).toLocaleString(LOC())} periodos independientes` : ''; })()}${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
     </button>`;
   }).join('')}</div>`;
 }
@@ -578,7 +669,7 @@ function verdictCard(a) {
   const L = v.d === 'L', b = v.b, p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
   return `<div class="verdict ${L ? 'l' : 's'}"><span class="xs" style="opacity:.85;font-weight:600;letter-spacing:.02em">CONCLUSIÓN DEL ANÁLISIS</span>
   <div class="vtop"><span class="vbig">${L ? '↑ LARGO' : '↓ CORTO'}</span><span class="vtags"><span class="vt">⏱ ${HL(c, b.h)}</span><span class="vt">Confianza ${v.conf.toLowerCase()}</span></span></div>
-  <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Tras su señal principal, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal${b.nef_ALL ? ` (${Math.round(b.nef_ALL).toLocaleString('es-ES')} periodos independientes)` : ''}. Variación habitual del precio: de ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
+  <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Tras su señal principal, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal${b.nef_ALL ? ` (${Math.round(b.nef_ALL).toLocaleString(LOC())} periodos independientes)` : ''}. Variación habitual del precio: de ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
   <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${v.t.fav.slice(0, 3).map(x => esc(x.info.name) + (isContra(x) ? ' <span class="ctr">⟲ a contracorriente</span>' : '')).join(' · ')}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
   ${v.t.fav.some(isContra) ? `<p class="xs" style="opacity:.92">⟲ <b>A contracorriente:</b> la señal ${L ? 'es bajista' : 'es alcista'} en teoría, pero en los datos el precio hizo lo contrario después (${L ? 'rebotó' : 'corrigió'}). Por eso ${L ? 'compra' : 'vende'} cuando el gráfico ${L ? 'parece malo' : 'parece bueno'}.</p>` : ''}
   ${macroLine(L)}
@@ -601,8 +692,8 @@ function vTrack() {
   const esp = res.length ? res.reduce((a, p) => a + (p.prob || 0), 0) / res.length : null;
   const rm = res.length ? res.reduce((a, p) => a + p.rend_op, 0) / res.length : null;
   const kpi = (lab, val, sub, col) => `<div class="kpi"><span class="muted xs">${lab}</span><b style="color:${col || 'var(--ink)'}">${val}</b><span class="xs muted">${sub || '&nbsp;'}</span></div>`;
-  let h = head + `<div class="g2 g4">${kpi('Predicciones guardadas', preds.length.toLocaleString('es-ES'), `${TRK.fotos.length} foto${TRK.fotos.length > 1 ? 's' : ''} desde el ${new Date(TRK.fotos[0].length > 10 ? TRK.fotos[0] + ':00Z' : TRK.fotos[0]).toLocaleDateString('es-ES')}`)}
-  ${kpi('Ya comprobadas', res.length.toLocaleString('es-ES'), `${pend.length} pendientes`)}
+  let h = head + `<div class="g2 g4">${kpi('Predicciones guardadas', preds.length.toLocaleString(LOC()), `${TRK.fotos.length} foto${TRK.fotos.length > 1 ? 's' : ''} desde el ${new Date(TRK.fotos[0].length > 10 ? TRK.fotos[0] + ':00Z' : TRK.fotos[0]).toLocaleDateString(LOC())}`)}
+  ${kpi('Ya comprobadas', res.length.toLocaleString(LOC()), `${pend.length} pendientes`)}
   ${kpi('Aciertos reales', hit == null ? '–' : pct(hit, false, 0), esp == null ? 'aún sin comprobar' : `el bot esperaba ${pct(esp, false, 0)}`, hit == null ? '' : hit >= esp ? 'var(--up)' : 'var(--dn)')}
   ${kpi('Resultado medio por operación', rm == null ? '–' : pct(rm, true, 2), 'después de costes', rm == null ? '' : rm >= 0 ? 'var(--up)' : 'var(--dn)')}</div>`;
   if (res.length) {
@@ -612,7 +703,7 @@ function vTrack() {
     h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por confianza')}${grp('dir', 'Largos y cortos')}${new Set(allRes.map(p => p.metodo)).size > 1 ? grp('metodo', 'Método anterior frente al actual', allRes) : ''}</div>`;
   } else h += `<div class="banner" style="background:var(--bluebg);color:var(--blue)"><p>Todavía no se ha cumplido el plazo de ninguna predicción. ${CP ? 'Las de 1 hora se comprueban en la siguiente pasada del bot.' : 'Las primeras comprobaciones llegan al día siguiente de la primera foto.'}</p></div>`;
   const row = p => { const L = p.dir === 'L', r = p.rend_op;
-    return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.fecha_vela).toLocaleString('es-ES', CP ? {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'} : {day: 'numeric', month: 'short'})} · ${p.conf === 'Experimental' ? '<span class="tag" style="padding:0 6px">exp.</span> ' : ''}${esc(p.senal)}</span></span>
+    return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.fecha_vela).toLocaleString(LOC(), CP ? {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'} : {day: 'numeric', month: 'short'})} · ${p.conf === 'Experimental' ? '<span class="tag" style="padding:0 6px">exp.</span> ' : ''}${esc(p.senal)}</span></span>
       <span>${vpill({d: p.dir})}<br><span class="xs muted">⏱ ${esc(p.plazo)}</span></span>
       <span class="num">${p.estado === 'resuelta' ? `<span class="${p.acierto ? 'up' : 'dn'}" style="font-weight:700">${p.acierto ? '✓ Acierto' : '✗ Fallo'}</span>` : `<span class="xs muted">${p.velas_pasadas}/${p.velas_total} velas</span>`}<br><span class="${r >= 0 ? 'up' : 'dn'}">${pct(r, true, 1)}</span></span></button>`; };
   if (pend.length) h += `<div class="sec"><h2>En curso (${pend.length})</h2><p class="sm muted">Resultado provisional si cerraras hoy, ya con costes.</p><div class="list">${pend.slice().sort((a, b) => (b.velas_pasadas / b.velas_total) - (a.velas_pasadas / a.velas_total)).slice(0, 60).map(row).join('')}</div></div>`;
@@ -668,7 +759,7 @@ function vStreaks() {
   const parts = Object.entries(D.streaks).filter(([c]) => inCls(c));
   return `<div class="head"><h1>${S.itv === '1h' ? '¿Tras varias horas en rojo viene una verde?' : '¿Tras varios días en rojo viene uno verde?'}</h1><p>Probabilidad de que la siguiente vela sea verde según la racha anterior, medida en todos los activos. La línea negra marca la probabilidad normal; verde si la supera y rojo si queda por debajo (escala ampliada ±12 puntos): si la barra no se aleja claramente de ella, la racha no da ventaja.</p></div>
   ${parts.map(([c, t]) => `<div style="display:flex;flex-direction:column;gap:12px"><div class="row between"><h2>${CLS[c]}</h2><span class="sm muted">Normal: <span class="mono">${pct(t.base, false, 1)}</span> verdes</span></div>
-  <div class="list">${t.rows.map(r => `<div class="st"><span>${r.n}${r.mas ? ' o más' : ''} ${r.n === 1 && !r.mas ? r.tipo.slice(0, -1) : r.tipo}</span><div class="t" role="img" aria-label="${pct(r.prob)} frente a ${pct(t.base)}"><i class="${r.prob > t.base + .005 ? 'g' : r.prob < t.base - .005 ? 'r' : 'n'}" style="width:${Z(r.prob, t.base)}%"></i><u style="left:${Z(t.base, t.base)}%;background:var(--ink)"></u></div><span class="num">${pct(r.prob, false, 1)}</span><span class="num hm sm muted">${r.casos.toLocaleString('es-ES')}</span></div>`).join('')}</div></div>`).join('')}
+  <div class="list">${t.rows.map(r => `<div class="st"><span>${r.n}${r.mas ? ' o más' : ''} ${r.n === 1 && !r.mas ? r.tipo.slice(0, -1) : r.tipo}</span><div class="t" role="img" aria-label="${pct(r.prob)} frente a ${pct(t.base)}"><i class="${r.prob > t.base + .005 ? 'g' : r.prob < t.base - .005 ? 'r' : 'n'}" style="width:${Z(r.prob, t.base)}%"></i><u style="left:${Z(t.base, t.base)}%;background:var(--ink)"></u></div><span class="num">${pct(r.prob, false, 1)}</span><span class="num hm sm muted">${r.casos.toLocaleString(LOC())}</span></div>`).join('')}</div></div>`).join('')}
   <p class="sm muted">Velas ${S.itv === '1h' ? 'de 1 hora: cada vela roja es una hora en negativo (por ejemplo, «1 roja» = los últimos 60 minutos en rojo)' : 'diarias'}. Para velas de 5 minutos usa en tu ordenador: <span class="mono">python main.py rachas BTC-USD --intervalo 5m</span></p>`;
 }
 
@@ -687,9 +778,9 @@ function vRules() {
     const info = D.info[best.regla], isAbs = info.metric === 'abs';
     return `<div class="card rule"><div class="row between wrapr"><span class="row" style="gap:6px">${famTag(info.family)}<span class="tag">${CLS[best.clase]}</span></span><span class="tag ${esc(best.nota)}">${esc(best.nota)}</span></div>
     <h2>${esc(info.name)}</h2><p class="sm muted">${esc(info.why)}</p>
-    <div class="kv"><div><span>Los datos dicen</span><b style="font-family:Geist,system-ui,sans-serif">${esc(best.direccion)}</b></div><div><span>${isAbs ? 'Movimiento medio' : 'Prob. de subida'}</span><b>${isAbs ? pct(best.mean_OOS) : pct(best.win_OOS, false, 0)}</b></div><div><span>${isAbs ? 'Casos' : 'Normal'}</span><b>${isAbs ? (best.n_ALL || 0).toLocaleString('es-ES') : pct(best.base_win_OOS, false, 0)}</b></div></div>
+    <div class="kv"><div><span>Los datos dicen</span><b style="font-family:Geist,system-ui,sans-serif">${esc(best.direccion)}</b></div><div><span>${isAbs ? 'Movimiento medio' : 'Prob. de subida'}</span><b>${isAbs ? pct(best.mean_OOS) : pct(best.win_OOS, false, 0)}</b></div><div><span>${isAbs ? 'Casos' : 'Normal'}</span><b>${isAbs ? (best.n_ALL || 0).toLocaleString(LOC()) : pct(best.base_win_OOS, false, 0)}</b></div></div>
     <details><summary>Ver por horizonte y fuente ›</summary><table class="mini"><tr><th>Plazo</th><th>Nota</th><th>${isAbs ? 'Mov.' : 'Prob.'}</th><th>Medio</th><th>Neto</th><th>Casos</th><th title="Casos simultáneos en varios activos cuentan como uno">Periodos</th></tr>
-    ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td style="font-family:Geist,sans-serif">${HL(r.clase, r.h)}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString('es-ES')}</td><td>${r.nef_ALL == null ? '–' : Math.round(r.nef_ALL).toLocaleString('es-ES')}</td></tr>`).join('')}</table>
+    ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td style="font-family:Geist,sans-serif">${HL(r.clase, r.h)}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString(LOC())}</td><td>${r.nef_ALL == null ? '–' : Math.round(r.nef_ALL).toLocaleString(LOC())}</td></tr>`).join('')}</table>
     <p class="sm muted" style="margin-top:8px">Fuente: ${esc(info.source)}</p></details></div>`;
   }).join('')}</div>`;
 }
@@ -703,7 +794,7 @@ function vDrawer() {
     rows.sort((x, y) => order[x.nota] - order[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0));
     const b = rows[0], isAbs = info.metric === 'abs';
     return `<div class="card" style="gap:10px"><div>${famTag(info.family)}</div><div class="row between wrapr"><b>${esc(info.name)}</b>${b ? `<span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ''}</div><p class="sm muted">${esc(info.why)}</p>
-    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Subió tras la señal', b.win_OOS)}${pbar('Subida normal', b.base_win_OOS, true)}</div><span class="sm muted">En ${HL(c, b.h)} · los datos dicen: <b>${b.direccion === 'alcista' ? '↑ sube' : '↓ baja'}</b>${(info.expect === 'sube') !== (b.direccion === 'alcista') ? ' <span class="ctr">⟲ al revés de la teoría</span>' : ''}${b.nef_ALL ? ` · ${Math.round(b.nef_ALL).toLocaleString('es-ES')} periodos independientes` : ''}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
+    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Subió tras la señal', b.win_OOS)}${pbar('Subida normal', b.base_win_OOS, true)}</div><span class="sm muted">En ${HL(c, b.h)} · los datos dicen: <b>${b.direccion === 'alcista' ? '↑ sube' : '↓ baja'}</b>${(info.expect === 'sube') !== (b.direccion === 'alcista') ? ' <span class="ctr">⟲ al revés de la teoría</span>' : ''}${b.nef_ALL ? ` · ${Math.round(b.nef_ALL).toLocaleString(LOC())} periodos independientes` : ''}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
     ${b && isAbs ? `<span class="sm muted">En ${HL(c, b.h)} · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
@@ -732,12 +823,14 @@ function render() {
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   const lvEl = $('#live'); if (lvEl) lvEl.innerHTML = liveStrip();
+  if (LANG === 'en' && !trObs) trNode(document.body);
   document.body.style.overflow = S.asset ? 'hidden' : '';
   const g = new Date(D.meta.generated);
-  $('#stamp').textContent = `Actualizado el ${g.toLocaleString('es-ES', {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos`;
+  $('#stamp').textContent = `Actualizado el ${g.toLocaleString(LOC(), {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos`;
 }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('#lang')) return setLang(LANG === 'en' ? 'es' : 'en');
   const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-dv],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
