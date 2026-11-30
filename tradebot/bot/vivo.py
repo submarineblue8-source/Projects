@@ -76,18 +76,8 @@ def _recent_stock_hourly(item):
 def _recent(cls, item, interval, cg_price):
     days = RECENT_DAYS[interval]
     if cls == "cripto":
-        for fn in (sources.binance, sources.coinbase):
-            try:
-                df = fn(item["symbol"], interval, days)
-            except Exception:
-                df = None
-            if df is None or not len(df):
-                continue
-            ref = cg_price or item.get("ref_price")
-            if ref and abs(float(df["close"].iloc[-1]) / float(ref) - 1) > 0.05:
-                continue
-            return df
-        return None
+        df, _ = sources.crypto(item["symbol"], interval, cg_price or item.get("ref_price"), days=days, min_rows=1)
+        return df
     if interval == "1h":
         return _recent_stock_hourly(item)
     return sources.nasdaq_daily(item["ticker"], years=days / 365.25)

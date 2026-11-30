@@ -207,12 +207,20 @@ def coinbase(symbol, interval="1d", days=3650):
     return _clean(df)
 
 
-def crypto(symbol, interval, ref=None, days=None):
-    """Binance y, si no, Coinbase. Se descarta si el precio no coincide con CoinGecko (±5 %)."""
+def crypto(symbol, interval, ref=None, days=None, min_rows=60):
+    """Binance, Coinbase y, si ninguno tiene la moneda, otros exchanges reconocidos (ver bot/exchanges.py).
+
+    Se descarta una fuente si sus velas no están al día (par retirado: p. ej. XMR dejó Binance en 2024)
+    o si su precio no coincide con CoinGecko (±5 %: otra moneda con el mismo código).
+    """
+    from . import exchanges
     days = days or (3650 if interval == "1d" else 730)
-    for name, fn in (("Binance", binance), ("Coinbase", coinbase)):
-        df = fn(symbol, interval, days)
-        if df is None or len(df) < 60:
+    for name, fn in [("Binance", binance), ("Coinbase", coinbase)] + exchanges.ALL:
+        try:
+            df = fn(symbol, interval, days)
+        except Exception:
+            df = None
+        if df is None or len(df) < min_rows or not exchanges.fresh(df, interval):
             continue
         if ref and abs(float(df["close"].iloc[-1]) / float(ref) - 1) > 0.05:
             continue  # otra moneda con el mismo código o par poco líquido

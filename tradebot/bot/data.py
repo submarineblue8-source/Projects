@@ -110,6 +110,16 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
                     df, src = sources.alpaca_hourly(item["ticker"]), "Alpaca"
             else:
                 df, src = sources.crypto(item["symbol"], interval, item.get("ref_price"))
+                if src and src not in ("Binance", "Coinbase"):
+                    # Exchanges con poco historial (Kraken: 720 velas): los años anteriores salen de Yahoo,
+                    # y todo lo que tiene el exchange manda sobre Yahoo.
+                    old = _yahoo_one(item, cls, period, interval)
+                    if old is not None and len(old) and old.index[0] < df.index[0]:
+                        old = old.copy()
+                        old.index = pd.to_datetime(old.index, utc=True).tz_convert(None)
+                        old = old[old.index < df.index[0]]
+                        df = pd.concat([old[["open", "high", "low", "close", "volume"]], df]).sort_index()
+                        src = f"{src} + Yahoo (años anteriores)"
                 if interval == "1d" and item.get("cg_id"):
                     try:
                         cg = coingecko.cached_daily(item)
@@ -137,6 +147,9 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     import json
     (config.DATA_DIR / "universo.json").write_text(json.dumps(universe, indent=1, ensure_ascii=False))
+    # la fuente depende de la temporalidad (acciones: Nasdaq en diario, Yahoo/Alpaca en 1 hora)
+    (config.DATA_DIR / f"fuentes_{interval}.json").write_text(json.dumps(
+        {cls: {x["symbol"]: x.get("fuente") for x in items} for cls, items in universe.items()}, ensure_ascii=False))
     return ok
 
 

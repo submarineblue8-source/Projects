@@ -702,7 +702,8 @@ async function loadBars(a, tf, n) {
   const hit = CCACHE.get(k);
   const ttl = tf === '15m' || tf === '1h' ? 60e3 : 600e3;
   if (!n && hit && Date.now() - hit.t < ttl) return hit;
-  const r = await fetch(`/api/velas?c=${a.clase}&s=${encodeURIComponent(apiSym(a))}&tf=${tf}${n ? '&n=' + n : ''}`, {cache: 'no-store'});
+  const ref = a.clase === 'cripto' ? curPrice(a) : null;  // para descartar otra moneda con el mismo código o un par retirado
+  const r = await fetch(`/api/velas?c=${a.clase}&s=${encodeURIComponent(apiSym(a))}&tf=${tf}${n ? '&n=' + n : ''}${ref > 0 ? '&p=' + (+ref).toPrecision(3) : ''}`, {cache: 'no-store'});
   if (!r.ok) throw new Error('velas');
   const js = await r.json();
   if (!js.bars || !js.bars.length) throw new Error('vacío');

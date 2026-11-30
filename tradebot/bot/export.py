@@ -151,6 +151,10 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
     names = {cls: {x["symbol"]: x.get("name") or x["symbol"] for x in items} for cls, items in universe.items()}
     caps = {cls: {x["symbol"]: x.get("market_cap") or 0 for x in items} for cls, items in universe.items()}
     srcs = {cls: {x["symbol"]: x.get("fuente") for x in items} for cls, items in universe.items()}
+    try:
+        srcs = json.loads((config.DATA_DIR / f"fuentes_{interval}.json").read_text()) | {}
+    except Exception:
+        pass
     ids = {cls: {x["symbol"]: (x.get("cg_id") if cls == "cripto" else x.get("ticker")) for x in items}
            for cls, items in universe.items()}
     assets = []

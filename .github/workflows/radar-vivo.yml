@@ -40,6 +40,7 @@ jobs:
             tradebot/data/1h
             tradebot/data/universo.json
             tradebot/data/graded_*.pkl
+            tradebot/data/fuentes_*.json
           key: radar-data-${{ github.run_id }}
           restore-keys: radar-data-
       - uses: actions/setup-python@v5

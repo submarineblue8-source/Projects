@@ -1,5 +1,7 @@
 // Velas para la gráfica de cada activo: /api/velas?c=cripto|acciones&s=SIMBOLO&tf=15m|1h|1d|1w|1M[&n=3]
-// - Cripto: Binance (data-api.binance.vision, sin clave) y, si no tiene la moneda, Coinbase Exchange.
+// - Cripto: Binance (data-api.binance.vision, sin clave), Coinbase y, para las monedas que no están en ellos
+//   (XMR, LEO, OKB, KCS, GT, BGB, KAS…), OKX, Kraken, KuCoin, Gate, MEXC, Bitfinex, HTX o Bitget.
+//   Se descarta una fuente con velas antiguas (par retirado) o con un precio distinto al de CoinGecko (p=).
 // - Acciones: Nasdaq para diario (5 años), semanal y mensual; Yahoo para 15 min y 1 hora.
 // n = solo las últimas n velas (para actualizar en tiempo real sin volver a bajar todo).
 // Respuesta: {tf, src, bars: [[tiempo_ms, apertura, máximo, mínimo, cierre, volumen], ...]}
@@ -110,6 +112,79 @@ function aggregate(bars, tf) {
   return [...out.values()];
 }
 
+// ---------- exchanges de respaldo (velas ascendentes [ms, o, h, l, c, v]) ----------
+const asc = rows => dedupe(rows.map(r => r.map(Number)).filter(r => r.slice(1, 5).every(x => x > 0)));
+const X = {
+  async OKX(s, tf) {
+    const bar = {'15m': '15m', '1h': '1H', '1d': '1Dutc'}[tf];
+    let after = '', out = [];
+    for (let i = 0; i < 10 && out.length < LIMIT[tf]; i++) {
+      const js = await j(`https://www.okx.com/api/v5/market/history-candles?instId=${s}-USDT&bar=${bar}&limit=100${after ? '&after=' + after : ''}`);
+      const d = js?.data || []; if (!d.length) break;
+      out = out.concat(d.map(r => r.slice(0, 6))); after = d.at(-1)[0];
+      if (d.length < 100) break;
+    }
+    return asc(out);
+  },
+  async Kraken(s, tf) {
+    const iv = {'15m': 15, '1h': 60, '1d': 1440}[tf];
+    for (const pair of [`${s}USD`, `X${s}ZUSD`]) {
+      try {
+        const res = (await j(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=${iv}`))?.result || {};
+        const k = Object.keys(res).find(x => x !== 'last');
+        if (k) return asc(res[k].map(r => [r[0] * 1000, r[1], r[2], r[3], r[4], r[6]]));
+      } catch (e) { /* siguiente */ }
+    }
+    return [];
+  },
+  async KuCoin(s, tf) {
+    const typ = {'15m': '15min', '1h': '1hour', '1d': '1day'}[tf];
+    const d = (await j(`https://api.kucoin.com/api/v1/market/candles?type=${typ}&symbol=${s}-USDT`))?.data || [];
+    return asc(d.map(r => [r[0] * 1000, r[1], r[3], r[4], r[2], r[5]]));
+  },
+  async Gate(s, tf) {
+    const d = await j(`https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=${s}_USDT&interval=${tf}&limit=1000`);
+    return Array.isArray(d) ? asc(d.map(r => [r[0] * 1000, r[5], r[3], r[4], r[2], r[6]])) : [];
+  },
+  async MEXC(s, tf) {
+    const d = await j(`https://api.mexc.com/api/v3/klines?symbol=${s}USDT&interval=${{'15m': '15m', '1h': '60m', '1d': '1d'}[tf]}&limit=1000`);
+    return Array.isArray(d) ? asc(d.map(r => r.slice(0, 6))) : [];
+  },
+  async Bitfinex(s, tf) {
+    for (const pair of [`t${s}USD`, `t${s}:USD`]) {
+      try {
+        const d = await j(`https://api-pub.bitfinex.com/v2/candles/trade:${{'15m': '15m', '1h': '1h', '1d': '1D'}[tf]}:${pair}/hist?limit=${LIMIT[tf]}&sort=1`);
+        if (Array.isArray(d) && d.length && Array.isArray(d[0])) return asc(d.map(r => [r[0], r[1], r[3], r[4], r[2], r[5]]));
+      } catch (e) { /* siguiente */ }
+    }
+    return [];
+  },
+  async HTX(s, tf) {
+    const d = (await j(`https://api.huobi.pro/market/history/kline?symbol=${s.toLowerCase()}usdt&period=${{'15m': '15min', '1h': '60min', '1d': '1day'}[tf]}&size=2000`))?.data || [];
+    return asc(d.map(r => [r.id * 1000, r.open, r.high, r.low, r.close, r.amount || 0]));
+  },
+  async Bitget(s, tf) {
+    const d = (await j(`https://api.bitget.com/api/v2/spot/market/candles?symbol=${s}USDT&granularity=${{'15m': '15min', '1h': '1h', '1d': '1day'}[tf]}&limit=1000`))?.data || [];
+    return asc(d.map(r => r.slice(0, 6)));
+  },
+};
+const STEP = {'15m': 9e5, '1h': 36e5, '1d': 864e5, '1w': 7 * 864e5, '1M': 31 * 864e5};
+const okBars = (b, tf, ref) => b && b.length && Date.now() - b.at(-1)[0] <= 3 * STEP[tf] + (tf === '1d' || tf === '1w' || tf === '1M' ? 864e5 : 0)
+  && !(ref > 0 && Math.abs(b.at(-1)[4] / ref - 1) > 0.08);
+
+async function crypto(s, tf, n, ref) {
+  const base = tf === '1w' || tf === '1M' ? '1d' : tf;
+  const tries = [['Binance', () => binance(s, tf, n)], ['Coinbase', () => coinbase(s, tf, n)],
+    ...Object.entries(X).map(([k, fn]) => [k, async () => { const b = await fn(s, base); return base !== tf ? aggregate(b, tf) : b; }])];
+  for (const [name, fn] of tries) {
+    try {
+      const b = await fn();
+      if (okBars(b, tf, ref)) return [n ? b.slice(-n) : b, name];
+    } catch (e) { /* siguiente fuente */ }
+  }
+  throw new Error('Ningún exchange tiene velas al día de ' + s);
+}
+
 export default async (req) => {
   const u = new URL(req.url);
   const c = u.searchParams.get('c'), tf = u.searchParams.get('tf') || '1d', n = Math.min(+u.searchParams.get('n') || 0, 1000);
@@ -118,8 +193,7 @@ export default async (req) => {
   let bars, src;
   try {
     if (c === 'cripto') {
-      try { bars = await binance(s, tf, n); src = 'Binance'; }
-      catch (e) { bars = await coinbase(s, tf, n); src = 'Coinbase'; }
+      [bars, src] = await crypto(s, tf, n, +u.searchParams.get('p') || 0);
     } else if (tf === '15m' || tf === '1h') {
       bars = await yahooIntraday(s, tf); src = 'Yahoo';
       if (n) bars = bars.slice(-n);
