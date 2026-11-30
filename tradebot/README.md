@@ -12,6 +12,18 @@ La web carga la versión más reciente directamente de GitHub, así que no hace 
 
 Para lanzarlo a mano: GitHub → pestaña **Actions** → **Radar · actualizar datos** → **Run workflow**.
 
+## Antes de la apertura
+
+Pestaña «Apertura», recalculada cada 15 minutos (`bot/apertura.py`, publicada en la rama `vivo`):
+
+1. **Futuros y gaps**: SPY, QQQ, DIA, IWM, BTC y ETH frente al cierre, máximo y mínimo de la sesión anterior, y rango nocturno de los futuros (ES, NQ, YM, RTY).
+2. **Agenda**: datos macro de EE. UU. (calendario económico de Nasdaq), reuniones de la Fed y resultados de las empresas del top 100.
+3. **Niveles clave**: máximos y mínimos de ayer y de la semana anterior, pivotes, medias de 50 y 200, y soportes y resistencias por giros anteriores.
+4. **Tu lista** (☆ en cada ficha) con soporte y resistencia cercanos, resultados próximos, movimiento implícito y noticias (`/api/noticias`).
+5. **Tus posiciones** (solo en el dispositivo): resultado en directo, gap, distancia al stop en ATR, riesgo y avisos.
+6. **Movimiento implícito**: straddle en el dinero del primer vencimiento (opciones de Nasdaq); BTC y ETH con el DVOL de Deribit.
+7. **Plan**: entrada, stop al otro lado del nivel más cercano (entre 1 y 2,5 ATR) y objetivo en el siguiente nivel.
+
 ## Instalación en tu ordenador (opcional)
 
 Necesitas Python 3.10 o superior.
