@@ -19,6 +19,14 @@ jobs:
         working-directory: tradebot
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            tradebot/data/1d
+            tradebot/data/1h
+            tradebot/data/universo.json
+          key: radar-data-${{ github.run_id }}
+          restore-keys: radar-data-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -30,7 +38,16 @@ jobs:
           node-version: "22"
       - name: Exchanges (bot)
         run: python tools/diag_exchanges.py "${{ inputs.monedas }}"
-      - name: Fuentes de «Antes de la apertura»
-        run: python tools/diag_premarket.py
+      - name: Generar «Antes de la apertura»
+        run: |
+          python -c "from bot import universe, apertura; apertura.build(universe.load())"
+          python -c "
+          import json; d = json.load(open('web/data/apertura.json'))
+          for i in d['indices']: print(i['symbol'], i.get('precio'), i.get('fuera_horario'), json.dumps(i.get('lv'))[:400], json.dumps(i.get('futuro') or i.get('noche')))
+          print('AGENDA', json.dumps(d['agenda'][:12], ensure_ascii=False))
+          print('RESULTADOS', json.dumps(d['resultados'][:10], ensure_ascii=False))
+          print('IMPLICITO', len(d['implicito']), json.dumps({k: d['implicito'][k] for k in list(d['implicito'])[:6]}))
+          print('FOMC', d['fomc'])
+          "
       - name: Función de velas (web)
         run: node tools/diag_velas.mjs "${{ inputs.precios }}"
