@@ -102,46 +102,53 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
                 break
             if n_item % 20 == 0:
                 print(f"  {cls}: {n_item} revisados, {len(kept)} válidos · fuentes {dict(src_count)}", flush=True)
-            df, src = None, None
-            if cls == "acciones":
-                if interval == "1d":
-                    df, src = sources.nasdaq_daily(item["ticker"], years), "Nasdaq"
+            try:
+                df, src = None, None
+                if cls == "acciones":
+                    if interval == "1d":
+                        df, src = sources.nasdaq_daily(item["ticker"], years), "Nasdaq"
+                    else:
+                        df, src = sources.alpaca_hourly(item["ticker"]), "Alpaca"
                 else:
-                    df, src = sources.alpaca_hourly(item["ticker"]), "Alpaca"
-            else:
-                df, src = sources.crypto(item["symbol"], interval, item.get("ref_price"))
-                if src and src not in ("Binance", "Coinbase"):
-                    # Exchanges con poco historial (Kraken: 720 velas): los años anteriores salen de Yahoo,
-                    # y todo lo que tiene el exchange manda sobre Yahoo.
-                    old = _yahoo_one(item, cls, period, interval)
-                    if old is not None and len(old) and old.index[0] < df.index[0]:
-                        old = old.copy()
-                        old.index = pd.to_datetime(old.index, utc=True).tz_convert(None)
-                        old = old[old.index < df.index[0]]
-                        df = pd.concat([old[["open", "high", "low", "close", "volume"]], df]).sort_index()
-                        src = f"{src} + Yahoo (años anteriores)"
-                if interval == "1d" and item.get("cg_id"):
-                    try:
-                        cg = coingecko.cached_daily(item)
-                    except Exception:
-                        cg = None
-                    if cg is not None and len(cg) >= min_rows and df is None:
-                        df, src = cg, "CoinGecko"
-                    elif cg is not None and df is not None:
-                        df, _ = coingecko.merge(df, cg)
-                        src = f"{src} + CoinGecko"
-            if df is None or len(df) < min_rows:
-                df, src = _yahoo_one(item, cls, period, interval), "Yahoo (respaldo)"
-            if df is None or len(df) < min_rows:
-                print(f"  Sin datos válidos para {item['symbol']}", flush=True)
-                continue
-            if cls == "cripto" and interval == "1d":
-                df = _with_cg_price(df, item.get("ref_price"))
-            df.to_csv(_path(cls, item["ticker"], interval))
-            item = dict(item, fuente=src)
-            kept.append(item)
-            src_count[src.split(" +")[0]] += 1
-            ok += 1
+                    df, src = sources.crypto(item["symbol"], interval, item.get("ref_price"))
+                    if src and src not in ("Binance", "Coinbase"):
+                        # Exchanges con poco historial (Kraken: 720 velas): los años anteriores salen de Yahoo,
+                        # y todo lo que tiene el exchange manda sobre Yahoo.
+                        try:
+                            old = _yahoo_one(item, cls, period, interval)
+                            if old is not None and len(old):
+                                old = old.copy()
+                                old.index = pd.to_datetime(old.index, utc=True).tz_convert(None)  # Yahoo da horas con zona
+                                old = old[old.index < df.index[0]]
+                        except Exception:
+                            old = None
+                        if old is not None and len(old):
+                            df = pd.concat([old[["open", "high", "low", "close", "volume"]], df]).sort_index()
+                            src = f"{src} + Yahoo (años anteriores)"
+                    if interval == "1d" and item.get("cg_id"):
+                        try:
+                            cg = coingecko.cached_daily(item)
+                        except Exception:
+                            cg = None
+                        if cg is not None and len(cg) >= min_rows and df is None:
+                            df, src = cg, "CoinGecko"
+                        elif cg is not None and df is not None:
+                            df, _ = coingecko.merge(df, cg)
+                            src = f"{src} + CoinGecko"
+                if df is None or len(df) < min_rows:
+                    df, src = _yahoo_one(item, cls, period, interval), "Yahoo (respaldo)"
+                if df is None or len(df) < min_rows:
+                    print(f"  Sin datos válidos para {item['symbol']}", flush=True)
+                    continue
+                if cls == "cripto" and interval == "1d":
+                    df = _with_cg_price(df, item.get("ref_price"))
+                df.to_csv(_path(cls, item["ticker"], interval))
+                item = dict(item, fuente=src)
+                kept.append(item)
+                src_count[src.split(" +")[0]] += 1
+                ok += 1
+            except Exception as e:  # un activo con un fallo nunca debe parar la pasada entera
+                print(f"  {item['symbol']}: error inesperado ({type(e).__name__}: {e}); se omite", flush=True)
         print(f"{cls}: {len(kept)} activos · fuentes: {dict(src_count)}", flush=True)
         universe[cls] = kept
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
