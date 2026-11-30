@@ -30,5 +30,7 @@ jobs:
           node-version: "22"
       - name: Exchanges (bot)
         run: python tools/diag_exchanges.py "${{ inputs.monedas }}"
+      - name: Fuentes de «Antes de la apertura»
+        run: python tools/diag_premarket.py
       - name: Función de velas (web)
         run: node tools/diag_velas.mjs "${{ inputs.precios }}"
