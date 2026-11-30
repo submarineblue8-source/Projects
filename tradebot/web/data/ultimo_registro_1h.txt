@@ -1,17 +1,17 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 34 de 180 con historial propio
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 40 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   Sin datos válidos para CCZ
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796047153. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796053639. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796047153. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796053639. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 76 válidos · fuentes {'Yahoo (respaldo)': 76}
   acciones: 100 revisados, 96 válidos · fuentes {'Yahoo (respaldo)': 96}
@@ -23,107 +23,14 @@ $FIGR_HELOC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['FIGR_HELOC-USD']: No data found, symbol may be delisted
   Sin datos válidos para FIGR_HELOC
-  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 15, 'Yahoo (respaldo)': 3}
-$CC-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['CC-USD']: No data found, symbol may be delisted
-  Sin datos válidos para CC
-$EURSAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['EURSAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EURSAFO
-$RAIN-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['RAIN-USD']: No data found, symbol may be delisted
-  Sin datos válidos para RAIN
-  Sin datos válidos para M
-$BTW-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['BTW-USD']: No data found, symbol may be delisted
-  Sin datos válidos para BTW
-  cripto: 40 revisados, 33 válidos · fuentes {'Binance': 27, 'Yahoo (respaldo)': 5, 'Coinbase': 1}
-  cripto: 60 revisados, 53 válidos · fuentes {'Binance': 40, 'Yahoo (respaldo)': 11, 'Coinbase': 2}
-$LIT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['LIT-USD']: No data found, symbol may be delisted
-  Sin datos válidos para LIT
-$USTB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['USTB-USD']: No data found, symbol may be delisted
-  Sin datos válidos para USTB
-$JAAA-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['JAAA-USD']: No data found, symbol may be delisted
-  Sin datos válidos para JAAA
-$PI-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['PI-USD']: No data found, symbol may be delisted
-  Sin datos válidos para PI
-$EUTBL-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['EUTBL-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EUTBL
-  cripto: 80 revisados, 68 válidos · fuentes {'Binance': 51, 'Yahoo (respaldo)': 13, 'Coinbase': 4}
-$HASH-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['HASH-USD']: No data found, symbol may be delisted
-  Sin datos válidos para HASH
-$APEPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['APEPE-USD']: No data found, symbol may be delisted
-  Sin datos válidos para APEPE
-$ONYC-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['ONYC-USD']: No data found, symbol may be delisted
-  Sin datos válidos para ONYC
-  cripto: 100 revisados, 85 válidos · fuentes {'Binance': 65, 'Yahoo (respaldo)': 15, 'Coinbase': 5}
-$UB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['UB-USD']: No data found, symbol may be delisted
-  Sin datos válidos para UB
-$SAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['SAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para SAFO
-cripto: 100 activos · fuentes: {'Binance': 75, 'Yahoo (respaldo)': 17, 'Coinbase': 8}
-Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 29
-  Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
-Foto del día guardada: 2026-11-30T14.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-
-Reglas con ventaja validada: 7
-Señales activas hoy: 19
-   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   WLFI                  Caída de más del 15 % en 20 velas Validada          alcista         72     0.543307     0.440261
-  cripto    LEO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto  PEARL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    OZO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   LUNC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   WLFI                           RSI(14) por debajo de 30 Validada          alcista         24     0.528013     0.465956
-  cripto    INJ                           RSI(14) por debajo de 30 Validada          alcista         24     0.528013     0.465956
-  cripto  ASTER                           RSI(14) por debajo de 30 Validada          alcista         24     0.528013     0.465956
-  cripto   KITE                           RSI(14) por debajo de 30 Validada          alcista         24     0.528013     0.465956
-  cripto    HTX                           RSI(14) por debajo de 30 Validada          alcista         24     0.528013     0.465956
-acciones     PG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones  BRK-A Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   TMUS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-
-Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
-Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
+Traceback (most recent call last):
+  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 122, in <module>
+    main()
+  File "/home/runner/work/Projects/Projects/tradebot/main.py", line 107, in main
+    print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.", flush=True)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Projects/Projects/tradebot/bot/data.py", line 117, in download
+    if old is not None and len(old) and old.index[0] < df.index[0]:
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/tslibs/timestamps.pyx", line 649, in pandas._libs.tslibs.timestamps._Timestamp.__richcmp__
+TypeError: Cannot compare tz-naive and tz-aware timestamps
