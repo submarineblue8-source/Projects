@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 28 de 180 con historial propio
+  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 30 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -26,19 +26,14 @@ $EURSAFO-USD: No data found, symbol may be delisted
 1 Failed download:
 ['EURSAFO-USD']: No data found, symbol may be delisted
   Sin datos válidos para EURSAFO
-$RAIN-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['RAIN-USD']: No data found, symbol may be delisted
-  Sin datos válidos para RAIN
   Sin datos válidos para M
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
   Sin datos válidos para BTW
-  cripto: 40 revisados, 34 válidos · fuentes {'Binance': 27, 'CoinGecko': 4, 'Coinbase': 1, 'Yahoo (respaldo)': 2}
-  cripto: 60 revisados, 54 válidos · fuentes {'Binance': 40, 'CoinGecko': 4, 'Coinbase': 2, 'Yahoo (respaldo)': 8}
+  cripto: 40 revisados, 35 válidos · fuentes {'Binance': 27, 'CoinGecko': 5, 'Coinbase': 1, 'Yahoo (respaldo)': 2}
+  cripto: 60 revisados, 55 válidos · fuentes {'Binance': 40, 'CoinGecko': 5, 'Coinbase': 2, 'Yahoo (respaldo)': 8}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -69,7 +64,7 @@ $EUTBL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['EUTBL-USD']: No data found, symbol may be delisted
   Sin datos válidos para EUTBL
-  cripto: 80 revisados, 68 válidos · fuentes {'Binance': 51, 'CoinGecko': 4, 'Coinbase': 3, 'Yahoo (respaldo)': 10}
+  cripto: 80 revisados, 69 válidos · fuentes {'Binance': 51, 'CoinGecko': 5, 'Coinbase': 3, 'Yahoo (respaldo)': 10}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -90,7 +85,7 @@ $ONYC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['ONYC-USD']: No data found, symbol may be delisted
   Sin datos válidos para ONYC
-  cripto: 100 revisados, 84 válidos · fuentes {'Binance': 64, 'CoinGecko': 4, 'Coinbase': 3, 'Yahoo (respaldo)': 13}
+  cripto: 100 revisados, 85 válidos · fuentes {'Binance': 64, 'CoinGecko': 5, 'Coinbase': 3, 'Yahoo (respaldo)': 13}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -107,10 +102,10 @@ $GRASS-USD: No data found, symbol may be delisted
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
   Sin datos válidos para NVDAB
-cripto: 100 activos · fuentes: {'Binance': 75, 'CoinGecko': 4, 'Coinbase': 5, 'Yahoo (respaldo)': 16}
+cripto: 100 activos · fuentes: {'Binance': 75, 'CoinGecko': 5, 'Coinbase': 5, 'Yahoo (respaldo)': 15}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 30
+  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 29
   Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
@@ -129,10 +124,10 @@ Foto del día guardada: 2026-11-30.json · seguimiento: /home/runner/work/Projec
 Reglas con ventaja validada: 10
 Señales activas hoy: 66
    clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto    JST            A menos del 2 % del máximo de 52 semanas    Validada          alcista          7     0.540984     0.440066
-  cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.492434     0.471915
-  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.462045     0.471915
-  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.484124     0.471915
+  cripto    JST            A menos del 2 % del máximo de 52 semanas    Validada          alcista          7     0.547486     0.439255
+  cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.491412     0.471324
+  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.459446     0.471324
+  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.484255     0.471324
   cripto    BSV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
   cripto    BGB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
 acciones   SHOP                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
