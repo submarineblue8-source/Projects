@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 7 de 180 con historial propio
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 22 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -19,34 +19,26 @@ $FIGR_HELOC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['FIGR_HELOC-USD']: No data found, symbol may be delisted
   Sin datos válidos para FIGR_HELOC
-$HYPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['HYPE-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'Yahoo (respaldo)': 4}
-$CC-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['CC-USD']: No data found, symbol may be delisted
-  Sin datos válidos para CC
-$BTW-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['BTW-USD']: No data found, symbol may be delisted
-  Sin datos válidos para BTW
-$RAIN-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['RAIN-USD']: No data found, symbol may be delisted
-  Sin datos válidos para RAIN
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 15, 'CoinGecko': 3}
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: EURSAFO-USD"}}}
 $EURSAFO-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['EURSAFO-USD']: No data found, symbol may be delisted
   Sin datos válidos para EURSAFO
+$RAIN-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['RAIN-USD']: No data found, symbol may be delisted
+  Sin datos válidos para RAIN
   Sin datos válidos para M
-  cripto: 40 revisados, 33 válidos · fuentes {'Binance': 25, 'Yahoo (respaldo)': 7, 'Coinbase': 1}
-  cripto: 60 revisados, 53 válidos · fuentes {'Binance': 39, 'Yahoo (respaldo)': 12, 'Coinbase': 2}
+$BTW-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
+  Sin datos válidos para BTW
+  cripto: 40 revisados, 34 válidos · fuentes {'Binance': 26, 'CoinGecko': 4, 'Yahoo (respaldo)': 3, 'Coinbase': 1}
+  cripto: 60 revisados, 54 válidos · fuentes {'Binance': 39, 'CoinGecko': 4, 'Yahoo (respaldo)': 9, 'Coinbase': 2}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -77,7 +69,7 @@ $EUTBL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['EUTBL-USD']: No data found, symbol may be delisted
   Sin datos válidos para EUTBL
-  cripto: 80 revisados, 67 válidos · fuentes {'Binance': 49, 'Yahoo (respaldo)': 15, 'Coinbase': 3}
+  cripto: 80 revisados, 68 válidos · fuentes {'Binance': 50, 'CoinGecko': 4, 'Yahoo (respaldo)': 11, 'Coinbase': 3}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -98,33 +90,27 @@ $ONYC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['ONYC-USD']: No data found, symbol may be delisted
   Sin datos válidos para ONYC
-  cripto: 100 revisados, 83 válidos · fuentes {'Binance': 62, 'Yahoo (respaldo)': 18, 'Coinbase': 3}
-$SAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['SAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para SAFO
+  cripto: 100 revisados, 84 válidos · fuentes {'Binance': 63, 'CoinGecko': 4, 'Yahoo (respaldo)': 14, 'Coinbase': 3}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
   Sin datos válidos para UB
+$SAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SAFO-USD']: No data found, symbol may be delisted
+  Sin datos válidos para SAFO
 $GRASS-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
   Sin datos válidos para NVDAB
-$BP-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['BP-USD']: No data found, symbol may be delisted
-  Sin datos válidos para BP
-  cripto: 120 revisados, 98 válidos · fuentes {'Binance': 73, 'Yahoo (respaldo)': 20, 'Coinbase': 5}
-cripto: 100 activos · fuentes: {'Binance': 74, 'Yahoo (respaldo)': 21, 'Coinbase': 5}
+cripto: 100 activos · fuentes: {'Binance': 74, 'CoinGecko': 4, 'Yahoo (respaldo)': 17, 'Coinbase': 5}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 250 días, último 2026-11-27 = 25
+  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 25
   Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
@@ -140,24 +126,24 @@ Descargados 200 activos.
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-11-30.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
 
-Reglas con ventaja validada: 7
-Señales activas hoy: 72
-   clase   activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto      JST           A menos del 2 % del máximo de 52 semanas    Validada          alcista          7     0.526882     0.443332
-  cripto PIEVERSE                           RSI(14) por encima de 70    Validada          alcista          1     0.476809     0.473171
-  cripto     KITE Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto      BGB Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto      DCR Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto      BSV Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto      JST        Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.485884     0.473171
-acciones      AMD                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.612698     0.543800
-acciones     CRWD                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.612698     0.543800
-acciones     SHOP                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610769     0.543800
-acciones     INTC                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610769     0.543800
-acciones      ARM                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610769     0.543800
-acciones      TSM                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610769     0.543800
-acciones       MU                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610769     0.543800
-acciones     NVDA                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610769     0.543800
+Reglas con ventaja validada: 9
+Señales activas hoy: 66
+   clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
+  cripto    JST            A menos del 2 % del máximo de 52 semanas    Validada          alcista          7     0.538043     0.439731
+  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.461577     0.471782
+  cripto    JST                            RSI(14) por encima de 70    Validada          alcista          1     0.469052     0.471782
+  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.483800     0.471782
+  cripto    BSV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    BGB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+acciones   SHOP                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones   NVDA                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones    TSM                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones     MU                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones   DELL                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones    GEV                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones    AMD                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones   ASML                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
+acciones   INTC                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.612903     0.577490
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
