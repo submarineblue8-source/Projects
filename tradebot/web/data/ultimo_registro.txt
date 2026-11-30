@@ -1,100 +1,144 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-acciones: 115 de 115 descargados de Yahoo; comprobando uno a uno…
-Sin datos válidos para SPCX
-  acciones: 10/115 revisados, 8 válidos
-Sin datos válidos para ANT
-Sin datos válidos para SKHY
-  acciones: 20/115 revisados, 16 válidos
-  acciones: 30/115 revisados, 26 válidos
-  acciones: 40/115 revisados, 36 válidos
-  acciones: 50/115 revisados, 46 válidos
-  acciones: 60/115 revisados, 56 válidos
-Sin datos válidos para CCZ
-  acciones: 70/115 revisados, 65 válidos
-  acciones: 80/115 revisados, 75 válidos
-  acciones: 90/115 revisados, 85 válidos
-  acciones: 100/115 revisados, 95 válidos
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 3 de 180 con historial propio
+acciones: descargando velas de 1d…
+  Sin datos válidos para SPCX
+  Sin datos válidos para ANT
+  Sin datos válidos para SKHY
+  acciones: 20 revisados, 16 válidos · fuentes {'Nasdaq': 16}
+  acciones: 40 revisados, 36 válidos · fuentes {'Nasdaq': 36}
+  acciones: 60 revisados, 56 válidos · fuentes {'Nasdaq': 56}
+  acciones: 80 revisados, 76 válidos · fuentes {'Nasdaq': 76}
+  acciones: 100 revisados, 96 válidos · fuentes {'Nasdaq': 96}
+acciones: 100 activos · fuentes: {'Nasdaq': 100}
+cripto: descargando velas de 1d…
 HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
 $FIGR_HELOC-USD: No data found, symbol may be delisted
-$CC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para FIGR_HELOC
 $HYPE-USD: No data found, symbol may be delisted
 
-3 Failed downloads:
-['FIGR_HELOC-USD', 'CC-USD', 'HYPE-USD']: No data found, symbol may be delisted
-$ASTER-USD: No data found, symbol may be delisted
-$RAIN-USD: No data found, symbol may be delisted
-$TAO-USD: No data found, symbol may be delisted
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'Yahoo (respaldo)': 4}
+$CC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['CC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para CC
 $BTW-USD: No data found, symbol may be delisted
-$UNI-USD: No data found, symbol may be delisted
-$PEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
+  Sin datos válidos para BTW
 $EURSAFO-USD: No data found, symbol may be delisted
-$SUI-USD: No data found, symbol may be delisted
 
-8 Failed downloads:
-['ASTER-USD', 'RAIN-USD', 'TAO-USD', 'BTW-USD', 'UNI-USD', 'PEPE-USD', 'EURSAFO-USD', 'SUI-USD']: No data found, symbol may be delisted
-$PUMP-USD: No data found, symbol may be delisted
-$MORPHO-USD: No data found, symbol may be delisted
-$POL-USD: No data found, symbol may be delisted
-$VVV-USD: No data found, symbol may be delisted
+1 Failed download:
+['EURSAFO-USD']: No data found, symbol may be delisted
+  Sin datos válidos para EURSAFO
+$RAIN-USD: No data found, symbol may be delisted
 
-4 Failed downloads:
-['PUMP-USD', 'MORPHO-USD', 'POL-USD', 'VVV-USD']: No data found, symbol may be delisted
-$EUTBL-USD: No data found, symbol may be delisted
-$PI-USD: No data found, symbol may be delisted
-$STX-USD: No data found, symbol may be delisted
-$USTB-USD: No data found, symbol may be delisted
-$ZRO-USD: No data found, symbol may be delisted
-$PEARL-USD: No data found, symbol may be delisted
-$币安人生-USD: No data found, symbol may be delisted
-$JAAA-USD: No data found, symbol may be delisted
+1 Failed download:
+['RAIN-USD']: No data found, symbol may be delisted
+  Sin datos válidos para RAIN
+  Sin datos válidos para M
+  cripto: 40 revisados, 33 válidos · fuentes {'Binance': 25, 'Yahoo (respaldo)': 7, 'Coinbase': 1}
+  cripto: 60 revisados, 53 válidos · fuentes {'Binance': 39, 'Yahoo (respaldo)': 12, 'Coinbase': 2}
 $LIT-USD: No data found, symbol may be delisted
 
-9 Failed downloads:
-['EUTBL-USD', 'PI-USD', 'STX-USD', 'USTB-USD', 'ZRO-USD', 'PEARL-USD', '币安人生-USD', 'JAAA-USD', 'LIT-USD']: No data found, symbol may be delisted
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
+  Sin datos válidos para LIT
+$USTB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['USTB-USD']: No data found, symbol may be delisted
+  Sin datos válidos para USTB
+$PEARL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PEARL-USD']: No data found, symbol may be delisted
+  Sin datos válidos para PEARL
+$JAAA-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['JAAA-USD']: No data found, symbol may be delisted
+  Sin datos válidos para JAAA
+$PI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PI-USD']: No data found, symbol may be delisted
+  Sin datos válidos para PI
+$EUTBL-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['EUTBL-USD']: No data found, symbol may be delisted
+  Sin datos válidos para EUTBL
+  cripto: 80 revisados, 67 válidos · fuentes {'Binance': 49, 'Yahoo (respaldo)': 15, 'Coinbase': 3}
 $DRV-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['DRV-USD']: No data found, symbol may be delisted
+  Sin datos válidos para DRV
 $HASH-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HASH-USD']: No data found, symbol may be delisted
+  Sin datos válidos para HASH
 $APEPE-USD: No data found, symbol may be delisted
-$SAFO-USD: No data found, symbol may be delisted
-$PENGU-USD: No data found, symbol may be delisted
-$APT-USD: No data found, symbol may be delisted
-$FF-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+  Sin datos válidos para APEPE
 $ONYC-USD: No data found, symbol may be delisted
 
-8 Failed downloads:
-['DRV-USD', 'HASH-USD', 'APEPE-USD', 'SAFO-USD', 'PENGU-USD', 'APT-USD', 'FF-USD', 'ONYC-USD']: No data found, symbol may be delisted
+1 Failed download:
+['ONYC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para ONYC
+  cripto: 100 revisados, 83 válidos · fuentes {'Binance': 62, 'Yahoo (respaldo)': 18, 'Coinbase': 3}
+$SAFO-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['SAFO-USD']: No data found, symbol may be delisted
+  Sin datos válidos para SAFO
 $UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
+  Sin datos válidos para UB
 $GRASS-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRASS-USD']: No data found, symbol may be delisted
+  Sin datos válidos para GRASS
+  Sin datos válidos para NVDAB
 $BP-USD: No data found, symbol may be delisted
-$TRUMP-USD: No data found, symbol may be delisted
-$SPX-USD: No data found, symbol may be delisted
 
-5 Failed downloads:
-['UB-USD', 'GRASS-USD', 'BP-USD', 'TRUMP-USD', 'SPX-USD']: No data found, symbol may be delisted
-$COMP-USD: No data found, symbol may be delisted
-$USTBL-USD: No data found, symbol may be delisted
-$GRT-USD: No data found, symbol may be delisted
-$SENT-USD: No data found, symbol may be delisted
-$NFT-USD: No data found, symbol may be delisted
-
-5 Failed downloads:
-['COMP-USD', 'USTBL-USD', 'GRT-USD', 'SENT-USD', 'NFT-USD']: No data found, symbol may be delisted
-$CARDS-USD: No data found, symbol may be delisted
-$VSN-USD: No data found, symbol may be delisted
-$CAP-USD: No data found, symbol may be delisted
-$COCO-USD: No data found, symbol may be delisted
-$JPYSC-USD: No data found, symbol may be delisted
-
-5 Failed downloads:
-['CARDS-USD', 'VSN-USD', 'CAP-USD', 'COCO-USD', 'JPYSC-USD']: No data found, symbol may be delisted
-$BC-USD: No data found, symbol may be delisted
-$Q-USD: No data found, symbol may be delisted
-$ALFW-USD: No data found, symbol may be delisted
-$NOPAL-USD: No data found, symbol may be delisted
-$S-USD: No data found, symbol may be delisted
-
-5 Failed downloads:
-['BC-USD', 'Q-USD', 'ALFW-USD', 'NOPAL-USD', 'S-USD']: No data found, symbol may be delisted
-cripto: 128 de 180 descargados de Yahoo; comprobando uno a uno…
-  BTC: CoinGecko 366 días (2 corregidos) + Yahoo 3287 días anteriores
+1 Failed download:
+['BP-USD']: No data found, symbol may be delisted
+  Sin datos válidos para BP
+  cripto: 120 revisados, 98 válidos · fuentes {'Binance': 73, 'Yahoo (respaldo)': 20, 'Coinbase': 5}
+cripto: 100 activos · fuentes: {'Binance': 74, 'Yahoo (respaldo)': 21, 'Coinbase': 5}
+Descargados 200 activos.
+  Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
+  Sentimiento · miedo y codicia acciones (CNN): 250 días, último 2026-11-27 = 25
+  Sentimiento · VIX: 2517 días, último 2026-11-27 = 24
+  Macro · FRED WALCL: no disponible (ReadTimeout)
+  Macro · FRED WTREGEN: no disponible (ReadTimeout)
+  Macro · FRED RRPONTSYD: no disponible (ReadTimeout)
+  Macro · FRED WRESBAL: no disponible (ReadTimeout)
+  Macro · FRED M2SL: no disponible (ReadTimeout)
+  Macro · FRED DFF: no disponible (ReadTimeout)
+  Macro · FRED DFEDTARU: no disponible (ReadTimeout)
+  Macro · FRED DGS3MO: no disponible (ReadTimeout)
+  Macro · FRED DGS6MO: no disponible (ReadTimeout)
+  Macro · FRED DGS1: no disponible (ReadTimeout)
+  Macro · FRED DGS2: no disponible (ReadTimeout)
+  Macro · FRED DGS10: no disponible (ReadTimeout)
+  Macro · FRED T10Y2Y: no disponible (ReadTimeout)
+  Macro · FRED T10Y3M: no disponible (ReadTimeout)
+  Macro · FRED DFII10: no disponible (ReadTimeout)
+  Macro · FRED T5YIE: no disponible (ReadTimeout)
