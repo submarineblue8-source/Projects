@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 48 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 58 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -24,21 +24,16 @@ $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
-$EURSAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['EURSAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EURSAFO
-$RAIN-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['RAIN-USD']: No data found, symbol may be delisted
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Coinbase': 1, 'KuCoin': 1, 'Gate': 2}
-  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'KuCoin': 3, 'Gate': 3}
+$RAIN-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['RAIN-USD']: No data found, symbol may be delisted
+  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 3, 'Coinbase': 1, 'Gate': 2, 'KuCoin': 1}
+  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 41, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 3, 'KuCoin': 3}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -53,26 +48,16 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-$JAAA-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['JAAA-USD']: No data found, symbol may be delisted
-  Sin datos válidos para JAAA
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
-$EUTBL-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['EUTBL-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EUTBL
-  cripto: 80 revisados, 73 válidos · fuentes {'Binance': 51, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'KuCoin': 4, 'Gate': 3}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
+  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 3, 'KuCoin': 4}
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -82,30 +67,20 @@ $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-$ONYC-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['ONYC-USD']: No data found, symbol may be delisted
-  Sin datos válidos para ONYC
-  cripto: 100 revisados, 90 válidos · fuentes {'Binance': 64, 'OKX': 5, 'Kraken': 8, 'Coinbase': 3, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 1}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-$SAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['SAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para SAFO
 $GRASS-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-cripto: 100 activos · fuentes: {'Binance': 71, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'KuCoin': 6, 'Gate': 4, 'Yahoo (respaldo)': 1}
+  cripto: 100 revisados, 93 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
+cripto: 100 activos · fuentes: {'Binance': 71, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3221 días, último 2026-11-30 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 31
+  Sentimiento · miedo y codicia acciones (CNN): 251 días, último 2026-11-30 = 29
   Sentimiento · VIX: 9326 días, último 2026-11-27 = 24
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
@@ -120,25 +95,27 @@ Descargados 200 activos.
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-11-30.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 1 guardada (200 activos, 66 oportunidades) · 2538 predicciones al día
+¿Rentable? Pocos datos · 285 operaciones en 10 fotos · media -0.55 % tras costes
 
 Reglas con ventaja validada: 6
-Señales activas hoy: 67
+Señales activas hoy: 66
    clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
   cripto    JST              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-  cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.499051     0.470726
-  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2) Prometedora          alcista         14     0.478208     0.429887
-  cripto    JST                            RSI(14) por encima de 70    Validada          alcista          1     0.473749     0.470726
-  cripto    JST  Rotura de 20 velas confirmada por el volumen (OBV) Prometedora          alcista          1     0.499552     0.470726
-  cripto    BTW Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.499051     0.470726
-  cripto    JST            A menos del 2 % del máximo de 52 semanas Prometedora          alcista          7     0.544643     0.439408
-  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.489173     0.470726
-  cripto    BTW                            RSI(14) por encima de 70    Validada          alcista          1     0.473749     0.470726
-  cripto    BTW         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.489173     0.470726
-  cripto    JST                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465038     0.470726
-  cripto    BSV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498643     0.470801
+  cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2) Prometedora          alcista         14     0.479369     0.430337
+  cripto    JST                            RSI(14) por encima de 70    Validada          alcista          1     0.474520     0.470801
+  cripto    JST  Rotura de 20 velas confirmada por el volumen (OBV) Prometedora          alcista          1     0.499775     0.470801
+  cripto    BTW Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498643     0.470801
+  cripto    JST            A menos del 2 % del máximo de 52 semanas Prometedora          alcista          7     0.544643     0.439954
+  cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488867     0.470801
+  cripto    BTW                            RSI(14) por encima de 70    Validada          alcista          1     0.474520     0.470801
+  cripto    BTW         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488867     0.470801
+  cripto    JST                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465263     0.470801
   cripto     UB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    BSV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
 acciones    CCZ              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-  cripto    BTW                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465038     0.470726
+  cripto    BTW                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.465263     0.470801
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
