@@ -220,6 +220,10 @@ def crypto(symbol, interval, ref=None, days=None, min_rows=60):
             df = fn(symbol, interval, days)
         except Exception:
             df = None
+        if df is not None and interval == "1d" and len(df):
+            df = df.copy()
+            df.index = df.index.normalize()  # algunos exchanges cierran el día a otra hora (HTX, Bitget: 16:00 UTC)
+            df = df[~df.index.duplicated(keep="last")]
         if df is None or len(df) < min_rows or not exchanges.fresh(df, interval):
             continue
         if ref and abs(float(df["close"].iloc[-1]) / float(ref) - 1) > 0.05:

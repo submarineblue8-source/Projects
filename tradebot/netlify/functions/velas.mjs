@@ -175,7 +175,10 @@ const okBars = (b, tf, ref) => b && b.length && Date.now() - b.at(-1)[0] <= 3 * 
 async function crypto(s, tf, n, ref) {
   const base = tf === '1w' || tf === '1M' ? '1d' : tf;
   const tries = [['Binance', () => binance(s, tf, n)], ['Coinbase', () => coinbase(s, tf, n)],
-    ...Object.entries(X).map(([k, fn]) => [k, async () => { const b = await fn(s, base); return base !== tf ? aggregate(b, tf) : b; }])];
+    ...Object.entries(X).map(([k, fn]) => [k, async () => {
+      let b = await fn(s, base);
+      if (base === '1d') b = dedupe(b.map(r => [r[0] - r[0] % 864e5, ...r.slice(1)]));  // día UTC (HTX y Bitget cierran a las 16:00)
+      return base !== tf ? aggregate(b, tf) : b; }])];
   for (const [name, fn] of tries) {
     try {
       const b = await fn();

@@ -106,7 +106,7 @@ let LOADING = false;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0 ? '+' : '') + (x * 100).toFixed(d).replace('.', ',') + ' %';
-const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
+const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
 const TABS = [['market', 'Mercado'], ['opps', 'Oportunidades'], ['rank', 'Ranking'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
@@ -751,10 +751,10 @@ function drawChart() {
   const up = cssv('--up'), dn = cssv('--dn'), ink = cssv('--muted'), line = cssv('--line'), upA = cssv('--up', .28), dnA = cssv('--dn', .28);
   g.font = '11px "Geist Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
   // rejilla y eje de precios
-  const steps = 5;
+  const steps = 5, lyTag = y(B[N - 1][4]);
   for (let k = 0; k <= steps; k++) { const v = lo + (hi - lo) * k / steps, yy = y(v);
     g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke();
-    if (yy > 8 && yy < ph - volH - 4) { g.fillStyle = ink; g.textAlign = 'left'; g.fillText(price(v), pw + 6, yy); } }
+    if (yy > 8 && yy < ph - volH - 4 && Math.abs(yy - lyTag) > 16) { g.fillStyle = ink; g.textAlign = 'left'; g.fillText(price(v), pw + 6, yy); } }
   // volumen
   const vmax = Math.max(...vis.map(b => b[5] || 0)) || 1;
   vis.forEach((b, i) => { const h = (b[5] || 0) / vmax * volH; g.fillStyle = b[4] >= b[1] ? upA : dnA; g.fillRect(x(i) - Math.max(1, bw * .35), ph - h, Math.max(1, bw * .7), h); });
@@ -819,7 +819,7 @@ function vOpps() {
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
   const list = [...seen.values()];
   let h = `<div class="head"><h1>Oportunidades de hoy</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
-  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentCard()}${concBanner()}`;
+  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${concBanner()}`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que el bot no fuerce operaciones también es una señal.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
@@ -1059,7 +1059,7 @@ function vDrawer() {
   ${trendCard(a.trend, a.bad ? null : verdict(a))}
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Indicadores clave</h2><p class="sm muted">Dónde está cada indicador ahora mismo y qué significa.</p><div class="meters">${keyMeters(a)}</div></div>
   </div></details>
-  <details class="sect"><summary><b>Señales activas</b> <span class="tag act">${a.signals.length}</span><span class="chev">›</span></summary><div class="sectb">${sigs || '<div class="empty">Ninguna señal activa en la última vela.</div>'}</div></details>
+  <details class="sect"><summary><b>Señales activas</b> <span class="tag act">${a.signals.length}</span> <span class="xs muted">${a.signals.filter(id => (D.byRule[c + '|' + id] || []).some(r => r.nota === 'Validada' || r.nota === 'Prometedora')).length} con ventaja</span><span class="chev">›</span></summary><div class="sectb">${sigs || '<div class="empty">Ninguna señal activa en la última vela.</div>'}</div></details>
   <details class="sect"><summary><b>Todas las señales explicadas</b><span class="chev">›</span></summary><div class="sectb"><p class="sm muted">Cada idea que analiza el bot, su valor ahora mismo en ${esc(a.symbol)} y lo que pasó históricamente cuando se activó.</p>
   ${FAMS.map(f => { const rs = D.ruleInfo.filter(r => r.family === f); if (!rs.length) return ''; const act = rs.filter(r => a.signals.includes(r.id)).length;
     return `<details class="fam"><summary><span><span class="fdot" style="background:var(--${FAMC[f]})"></span><b>${esc(f)}</b> <span class="muted sm">· ${rs.length} señales</span></span><span class="row" style="gap:8px">${act ? `<span class="tag act">${act} activa${act > 1 ? 's' : ''}</span>` : ''}<span class="chev">›</span></span></summary>${rs.slice().sort((x, y) => a.signals.includes(y.id) - a.signals.includes(x.id)).map(r => ruleRow(c, a, r)).join('')}</details>`; }).join('')}</div></details>

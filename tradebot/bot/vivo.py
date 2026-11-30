@@ -108,8 +108,19 @@ def refresh(uni, interval):
     def one(job):
         cls, item = job
         p = data._path(cls, item["ticker"], interval)
-        if not p.exists():
-            return "miss"
+        if not p.exists():  # activo nuevo en la lista: se descarga su historial completo una vez
+            try:
+                if cls == "cripto":
+                    full, _ = sources.crypto(item["symbol"], interval, cg.get(item.get("cg_id")) or item.get("ref_price"))
+                elif interval == "1d":
+                    full = sources.nasdaq_daily(item["ticker"])
+                else:
+                    full = data._yahoo_one(item, cls, "730d", "1h")
+            except Exception:
+                full = None
+            if full is None or len(full) < (250 if interval == "1d" else 300):
+                return "miss"
+            _utc_naive(full).to_csv(p)
         old = _utc_naive(pd.read_csv(p, index_col=0, parse_dates=True))
         price = cg.get(item.get("cg_id")) if cls == "cripto" else None
         try:
