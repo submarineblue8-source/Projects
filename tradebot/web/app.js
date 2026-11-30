@@ -539,10 +539,11 @@ function vDiv(head) {
   for (const [lab, itv, ids] of TF) for (const a of src[itv].assets) {
     if (!inCls(a.clase) || a.bad) continue;
     const k = a.clase + '|' + a.symbol, on = ids.some(id => a.signals.includes(id));
-    if (!rows.has(k)) rows.set(k, {a, tf: {}});
-    if (on) rows.get(k).tf[lab] = true;
+    const form = side === 'bull' && (lab === '4h' || lab === '12h') && a.signals.includes('div_formacion_' + lab);
+    if (!rows.has(k)) rows.set(k, {a, tf: {}, fm: {}});
+    if (on) rows.get(k).tf[lab] = true; else if (form) rows.get(k).fm[lab] = true;
   }
-  const list = [...rows.values()].map(r => ({...r, n: Object.keys(r.tf).length})).filter(r => r.n > 0).sort((x, y) => y.n - x.n || (x.a.clase > y.a.clase) - (x.a.clase < y.a.clase) || x.a.rank - y.a.rank);
+  const list = [...rows.values()].map(r => ({...r, n: Object.keys(r.tf).length, nf: Object.keys(r.fm).length})).filter(r => r.n > 0 || r.nf > 0).sort((x, y) => y.n - x.n || y.nf - x.nf || (x.a.clase > y.a.clase) - (x.a.clase < y.a.clase) || x.a.rank - y.a.rank);
   const chip = (v, n) => `<button class="chip" data-dv="${v}" aria-pressed="${side === v}">${n}</button>`;
   const L = side === 'bull';
   let h = head + `<div class="chips">${chip('bull', '↑ Divergencia alcista')}${chip('bear', '↓ Divergencia bajista')}</div>`;
@@ -554,10 +555,11 @@ function vDiv(head) {
     return `<div class="row between sm" style="gap:8px"><b style="width:36px">${lab}</b><span style="flex:1" class="muted">${L ? 'subió' : 'bajó'} <b style="color:${p > base ? 'var(--up)' : 'var(--dn)'}">${pct(p, false, 0)}</b> en ${esc(b._x.meta.hlabels[c][b.h] || b.h)} (normal ${pct(base, false, 0)})</span><span class="tag ${esc(b.nota)}">${esc(b.nota)}</span></div>`; }).join('')}</div>`).join('');
   h += `<div class="grid">${stat}</div>`;
   if (!list.length) return h + `<div class="empty">Ahora mismo ningún activo tiene una divergencia ${L ? 'alcista' : 'bajista'} reciente.</div>`;
-  const cell = on => `<span class="dvc ${on ? (L ? 'on-up' : 'on-dn') : ''}">${on ? (L ? '↑' : '↓') : '·'}</span>`;
+  const cell = (on, fm) => `<span class="dvc ${on ? (L ? 'on-up' : 'on-dn') : fm ? 'fm' : ''}" title="${on ? 'Confirmada' : fm ? 'En formación' : ''}">${on ? (L ? '↑' : '↓') : fm ? '◌' : '·'}</span>`;
   h += `<div class="list"><div class="li h dvrow" aria-hidden="true"><span>Activo</span>${TF.map(t => `<span class="num">${t[0]}</span>`).join('')}<span class="num">Coinciden</span></div>
-  ${list.slice(0, 120).map(({a, tf, n}) => `<button class="li dvrow" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><b>${esc(a.symbol)}</b><br><span class="xs muted">${CLS[a.clase]}</span></span>${TF.map(t => `<span class="num">${cell(tf[t[0]])}</span>`).join('')}<span class="num"><b style="color:${n >= 2 ? (L ? 'var(--up)' : 'var(--dn)') : 'inherit'}">${n}/4</b></span></button>`).join('')}</div>`;
-  return h + `<p class="sm muted">Divergencia ${L ? 'alcista: el precio marca un mínimo más bajo y el RSI o el MACD uno más alto' : 'bajista: el precio marca un máximo más alto y el RSI o el MACD uno más bajo'}. 1 h = señal en las últimas 6 horas; 4 h = en las últimas 8 horas; 12 h = en el último día; 1 d = en la última vela diaria. Las velas de 4 y 12 horas se construyen con las de 1 hora y solo cuentan cuando han cerrado. Datos de 1 hora del ${new Date(XH.meta.generated).toLocaleString(LOC(), {dateStyle: 'short', timeStyle: 'short'})}.</p>`;
+  ${list.slice(0, 120).map(({a, tf, fm, n}) => `<button class="li dvrow" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><b>${esc(a.symbol)}</b><br><span class="xs muted">${CLS[a.clase]}</span></span>${TF.map(t => `<span class="num">${cell(tf[t[0]], fm[t[0]])}</span>`).join('')}<span class="num"><b style="color:${n >= 2 ? (L ? 'var(--up)' : 'var(--dn)') : 'inherit'}">${n}/4</b></span></button>`).join('')}</div>`;
+  if (L) h += `<p class="sm"><span class="dvc on-up">↑</span> confirmada · <span class="dvc fm">◌</span> en formación: el precio ya está por debajo del mínimo anterior pero el RSI más alto; aún puede deshacerse.</p>`;
+  return h + `<p class="sm muted">Divergencia ${L ? 'alcista: el precio marca un mínimo más bajo y el RSI o el MACD uno más alto' : 'bajista: el precio marca un máximo más alto y el RSI o el MACD uno más bajo'}. 1 h = señal en las últimas 6 horas; 4 h = en las últimas 20 horas; 12 h = en los últimos 2 días; 1 d = en la última vela diaria. Las velas de 4 y 12 horas se construyen con las de 1 hora y solo cuentan cuando han cerrado. Datos de 1 hora del ${new Date(XH.meta.generated).toLocaleString(LOC(), {dateStyle: 'short', timeStyle: 'short'})}.</p>`;
 }
 
 /* ---------- resumen por plazos (1–7 días, 7–30 días, 1–6 meses) ---------- */

@@ -1028,5 +1028,17 @@ window.EN = {
 "1–6 meses: Bajista": "1–6 months: Bearish",
 "1–6 meses: Neutral": "1–6 months: Neutral",
 "1–6 meses: Alcista fuerte": "1–6 months: Strongly bullish",
-"1–6 meses: Bajista fuerte": "1–6 months: Strongly bearish"
+"1–6 meses: Bajista fuerte": "1–6 months: Strongly bearish",
+"Divergencia alcista en formación en {n} horas": "Bullish divergence forming on {n} hours",
+"El precio cierra por debajo del último mínimo de {n} h pero el RSI está más alto que entonces: la divergencia que los traders señalan en tiempo real, antes de confirmarse.": "The price closes below the last {n}h low but RSI is higher than it was then: the divergence traders flag in real time, before it is confirmed.",
+"Igual que la anterior en velas de {n} horas.": "Same as the previous one on {n}-hour candles.",
+"Fuente: Práctica habitual de trading (divergencia no confirmada); Constance Brown ({n})": "Source: Common trading practice (unconfirmed divergence); Constance Brown ({n})",
+"confirmada": "confirmed",
+"en formación: el precio ya está por debajo del mínimo anterior pero el RSI más alto; aún puede deshacerse.": "forming: the price is already below the previous low but RSI is higher; it can still fail.",
+"Confirmada": "Confirmed",
+"En formación": "Forming",
+"Divergencia alcista: el precio marca un mínimo más bajo y el RSI o el MACD uno más alto. {n} h = señal en las últimas {n} horas; {n} h = en las últimas {n} horas; {n} h = en los últimos {n} días; {n} d = en la última vela diaria. Las velas de {n} y {n} horas se construyen con las de {n} hora y solo cuentan cuando han cerrado. Datos de {n} hora del {n}/{n}/{n} {n}:{n}": "Bullish divergence: the price makes a lower low while RSI or MACD makes a higher low. {n}h = signal in the last {n} hours; {n}h = in the last {n} hours; {n}h = in the last {n} days; {n}d = on the last daily candle. The {n}- and {n}-hour candles are built from the {n}-hour ones and only count once closed. {n}-hour data from {n1}/{n0}/{n2} {n3}:{n4}",
+"Divergencia bajista: el precio marca un máximo más alto y el RSI o el MACD uno más bajo. {n} h = señal en las últimas {n} horas; {n} h = en las últimas {n} horas; {n} h = en los últimos {n} días; {n} d = en la última vela diaria. Las velas de {n} y {n} horas se construyen con las de {n} hora y solo cuentan cuando han cerrado. Datos de {n} hora del {n}/{n}/{n} {n}:{n}": "Bearish divergence: the price makes a higher high while RSI or MACD makes a lower high. {n}h = signal in the last {n} hours; {n}h = in the last {n} hours; {n}h = in the last {n} days; {n}d = on the last daily candle. The {n}- and {n}-hour candles are built from the {n}-hour ones and only count once closed. {n}-hour data from {n1}/{n0}/{n2} {n3}:{n4}",
+"Divergencia alcista (RSI o MACD) en velas de {n} horas, reciente (últimos {n} días).": "Bullish divergence (RSI or MACD) on {n}-hour candles, recent (last {n} days).",
+"Divergencia bajista (RSI o MACD) en velas de {n} horas, reciente (últimos {n} días).": "Bearish divergence (RSI or MACD) on {n}-hour candles, recent (last {n} days)."
 };

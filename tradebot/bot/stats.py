@@ -21,24 +21,29 @@ def multi_tf(d):
     vez que ella. Cada señal se mantiene «reciente» un tiempo (1 h: 6 velas; 4 h: 8; 12 h: 24) para
     poder ver si coinciden varias temporalidades.
     """
-    from .indicators import divergences, rsi as _rsi
+    from .indicators import divergences, forming_divergence, rsi as _rsi
     ohlc = {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
     end_last = d.index[-1] + pd.Timedelta(hours=1)
     recent = {"1h": d["bull_div"].rolling(6, min_periods=1).max().astype(bool),
               "1h_bear": d["bear_div"].rolling(6, min_periods=1).max().astype(bool)}
     new = {}
-    for tf, hours, keep in (("4h", 4, 8), ("12h", 12, 24)):
+    # Como lo ven los traders: mínimo confirmado con 2 velas, RSI < 50 y la señal vigente unas cuantas velas
+    for tf, hours, keep in (("4h", 4, 20), ("12h", 12, 48)):
         r = d[list(ohlc)].resample(f"{hours}h", label="left", closed="left").agg(ohlc).dropna(subset=["close"])
         r = r[r.index + pd.Timedelta(hours=hours) <= end_last]  # solo velas ya cerradas
         if len(r) < 60:
-            for x in ("bull", "bear"):
+            for x in ("bull", "bear", "form"):
                 new[f"{x}_div_{tf}"] = pd.Series(False, index=d.index)
             continue
         r["rsi14"] = _rsi(r["close"], 14)
         e12, e26 = r["close"].ewm(span=12, adjust=False).mean(), r["close"].ewm(span=26, adjust=False).mean()
         r["macd"] = e12 - e26
         r["macd_sig"] = r["macd"].ewm(span=9, adjust=False).mean()
-        dv = divergences(r)
+        dv = divergences(r, k=2, rsi_bull=50, rsi_bear=50)
+        fm = forming_divergence(r, k=2)
+        kf = pd.Series(fm.to_numpy(), index=r.index + pd.Timedelta(hours=hours - 1))
+        kf = kf[~kf.index.duplicated(keep="last")]
+        new[f"form_div_{tf}"] = kf.reindex(kf.index.union(d.index)).fillna(False).astype(bool).reindex(d.index).fillna(False).rolling(hours, min_periods=1).max().astype(bool)
         for x in ("bull", "bear"):
             sig = dv[f"{x}_div_rsi"] | dv[f"{x}_div_macd"]
             known = pd.Series(sig.to_numpy(), index=r.index + pd.Timedelta(hours=hours - 1))  # vela de 1 h que cierra con ella

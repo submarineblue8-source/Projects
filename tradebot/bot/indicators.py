@@ -124,7 +124,7 @@ def add_all(df, bars_per_year=252):
     return df
 
 
-def divergences(df, k=3, min_gap=5, max_gap=60):
+def divergences(df, k=3, min_gap=5, max_gap=60, rsi_bull=40, rsi_bear=60):
     """Divergencias alcistas y bajistas con RSI(14) y con el histograma del MACD.
 
     Alcista: el precio marca un mínimo más bajo que el mínimo anterior, pero el indicador marca un
@@ -147,9 +147,24 @@ def divergences(df, k=3, min_gap=5, max_gap=60):
             ok_gap = (gap >= min_gap) & (gap <= max_gap)
             if kind == "bull":
                 cond = (P.pr < P.pr.shift()) & (P.iv > P.iv.shift()) & ok_gap
-                cond &= (P.iv < 40) if name == "rsi" else (P.iv < 0)
+                cond &= (P.iv < rsi_bull) if name == "rsi" else (P.iv < 0)
             else:
                 cond = (P.pr > P.pr.shift()) & (P.iv < P.iv.shift()) & ok_gap
-                cond &= (P.iv > 60) if name == "rsi" else (P.iv > 0)
+                cond &= (P.iv > rsi_bear) if name == "rsi" else (P.iv > 0)
             out[f"{kind}_div_{name}"] = cond.reindex(df.index, fill_value=False).astype(bool)
     return out
+
+
+def forming_divergence(df, k=2, lookback=60, rsi_max=50):
+    """Divergencia alcista «en formación», como la marcan muchos traders en tiempo real.
+
+    La vela actual cierra por debajo del último mínimo confirmado (dentro de las últimas `lookback` velas)
+    pero el RSI(14) está por encima del que tenía en aquel mínimo. Solo usa velas ya cerradas.
+    """
+    rsi14 = df["rsi14"] if "rsi14" in df else rsi(df["close"], 14)
+    low = df["low"]
+    w = 2 * k + 1
+    is_p = (low.shift(k) == low.rolling(w).min()) & low.rolling(w).min().notna()
+    pl = low.shift(k).where(is_p).ffill(limit=lookback)
+    pr = rsi14.shift(k).where(is_p).ffill(limit=lookback)
+    return ((df["close"] < pl) & (rsi14 > pr) & (rsi14 < rsi_max)).fillna(False).astype(bool)

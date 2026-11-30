@@ -221,3 +221,4 @@ details.sect>summary::-webkit-details-marker{display:none}details.sect>summary .
 @media(max-width:720px){.li.mkt{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.7fr) 84px;gap:8px}.li .hm{display:none}.hzh{font-size:10px}.hzm i{width:22px;height:22px;font-size:12px}}
 @media(max-width:720px){.head p{font-size:14px}.head h1{font-size:28px}}
 .hzm.hzhd i{background:none!important;box-shadow:none!important;height:auto;font-size:10px;font-weight:600;color:var(--muted)}
+.dvc.fm{background:color-mix(in srgb,var(--up) 8%,transparent);color:var(--up);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--up) 45%,transparent)}
