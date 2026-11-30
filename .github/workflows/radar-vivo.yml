@@ -4,9 +4,11 @@ name: Radar · en vivo (cada 15 minutos)
 # Reutiliza las velas y la validación de la última pasada completa (caché), así tarda pocos minutos.
 # Publica solo latest.json y latest_1h.json en la rama «vivo», reescribiéndola cada vez:
 # el historial del repositorio no crece y Netlify no publica nada (no gasta créditos).
+# GitHub no garantiza las tareas cada 15 minutos (a menudo se salta muchas). Por eso cada ejecución
+# se queda ~2 horas actualizando cada 15 minutos por su cuenta, y la siguiente espera en cola a que termine.
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -19,7 +21,7 @@ concurrency:
 jobs:
   vivo:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 135
     env:
       PYTHONUNBUFFERED: "1"
       COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
@@ -46,16 +48,24 @@ jobs:
           cache: pip
           cache-dependency-path: tradebot/requirements.txt
       - run: pip install -r requirements.txt
-      - name: Velas recientes, indicadores y señales
-        run: python main.py vivo
-      - name: Publicar en la rama «vivo»
+      - name: Actualizar cada 15 minutos durante ~2 horas
         env:
           TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/vivo
-          cp web/data/latest.json web/data/latest_1h.json /tmp/vivo/ 2>/dev/null || true
-          cd /tmp/vivo
-          git init -q -b vivo
-          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com add -A
-          git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Radar en vivo $(date -u +'%F %H:%M') [skip netlify]"
-          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vivo
+          publicar() {
+            rm -rf /tmp/vivo && mkdir -p /tmp/vivo
+            cp web/data/latest.json web/data/latest_1h.json /tmp/vivo/ 2>/dev/null || true
+            ( cd /tmp/vivo
+              git init -q -b vivo
+              git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com add -A
+              git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Radar en vivo $(date -u +'%F %H:%M') [skip netlify]"
+              git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vivo ) && echo "Publicado $(date -u +%H:%M) UTC"
+          }
+          fin=$((SECONDS + 110 * 60))
+          while true; do
+            python main.py vivo && publicar || echo "Esta vuelta falló; se reintenta en la siguiente"
+            [ $SECONDS -ge $fin ] && break
+            espera=$(( 900 - $(date +%s) % 900 + 60 ))   # a los minutos :01, :16, :31 y :46
+            echo "Siguiente actualización en $((espera / 60)) min"
+            sleep $espera
+          done
