@@ -47,12 +47,30 @@ def live_crypto_prices(items):
     return out
 
 
-def _recent_stock_hourly(item):
+_HOURLY = {}
+
+
+def prefetch_stock_hourly(items):
+    """Velas de 1 hora recientes de todas las acciones de una vez (Alpaca si hay clave; si no, Yahoo en bloque)."""
+    if _HOURLY:
+        return
+    tick = [x["ticker"] for x in items]
     if sources.alpaca_ok():
-        df = sources.alpaca_hourly(item["ticker"], days=RECENT_DAYS["1h"] + 3)
-        if df is not None:
-            return df
-    return data._yahoo_one(item, "acciones", "5d", "1h")
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(8) as ex:
+            for t, df in zip(tick, ex.map(lambda t: sources.alpaca_hourly(t, days=RECENT_DAYS["1h"] + 3), tick)):
+                _HOURLY[t] = df
+        return
+    try:
+        import yfinance as yf
+        for i in range(0, len(tick), 50):
+            _HOURLY.update(data._fetch(yf, tick[i:i + 50], "5d", "1h", threads=True))
+    except Exception as e:
+        print(f"  Yahoo no respondió para las velas de 1 hora ({type(e).__name__})")
+
+
+def _recent_stock_hourly(item):
+    return _HOURLY.get(item["ticker"])
 
 
 def _recent(cls, item, interval, cg_price):
@@ -82,7 +100,8 @@ def _today_from_hourly(daily, hourly):
     h = _utc_naive(hourly)
     day = h.index[-1].normalize()
     t = h[h.index.normalize() == day]
-    if t.empty or (len(daily) and daily.index[-1] > day):
+    today = pd.Timestamp.utcnow().tz_localize(None).normalize()
+    if t.empty or (len(daily) and daily.index[-1] > day) or (len(daily) and daily.index[-1] == day and day != today):
         return daily
     row = pd.DataFrame({"open": [t.open.iloc[0]], "high": [t.high.max()], "low": [t.low.min()],
                         "close": [t.close.iloc[-1]], "volume": [t.volume.sum()]}, index=[day])
@@ -93,36 +112,43 @@ def refresh(uni, interval):
     """Añade las velas recientes a las guardadas. Devuelve cuántos activos se actualizaron."""
     t0 = time.time()
     cg = live_crypto_prices(uni.get("cripto", [])) if "cripto" in uni else {}
-    n_ok = n_miss = 0
-    for cls, items in uni.items():
-        for item in items:
-            p = data._path(cls, item["ticker"], interval)
-            if not p.exists():
-                n_miss += 1
-                continue
-            old = _utc_naive(pd.read_csv(p, index_col=0, parse_dates=True))
-            price = cg.get(item.get("cg_id")) if cls == "cripto" else None
+    if "acciones" in uni:
+        prefetch_stock_hourly(uni["acciones"])
+
+    def one(job):
+        cls, item = job
+        p = data._path(cls, item["ticker"], interval)
+        if not p.exists():
+            return "miss"
+        old = _utc_naive(pd.read_csv(p, index_col=0, parse_dates=True))
+        price = cg.get(item.get("cg_id")) if cls == "cripto" else None
+        try:
+            new = _utc_naive(_recent(cls, item, interval, price))
+        except Exception:
+            new = None
+        df = _merge(old, new)
+        if cls == "acciones" and interval == "1d":
             try:
-                new = _utc_naive(_recent(cls, item, interval, price))
+                df = _today_from_hourly(df, _recent_stock_hourly(item))
             except Exception:
-                new = None
-            df = _merge(old, new)
-            if cls == "acciones" and interval == "1d":
-                try:
-                    df = _today_from_hourly(df, _recent_stock_hourly(item))
-                except Exception:
-                    pass
-            if cls == "cripto" and price:
-                if interval == "1d":
-                    df = data._with_cg_price(df, price)
-                elif df.index[-1] >= pd.Timestamp.utcnow().tz_localize(None).floor("h"):
-                    i = df.index[-1]
-                    df.loc[i, "close"] = float(price)
-                    df.loc[i, "high"] = max(df.loc[i, "high"], float(price))
-                    df.loc[i, "low"] = min(df.loc[i, "low"], float(price))
-            df.to_csv(p)
-            n_ok += new is not None
-        print(f"  {cls}: velas de {interval} al día", flush=True)
+                pass
+        if cls == "cripto" and price:
+            if interval == "1d":
+                df = data._with_cg_price(df, price)
+            elif df.index[-1] >= pd.Timestamp.utcnow().tz_localize(None).floor("h"):
+                i = df.index[-1]
+                df.loc[i, "close"] = float(price)
+                df.loc[i, "high"] = max(df.loc[i, "high"], float(price))
+                df.loc[i, "low"] = min(df.loc[i, "low"], float(price))
+        df.to_csv(p)
+        return "ok" if new is not None else "old"
+
+    from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [(cls, item) for cls, items in uni.items() for item in items]
+    with ThreadPoolExecutor(8) as ex:
+        res = Counter(ex.map(one, jobs))
+    n_ok, n_miss = res["ok"], res["miss"]
     print(f"Velas recientes de {interval}: {n_ok} activos actualizados, {n_miss} sin caché · {time.time() - t0:.0f} s", flush=True)
     return n_ok, n_miss
 
