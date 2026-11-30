@@ -169,6 +169,12 @@ def run(interval):
     graded = saved["graded"]
     opps = scanner.scan(prep, graded)
     p = export.build(prep, graded, opps, uni, interval, live=saved.get("fecha") or True)
+    if interval == "1d":
+        try:
+            from . import apertura
+            apertura.build(uni)
+        except Exception as e:
+            print(f"Antes de la apertura: no se pudo generar ({type(e).__name__}: {e})")
     print(f"Indicadores y señales de {interval} recalculados en {time.time() - t0:.0f} s → {p.name} "
           f"({len(opps)} señales activas) · {dt.datetime.utcnow():%H:%M} UTC", flush=True)
     return True

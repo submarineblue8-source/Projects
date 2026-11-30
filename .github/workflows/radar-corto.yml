@@ -38,6 +38,7 @@ jobs:
             tradebot/data/universo.json
             tradebot/data/graded_*.pkl
             tradebot/data/fuentes_*.json
+            tradebot/data/implicito.json
           key: radar-data-${{ github.run_id }}
           restore-keys: radar-data-
       - uses: actions/setup-python@v5
@@ -60,6 +61,7 @@ jobs:
             tradebot/data/universo.json
             tradebot/data/graded_*.pkl
             tradebot/data/fuentes_*.json
+            tradebot/data/implicito.json
           key: radar-data-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Guardar los resultados
         if: always()

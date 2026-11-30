@@ -139,6 +139,15 @@ def _sentiment(prep):
         return {"amplitud": breadth}
 
 
+def _levels(d):
+    try:
+        from .apertura import levels
+        lv = levels(d[["open", "high", "low", "close"]])
+        return {k: lv[k] for k in ("pdh", "pdl", "pdc", "pwh", "pwl", "atr", "sup", "res", "h52", "l52")} if lv else None
+    except Exception:
+        return None
+
+
 def build(prep, graded, opps, universe, interval, demo=False, live=False):
     from .stats import asset_stats
     best = {}
@@ -173,6 +182,7 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
                 "date": d.index[-1].date().isoformat(),
                 "ind": {k: _sig(last.get(k)) for k in IND} | {"hh_hl": bool(last.get("hh_hl", False)), "lh_ll": bool(last.get("lh_ll", False))},
                 "trend": trend_score(last),
+                **({"lv": _levels(d)} if interval == "1d" and not d.attrs.get("bad") else {}),
                 "rs": {r.id: (lambda st: [st["n"], round(st["win"], 3), round(st["mean"], 4)] if st else None)(
                     asset_stats(d, r.id, best.get((cls, r.id), 5), r.metric)) for r in RULES},
             })
