@@ -658,6 +658,140 @@ function sentLine() {
   return `<button class="sline" data-tab="macro">${parts.join('<span class="muted">·</span>')}<span class="muted">›</span></button>`;
 }
 
+/* ---------- gráfica de velas (tiempo real, hasta 5 años) ---------- */
+const CTF = [['15m', '15 min'], ['1h', '1 h'], ['1d', 'Diario'], ['1w', 'Semanal'], ['1M', 'Mensual']];
+const CDEF = {'15m': 96, '1h': 120, '1d': 180, '1w': 156, '1M': 60};
+const startBars = () => Math.min(CDEF[CH.tf], Math.max(30, Math.floor(((document.getElementById('cwrap') || {}).clientWidth || 360) - 62) / 5));
+const CH = {tf: '1d', key: null, bars: null, n: 180, off: 0, cross: null, err: false, src: ''};
+const CCACHE = new Map();
+// los colores del tema usan light-dark(); el lienzo necesita el color ya resuelto (rgb)
+function cssv(n, alpha) {
+  let el = document.getElementById('cprobe');
+  if (!el) { el = document.createElement('span'); el.id = 'cprobe'; el.style.display = 'none'; document.body.appendChild(el); }
+  el.style.color = `var(${n})`;
+  const m = getComputedStyle(el).color.match(/[\d.]+/g) || [128, 128, 128];
+  return alpha == null ? `rgb(${m[0]},${m[1]},${m[2]})` : `rgba(${m[0]},${m[1]},${m[2]},${alpha})`;
+}
+function chartShell(c, sym, a) {
+  return `<div class="pchart" data-k="${esc(c)}|${esc(sym)}"><div class="row between wrapr" style="gap:8px"><div class="chips ctf" role="group" aria-label="Temporalidad">${CTF.map(([k, n]) => `<button class="chip" data-ctf="${k}" aria-pressed="${CH.tf === k}">${n}</button>`).join('')}</div></div>
+  <div class="chead mono xs" id="chead">&nbsp;</div>
+  <div class="cwrap" id="cwrap"><div class="chart">${bigChart(a.spark, a.ind)}</div></div>
+  <p class="xs muted" id="cfoot">Últimas 90 ${U().unit} · <span style="color:var(--blue)">- - -</span> media de 200</p></div>`;
+}
+function apiSym(a) { return a.clase === 'cripto' ? a.symbol : (a.live || a.symbol); }
+async function loadBars(a, tf, n) {
+  const k = a.clase + '|' + a.symbol + '|' + tf;
+  const hit = CCACHE.get(k);
+  const ttl = tf === '15m' || tf === '1h' ? 60e3 : 600e3;
+  if (!n && hit && Date.now() - hit.t < ttl) return hit;
+  const r = await fetch(`/api/velas?c=${a.clase}&s=${encodeURIComponent(apiSym(a))}&tf=${tf}${n ? '&n=' + n : ''}`, {cache: 'no-store'});
+  if (!r.ok) throw new Error('velas');
+  const js = await r.json();
+  if (!js.bars || !js.bars.length) throw new Error('vacío');
+  if (n && hit) { const m = new Map(hit.bars.map(b => [b[0], b])); js.bars.forEach(b => m.set(b[0], b)); hit.bars = [...m.values()].sort((x, y) => x[0] - y[0]); hit.t = Date.now(); return hit; }
+  const out = {bars: js.bars, src: js.src, t: Date.now()};
+  CCACHE.set(k, out);
+  return out;
+}
+async function mountChart() {
+  const box = document.querySelector('.pchart');
+  if (!box) return;
+  const [c, sym] = box.dataset.k.split('|'), a = asset(c, sym) || assetIn(CACHE['1d'], c, sym);
+  if (!a) return;
+  const key = box.dataset.k;
+  if (CH.key !== key) { CH.key = key; CH.cross = null; CH.off = 0; CH.n = startBars(); }
+  try {
+    const d = await loadBars(a, CH.tf);
+    if (!document.querySelector('.pchart') || document.querySelector('.pchart').dataset.k !== key) return;
+    CH.bars = d.bars; CH.src = d.src; CH.err = false;
+    const w = document.getElementById('cwrap');
+    if (!w.querySelector('canvas')) { w.innerHTML = '<canvas id="cv" aria-label="Gráfica de velas"></canvas>'; bindChart(); }
+    drawChart();
+    const f = document.getElementById('cfoot');
+    if (f) f.innerHTML = `${esc(CTF.find(x => x[0] === CH.tf)[1])} · datos de ${esc(CH.src)} · se actualiza solo · <span style="color:var(--blue)">- - -</span> media de 200 · arrastra para moverte, pellizca o usa la rueda para acercar`;
+  } catch (e) { CH.err = true; }
+}
+function sma(vals, n) { const out = []; let s2 = 0; vals.forEach((v, i) => { s2 += v; if (i >= n) s2 -= vals[i - n]; out.push(i >= n - 1 ? s2 / n : null); }); return out; }
+function fmtT(t) {
+  const d = new Date(t), intr = CH.tf === '15m' || CH.tf === '1h';
+  return intr ? d.toLocaleString(LOC(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
+    : CH.tf === '1M' ? d.toLocaleDateString(LOC(), {month: 'short', year: 'numeric'}) : d.toLocaleDateString(LOC(), {day: 'numeric', month: 'short', year: 'numeric'});
+}
+function drawChart() {
+  const cv = document.getElementById('cv'); if (!cv || !CH.bars) return;
+  const W = cv.clientWidth || 340, H = 300, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const B = CH.bars, N = B.length, axR = 62, axB = 20, pw = W - axR, ph = H - axB, volH = ph * .16;
+  CH.n = Math.max(15, Math.min(CH.n, N)); CH.off = Math.max(0, Math.min(CH.off, N - CH.n));
+  const end = N - CH.off, st = Math.max(0, end - CH.n), vis = B.slice(st, end), m200 = sma(B.map(b => b[4]), 200).slice(st, end);
+  let hi = Math.max(...vis.map(b => b[2])), lo = Math.min(...vis.map(b => b[3]));
+  const pad = (hi - lo) * .08 || hi * .01; hi += pad; lo -= pad;
+  const y = v => (ph - volH) * (1 - (v - lo) / (hi - lo)), bw = pw / vis.length, x = i => i * bw + bw / 2;
+  const up = cssv('--up'), dn = cssv('--dn'), ink = cssv('--muted'), line = cssv('--line'), upA = cssv('--up', .28), dnA = cssv('--dn', .28);
+  g.font = '11px "Geist Mono", ui-monospace, monospace'; g.textBaseline = 'middle';
+  // rejilla y eje de precios
+  const steps = 5;
+  for (let k = 0; k <= steps; k++) { const v = lo + (hi - lo) * k / steps, yy = y(v);
+    g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke();
+    if (yy > 8 && yy < ph - volH - 4) { g.fillStyle = ink; g.textAlign = 'left'; g.fillText(price(v), pw + 6, yy); } }
+  // volumen
+  const vmax = Math.max(...vis.map(b => b[5] || 0)) || 1;
+  vis.forEach((b, i) => { const h = (b[5] || 0) / vmax * volH; g.fillStyle = b[4] >= b[1] ? upA : dnA; g.fillRect(x(i) - Math.max(1, bw * .35), ph - h, Math.max(1, bw * .7), h); });
+  // velas (o línea si hay muchísimas)
+  if (bw < 2.2) { g.strokeStyle = vis.at(-1)[4] >= vis[0][4] ? up : dn; g.lineWidth = 1.5; g.beginPath(); vis.forEach((b, i) => i ? g.lineTo(x(i), y(b[4])) : g.moveTo(x(i), y(b[4]))); g.stroke(); }
+  else vis.forEach((b, i) => { const col = b[4] >= b[1] ? up : dn; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x(i), y(b[2])); g.lineTo(x(i), y(b[3])); g.stroke();
+    const top = y(Math.max(b[1], b[4])), bot = y(Math.min(b[1], b[4])); g.fillRect(x(i) - bw * .36, top, Math.max(1, bw * .72), Math.max(1, bot - top)); });
+  // media de 200
+  g.strokeStyle = cssv('--blue'); g.setLineDash([4, 4]); g.lineWidth = 1.2; g.beginPath(); let started = false;
+  m200.forEach((v, i) => { if (v == null || v < lo || v > hi) { started = false; return; } started ? g.lineTo(x(i), y(v)) : (g.moveTo(x(i), y(v)), started = true); }); g.stroke(); g.setLineDash([]);
+  // último precio
+  const last = B[N - 1], ly = y(last[4]);
+  if (ly >= 0 && ly <= ph - volH) { const col = last[4] >= last[1] ? up : dn; g.strokeStyle = col; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, ly); g.lineTo(pw, ly); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col; g.fillRect(pw + 1, ly - 9, axR - 2, 18); g.fillStyle = '#fff'; g.fillText(price(last[4]), pw + 6, ly); }
+  // fechas
+  g.fillStyle = ink; g.textAlign = 'center';
+  const nl = Math.max(2, Math.floor(pw / 90));
+  for (let k = 0; k < nl; k++) { const i = Math.round((vis.length - 1) * (k + .5) / nl); g.fillText(fmtT(vis[i][0]).replace(/,? \d{1,2}:\d{2}.*$/, m => CH.tf === '15m' ? m : ''), x(i), H - 8); }
+  // cruz
+  const hd = document.getElementById('chead');
+  const ci = CH.cross != null ? Math.max(0, Math.min(vis.length - 1, Math.floor(CH.cross / bw))) : null;
+  const b = ci != null ? vis[ci] : vis.at(-1), prev = ci != null ? (vis[ci - 1] || b) : vis.at(-2) || b;
+  if (ci != null) { g.strokeStyle = ink; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x(ci), 0); g.lineTo(x(ci), ph); g.moveTo(0, y(b[4])); g.lineTo(pw, y(b[4])); g.stroke(); g.setLineDash([]); }
+  if (hd) { const ch = b[4] / prev[4] - 1;
+    hd.innerHTML = `<span class="muted">${esc(fmtT(b[0]))}</span> O <b>${price(b[1])}</b> H <b>${price(b[2])}</b> L <b>${price(b[3])}</b> C <b class="${cls(ch)}">${price(b[4])}</b> <span class="${cls(ch)}">${pct(ch, true, 2)}</span>`; }
+}
+function bindChart() {
+  const cv = document.getElementById('cv'); if (!cv) return;
+  const pts = new Map(); let lastX = null, pinch = null, moved = false;
+  const bwNow = () => (cv.clientWidth - 62) / CH.n;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e.clientX); lastX = e.clientX; moved = false;
+    if (pts.size === 2) { const v = [...pts.values()]; pinch = {d: Math.abs(v[0] - v[1]), n: CH.n}; } });
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect();
+    if (pts.has(e.pointerId)) {
+      pts.set(e.pointerId, e.clientX);
+      if (pts.size === 2 && pinch) { const v = [...pts.values()], d = Math.abs(v[0] - v[1]) || 1; CH.n = Math.round(pinch.n * pinch.d / d); moved = true; drawChart(); return; }
+      const dx = e.clientX - lastX; if (Math.abs(dx) > 2) { moved = true; const bars = Math.round(dx / bwNow()); if (bars) { CH.off += bars; lastX = e.clientX; CH.cross = null; drawChart(); } }
+    } else if (e.pointerType === 'mouse') { CH.cross = e.clientX - r.left; drawChart(); }
+  });
+  const upH = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!moved && e.pointerType !== 'mouse') { const r = cv.getBoundingClientRect(); CH.cross = CH.cross == null ? e.clientX - r.left : null; drawChart(); } };
+  cv.addEventListener('pointerup', upH); cv.addEventListener('pointercancel', upH);
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { CH.cross = null; drawChart(); } });
+  cv.addEventListener('wheel', e => { e.preventDefault(); CH.n = Math.round(CH.n * (e.deltaY > 0 ? 1.15 : 0.87)); drawChart(); }, {passive: false});
+}
+// tiempo real: cada 20 s se piden las últimas velas (cripto y acciones en horario) y se redibuja
+setInterval(async () => {
+  const box = document.querySelector('.pchart'); if (!box || document.hidden || CH.err || !CH.bars) return;
+  const [c, sym] = box.dataset.k.split('|'), a = asset(c, sym); if (!a) return;
+  try { const d = await loadBars(a, CH.tf, 3); CH.bars = d.bars; } catch (e) { return; }
+  const l = lv(a); if (l && l.p && CH.bars.length) { const b = CH.bars[CH.bars.length - 1]; b[4] = l.p; b[2] = Math.max(b[2], l.p); b[3] = Math.min(b[3], l.p); }
+  drawChart();
+}, 20000);
+window.addEventListener('resize', () => drawChart());
+
 /* ---------- views ---------- */
 function vOpps() {
   const all0 = D.opportunities.filter(o => (S.plazo === 'all' || HL(o.clase, o.horizonte) === S.plazo) && inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
@@ -900,7 +1034,7 @@ function vDrawer() {
   <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div>
   <div><div class="big">${lp(a)}</div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
   ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : hzCard(c, s) + verdictCard(a)}
-  <div class="chart">${bigChart(a.spark, a.ind)}</div><p class="xs muted" style="margin-top:-12px">Últimas 90 ${U().unit} · <span style="color:var(--blue)">- - -</span> media de 200</p>
+  ${chartShell(c, s, a)}
   <details class="sect"><summary><b>Tendencia e indicadores</b><span class="chev">›</span></summary><div class="sectb">
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
   ${trendCard(a.trend, a.bad ? null : verdict(a))}
@@ -923,6 +1057,7 @@ function render() {
   $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' ? '' : bar) + demo + ({opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab] || vOpps)();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
+  if (S.asset) setTimeout(mountChart, 0);
   const lvEl = $('#live'); if (lvEl) lvEl.innerHTML = liveStrip();
   if (LANG === 'en' && !trObs) trNode(document.body);
   document.body.style.overflow = S.asset ? 'hidden' : '';
@@ -932,6 +1067,8 @@ function render() {
 
 document.addEventListener('click', e => {
   if (e.target.closest('#lang')) return setLang(LANG === 'en' ? 'es' : 'en');
+  const ctf = e.target.closest('[data-ctf]');
+  if (ctf) { CH.tf = ctf.dataset.ctf; CH.n = startBars(); CH.off = 0; CH.cross = null; document.querySelectorAll('[data-ctf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ctf === CH.tf)); return mountChart(); }
   const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-dv],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
