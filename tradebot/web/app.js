@@ -34,22 +34,32 @@ if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 const themeBtn = () => { $('#theme').innerHTML = dark() ? I.sun : I.moon; $('#theme').setAttribute('aria-label', dark() ? 'Modo día' : 'Modo noche'); };
 
-async function load() {
-  if (CACHE[S.itv] !== undefined) { D = CACHE[S.itv]; return render(); }
-  LOADING = true; render();
-  const got = await Promise.all(SOURCES(S.itv).map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
+async function fetchItv(itv) {
+  const got = await Promise.all(SOURCES(itv).map(u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)));
   const ok = got.filter(Boolean).sort((a, b) => (b.meta.generated > a.meta.generated) - (b.meta.generated < a.meta.generated) || (a.meta.demo - b.meta.demo));
-  D = ok[0] || null;
-  if (D) {
-    D.info = Object.fromEntries(D.ruleInfo.map(r => [r.id, r]));
-    D.byRule = {};
-    for (const r of D.rules) (D.byRule[r.clase + '|' + r.regla] ||= []).push(r);
+  const X = ok[0] || null;
+  if (X) {
+    X.info = Object.fromEntries(X.ruleInfo.map(r => [r.id, r]));
+    X.byRule = {};
+    for (const r of X.rules) (X.byRule[r.clase + '|' + r.regla] ||= []).push(r);
     for (const c of ['acciones', 'cripto']) {
-      const list = D.assets.filter(a => a.clase === c), hasCap = list.some(a => a.cap > 0);
-      if (hasCap) list.sort((a, b) => (b.cap || 0) - (a.cap || 0));
+      const list = X.assets.filter(a => a.clase === c);
+      if (list.some(a => a.cap > 0)) list.sort((a, b) => (b.cap || 0) - (a.cap || 0));
       list.forEach((a, k) => a.rank = k + 1);
     }
   }
+  return X;
+}
+async function ensureItv(itv) {
+  if (CACHE[itv] !== undefined) return;
+  CACHE[itv] = 'loading';
+  CACHE[itv] = await fetchItv(itv);
+  render();
+}
+async function load() {
+  if (CACHE[S.itv] !== undefined && CACHE[S.itv] !== 'loading') { D = CACHE[S.itv]; return render(); }
+  LOADING = true; render();
+  D = await fetchItv(S.itv);
   CACHE[S.itv] = D;
   LOADING = false;
   if (MAC === undefined) loadMacro();
@@ -419,6 +429,45 @@ function vMacro() {
   return h + `<p class="sm muted">Datos: FRED (Reserva Federal de St. Louis), Yahoo Finance, CME (futuros de fondos federales)${F.kalshi ? ' y Kalshi' : ''}. Actualizado ${new Date(M.actualizado).toLocaleString('es-ES', {dateStyle: 'medium', timeStyle: 'short'})}.</p>`;
 }
 
+/* ---------- divergencias por temporalidad ---------- */
+const DIVTF = {bull: [['1h', '1h', ['div_alcista_rsi', 'div_alcista_macd']], ['4h', '1h', ['div_alcista_4h']], ['12h', '1h', ['div_alcista_12h']], ['1d', '1d', ['div_alcista_rsi', 'div_alcista_macd']]],
+  bear: [['1h', '1h', ['div_bajista_rsi', 'div_bajista_macd']], ['4h', '1h', ['div_bajista_4h']], ['12h', '1h', ['div_bajista_12h']], ['1d', '1d', ['div_bajista_rsi', 'div_bajista_macd']]]};
+function divStat(X, c, ids) {
+  if (!X || X === 'loading') return null;
+  const rows = ids.flatMap(id => (X.byRule[c + '|' + id] || []).map(r => ({...r, _x: X}))).filter(r => r.n_ALL > 0);
+  return rows.sort((a, b) => ORDER[a.nota] - ORDER[b.nota] || Math.abs(b.edge_OOS || 0) - Math.abs(a.edge_OOS || 0))[0] || null;
+}
+function vDiv(head) {
+  ensureItv('1d'); ensureItv('1h');
+  const X1 = CACHE['1d'], XH = CACHE['1h'];
+  if (!X1 || X1 === 'loading' || !XH || XH === 'loading') return head + `<div class="empty">Cargando velas diarias y de 1 hora…</div>`;
+  const side = S.dv || 'bull', TF = DIVTF[side], src = {'1d': X1, '1h': XH};
+  const hasTF = tf => (XH.ruleInfo || []).some(r => r.id === 'div_alcista_4h');
+  const rows = new Map();
+  for (const [lab, itv, ids] of TF) for (const a of src[itv].assets) {
+    if (!inCls(a.clase) || a.bad) continue;
+    const k = a.clase + '|' + a.symbol, on = ids.some(id => a.signals.includes(id));
+    if (!rows.has(k)) rows.set(k, {a, tf: {}});
+    if (on) rows.get(k).tf[lab] = true;
+  }
+  const list = [...rows.values()].map(r => ({...r, n: Object.keys(r.tf).length})).filter(r => r.n > 0).sort((x, y) => y.n - x.n || (x.a.clase > y.a.clase) - (x.a.clase < y.a.clase) || x.a.rank - y.a.rank);
+  const chip = (v, n) => `<button class="chip" data-dv="${v}" aria-pressed="${side === v}">${n}</button>`;
+  const L = side === 'bull';
+  let h = head + `<div class="chips">${chip('bull', '↑ Divergencia alcista')}${chip('bear', '↓ Divergencia bajista')}</div>`;
+  if (!hasTF()) h += `<div class="banner" style="background:var(--bluebg);color:var(--ink)"><p>Las columnas de 1 h, 4 h y 12 h se llenan en la próxima pasada de velas de 1 hora del bot (cada 2 horas).</p></div>`;
+  // estadística histórica por temporalidad
+  const stat = ['acciones', 'cripto'].filter(inCls).map(c => `<div class="card" style="gap:6px"><h2 style="font-size:15px">Qué pasó después · ${CLS[c]}</h2>${TF.map(([lab, itv, ids]) => { const b = divStat(src[itv], c, ids);
+    if (!b) return `<div class="row between sm"><b>${lab}</b><span class="muted">sin datos aún</span></div>`;
+    const p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
+    return `<div class="row between sm" style="gap:8px"><b style="width:36px">${lab}</b><span style="flex:1" class="muted">${L ? 'subió' : 'bajó'} <b style="color:${p > base ? 'var(--up)' : 'var(--dn)'}">${pct(p, false, 0)}</b> en ${esc(b._x.meta.hlabels[c][b.h] || b.h)} (normal ${pct(base, false, 0)})</span><span class="tag ${esc(b.nota)}">${esc(b.nota)}</span></div>`; }).join('')}</div>`).join('');
+  h += `<div class="grid">${stat}</div>`;
+  if (!list.length) return h + `<div class="empty">Ahora mismo ningún activo tiene una divergencia ${L ? 'alcista' : 'bajista'} reciente.</div>`;
+  const cell = on => `<span class="dvc ${on ? (L ? 'on-up' : 'on-dn') : ''}">${on ? (L ? '↑' : '↓') : '·'}</span>`;
+  h += `<div class="list"><div class="li h dvrow" aria-hidden="true"><span>Activo</span>${TF.map(t => `<span class="num">${t[0]}</span>`).join('')}<span class="num">Coinciden</span></div>
+  ${list.slice(0, 120).map(({a, tf, n}) => `<button class="li dvrow" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><b>${esc(a.symbol)}</b><br><span class="xs muted">${CLS[a.clase]}</span></span>${TF.map(t => `<span class="num">${cell(tf[t[0]])}</span>`).join('')}<span class="num"><b style="color:${n >= 2 ? (L ? 'var(--up)' : 'var(--dn)') : 'inherit'}">${n}/4</b></span></button>`).join('')}</div>`;
+  return h + `<p class="sm muted">Divergencia ${L ? 'alcista: el precio marca un mínimo más bajo y el RSI o el MACD uno más alto' : 'bajista: el precio marca un máximo más alto y el RSI o el MACD uno más bajo'}. 1 h = señal en las últimas 6 horas; 4 h = en las últimas 8 horas; 12 h = en el último día; 1 d = en la última vela diaria. Las velas de 4 y 12 horas se construyen con las de 1 hora y solo cuentan cuando han cerrado. Datos de 1 hora del ${new Date(XH.meta.generated).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'})}.</p>`;
+}
+
 /* ---------- views ---------- */
 function vOpps() {
   const all0 = D.opportunities.filter(o => (S.plazo === 'all' || HL(o.clase, o.horizonte) === S.plazo) && inCls(o.clase) && (S.grade === 'all' || S.grade === 'vol' || o.nota === S.grade) && (S.grade === 'vol' ? o.metrica === 'abs' : S.grade === 'all' ? true : o.metrica === 'ret'))
@@ -577,9 +626,11 @@ function vRank() {
     .sort((x, y) => y.t.score - x.t.score).slice(0, 40);
   const mx = rows.length ? rows[0].t.score : 1;
   const chip = (k, v, n) => `<button class="chip" data-${k}="${v}" aria-pressed="${S[k === 'rmode' ? 'rmode' : 'side'] === v}">${n}</button>`;
-  let h = `<div class="head"><h1>${S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja. El número grande de cada tarjeta es su puesto en este ranking, no su capitalización.</p></div>
-  <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}</div>
+  let h = `<div class="head"><h1>${S.rmode === 'div' ? 'Divergencias por temporalidad' : S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'div' ? 'Qué activos tienen ahora una divergencia en el gráfico de 1 hora, 4 horas, 12 horas o diario, y en cuántos a la vez. Cuantas más temporalidades coinciden, más fuerte se considera la señal; abajo ves lo que pasó de verdad después en el historial.' : S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja. El número grande de cada tarjeta es su puesto en este ranking, no su capitalización.</p></div>
+  <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}${chip('rmode', 'div', 'Divergencias')}</div>
   <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>${plazoChips()}`;
+  if (S.rmode === 'div') return vDiv(`<div class="head"><h1>Divergencias por temporalidad</h1><p>Qué activos tienen ahora una divergencia en el gráfico de 1 hora, 4 horas, 12 horas o diario, y en cuántos a la vez. Cuantas más temporalidades coinciden, más fuerte se considera la señal. Debajo ves lo que pasó de verdad después en el historial.</p></div>
+  <div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}${chip('rmode', 'div', 'Divergencias')}</div>`);
   h += concBanner();
   if (S.rmode === 'swing') return vSwing(h);
   if (!rows.length) return h + `<div class="empty">Hoy no hay ${S.rmode === 'rev' ? 'reversiones' : 'operaciones'} con ventaja demostrada${S.side !== 'both' ? ' en ese lado' : ''}. No forzar operaciones también es una decisión.</div>`;
@@ -687,7 +738,7 @@ function render() {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-asset],[data-close],#theme');
+  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-dv],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
   if (t.dataset.tab) { e.preventDefault(); S.tab = t.dataset.tab; S.asset = null; history.replaceState(null, '', '#' + S.tab); scrollTo(0, 0); }
@@ -696,9 +747,10 @@ document.addEventListener('click', e => {
   else if (t.dataset.rmode) S.rmode = t.dataset.rmode;
   else if (t.dataset.tm) S.tm = t.dataset.tm;
   else if (t.dataset.mh) S.mh = t.dataset.mh;
+  else if (t.dataset.dv) S.dv = t.dataset.dv;
   else if (t.dataset.side) S.side = t.dataset.side;
   else if (t.dataset.plazo) S.plazo = t.dataset.plazo;
-  else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = CACHE[S.itv] || null; render(); return load(); } }
+  else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = (CACHE[S.itv] && CACHE[S.itv] !== 'loading') ? CACHE[S.itv] : null; render(); return load(); } }
   else if (t.dataset.asset) S.asset = t.dataset.asset;
   else if (t.hasAttribute('data-close')) S.asset = null;
   render();

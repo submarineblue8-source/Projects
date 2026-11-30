@@ -199,3 +199,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .mverd{border-width:2px}
 .mbars{display:flex;align-items:flex-end;gap:3px;height:56px}.mbars>div{flex:1;height:100%;display:flex;align-items:flex-end}.mbars i{display:block;width:100%;border-radius:3px 3px 0 0}.mbars i.up{background:var(--up)}.mbars i.dn{background:var(--dn)}
 .mini td{white-space:nowrap}.mini td:first-child{white-space:normal}
+.dvrow{grid-template-columns:minmax(90px,1.4fr) repeat(4,minmax(34px,.6fr)) minmax(70px,.8fr)!important}
+.dvc{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:var(--muted);font-weight:700}
+.dvc.on-up{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}.dvc.on-dn{background:color-mix(in srgb,var(--dn) 16%,transparent);color:var(--dn)}
