@@ -1,4 +1,4 @@
-import { store, vapid, push, cleanAlerts, mergeAlerts, getMarkets } from '../../lib/shared.mjs';
+import { store, vapid, push, cleanAlerts, mergeAlerts, getMarkets, getCoins, searchCoins } from '../../lib/shared.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -22,6 +22,23 @@ export default async (req) => {
       } catch (e) {
         return json({ error: 'CoinGecko no responde ahora mismo (' + e.message + ')' }, 503);
       }
+    }
+
+    const cdn = (s) => ({ 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': `public, durable, s-maxage=${s}, stale-while-revalidate=120` });
+
+    if (route === 'search') {
+      const q = (url.searchParams.get('q') || '').trim().slice(0, 40);
+      if (q.length < 2) return json({ coins: [] });
+      try { return Response.json({ coins: await searchCoins(q) }, { headers: cdn(300) }); }
+      catch (e) { return json({ error: 'La búsqueda no responde ahora mismo (' + e.message + ')' }, 503); }
+    }
+
+    if (route === 'coins') {
+      const cur = url.searchParams.get('cur') === 'usd' ? 'usd' : 'eur';
+      const ids = (url.searchParams.get('ids') || '').split(',').filter((x) => /^[a-z0-9-]{1,80}$/.test(x)).slice(0, 25);
+      if (!ids.length) return json({ data: [] });
+      try { return Response.json(await getCoins(ids.sort(), cur), { headers: cdn(30) }); }
+      catch (e) { return json({ error: 'CoinGecko no responde ahora mismo (' + e.message + ')' }, 503); }
     }
 
     const body = post ? await req.json().catch(() => ({})) : {};
