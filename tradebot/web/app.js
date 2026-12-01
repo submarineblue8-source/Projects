@@ -109,7 +109,7 @@ const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0
 const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
-const TABS = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Oportunidades'], ['rank', 'Ranking'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
+const TABS = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Señales'], ['rank', 'Ranking'], ['macro', 'Macro'], ['track', 'Seguimiento'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
 const I = {
   sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -332,7 +332,7 @@ function trendCard(t, v) {
   return `<div class="card" style="gap:14px"><div class="row between"><h2>Tendencia</h2><span class="sm muted">${up} alcistas · ${dn} bajistas · ${t.n - up - dn} neutral${t.n - up - dn === 1 ? '' : 'es'}</span></div>
   ${trendGauge(t)}
   <p class="sm muted" style="text-align:center">Resumen de ${t.n} indicadores de tendencia. Describe la situación actual; no es una predicción.</p>
-  ${opp ? `<div class="banner" style="background:var(--bluebg);color:var(--ink)"><p><b>¿Por qué ${v.d === 'L' ? 'Largo con tendencia bajista' : 'Corto con tendencia alcista'}?</b> La tendencia describe lo que ha pasado; la conclusión, lo que pasó después en situaciones parecidas. En estos activos, ${v.d === 'L' ? 'tras caídas así el precio tendió a rebotar' : 'tras subidas así el precio tendió a corregir'} (es la idea de «comprar cuando hay miedo»). Es una apuesta a contracorriente: ${v.d === 'L' ? 'si la caída sigue, el stop es imprescindible' : 'si la subida sigue, el stop es imprescindible'}.</p></div>` : ''}
+  ${opp ? `<div class="banner" style="background:var(--bluebg);color:var(--ink)"><p><b>¿Por qué ${v.d === 'L' ? 'sesgo alcista con tendencia bajista' : 'sesgo bajista con tendencia alcista'}?</b> La tendencia describe lo que ha pasado; el sesgo, lo que pasó después en situaciones parecidas. En estos activos, ${v.d === 'L' ? 'tras caídas así el precio tendió a rebotar' : 'tras subidas así el precio tendió a corregir'} (la idea clásica de ir contra el miedo o la euforia). Es una lectura a contracorriente: ${v.d === 'L' ? 'si la caída continúa, la señal falla' : 'si la subida continúa, la señal falla'}.</p></div>` : ''}
   <div class="tgrid">${t.items.map(x => `<div class="tli"><span class="ic ${x.state > 0 ? 'up' : x.state < 0 ? 'dn' : 'nt'}" aria-label="${x.state > 0 ? 'alcista' : x.state < 0 ? 'bajista' : 'neutral'}">${x.state > 0 ? '↑' : x.state < 0 ? '↓' : '–'}</span><span><b>${esc(x.label)}</b><br><span class="sm muted">${esc(x.detail)}</span></span></div>`).join('')}</div></div>`;
 }
 function ruleRow(c, a, info) {
@@ -356,7 +356,7 @@ function concBanner() {
     const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
     if (top && top[1] >= 10 && top[1] / L.length >= .3) {
       const [d, pl] = top[0].split('|');
-      out.push(`<b>${top[1]} de ${L.length} ${c === 'cripto' ? 'criptomonedas' : 'acciones'}</b> dicen <b>${d === 'L' ? '↑ Largo' : '↓ Corto'} a ${pl}</b>`);
+      out.push(`<b>${top[1]} de ${L.length} ${c === 'cripto' ? 'criptomonedas' : 'acciones'}</b> muestran <b>${d === 'L' ? '↑ sesgo alcista' : '↓ sesgo bajista'} a ${pl}</b>`);
     }
   }
   if (!out.length) return '';
@@ -445,7 +445,7 @@ async function loadMacro() {
 function macroLine(L) {
   if (!MAC || MAC === 'loading' || !MAC.regimen) return '';
   const r = MAC.regimen, sc = MAC.puntuacion, s = `${sc > 0 ? '+' : ''}${sc}`;
-  const txt = r === 'neutral' ? 'neutral: ni empuja ni frena' : (r === 'a favor') === L ? `${r}: acompaña a esta operación` : `${r}: esta operación va contra el viento macro, más riesgo`;
+  const txt = r === 'neutral' ? 'neutral: ni empuja ni frena' : (r === 'a favor') === L ? `${r}: acompaña a este sesgo` : `${r}: la macro empuja en sentido contrario a este sesgo`;
   return `<p class="xs" style="opacity:.92">🌐 <b>Macro ${s}</b> · ${txt}. <a href="#macro" data-tab="macro" style="color:inherit">Ver Macro</a></p>`;
 }
 const ptsTag = p => `<span class="mpt ${p > 0 ? 'up' : p < 0 ? 'dn' : 'nt'}">${p > 0 ? '+1 a favor' : p < 0 ? '−1 en contra' : '0 neutral'}</span>`;
@@ -487,7 +487,7 @@ function vMacro() {
   const pick = (asset, g) => ((H[asset] || {}).filas || []).find(r => r.plazo === S.mh && r.grupo === g);
   const gNow = reg === 'a favor' ? 'Caída de más del 10 % + macro a favor' : reg === 'en contra' ? 'Caída de más del 10 % + macro en contra' : 'Caída de más del 10 % + macro neutral';
   const lines = ['SP500', 'BTC-USD'].map(a => { const r = pick(a, gNow), b = pick(a, 'Todos los meses'); return r ? `<li><b>${esc(H[a].nombre)}:</b> subió en ${S.mh} el <b>${pct(r.sube, false, 0)}</b> de las veces (normal ${pct(b ? b.sube : r.normal_sube, false, 0)}), resultado medio ${pct(r.media, true, 1)} y peor caso ${pct(r.peor, true, 0)} · ${r.n} meses, ~${r.independientes} periodos independientes</li>` : ''; }).join('');
-  if (lines) h += `<div class="banner" style="background:var(--bluebg);color:var(--ink);flex-direction:column;align-items:flex-start;gap:6px"><p><b>Tu idea, medida: comprar una caída de más del 10 % con la macro ${reg || 'como hoy'}.</b> Lo que pasó después en el historial:</p><ul class="sm" style="margin:0;padding-left:18px">${lines}</ul><p class="xs muted">Más abajo, la tabla completa. Con pocos periodos independientes, un porcentaje alto puede ser casualidad.</p></div>`;
+  if (lines) h += `<div class="banner" style="background:var(--bluebg);color:var(--ink);flex-direction:column;align-items:flex-start;gap:6px"><p><b>Tu idea, medida: una caída de más del 10 % con la macro ${reg || 'como hoy'}.</b> Lo que pasó después en el historial:</p><ul class="sm" style="margin:0;padding-left:18px">${lines}</ul><p class="xs muted">Más abajo, la tabla completa. Con pocos periodos independientes, un porcentaje alto puede ser casualidad.</p></div>`;
   // Fed
   const nextM = (F.reuniones || []).find(d => new Date(d + 'T23:59:00') >= new Date());
   const days = nextM ? Math.ceil((new Date(nextM) - new Date()) / 864e5) : null;
@@ -820,18 +820,18 @@ function vOpps() {
   const seen = new Map();
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
   const list = [...seen.values()];
-  let h = `<div class="head"><h1>Oportunidades de hoy</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
+  let h = `<div class="head"><h1>Señales con ventaja estadística</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
   <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${concBanner()}`;
-  if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que el bot no fuerce operaciones también es una señal.</div>`;
+  if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que no haya señales también es información.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
-    const dirTag = isAbs ? `<span class="tag c-pink">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'solid-up' : 'solid-dn'}">${up ? '↑ Largo' : '↓ Corto'}</span>`;
+    const dirTag = isAbs ? `<span class="tag c-pink">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'solid-up' : 'solid-dn'}">${up ? '↑ Alcista' : '↓ Bajista'}</span>`;
     const fam = (D.info[o.regla] || {}).family;
     return `<button class="card ${isAbs ? 'd-vol' : up ? 'd-up' : 'd-dn'}" data-asset="${esc(o.clase)}|${esc(o.activo)}">
       <div class="row between"><div><div class="sym">${esc(o.activo)}</div><div class="sm muted">${esc(a?.name && a.name !== o.activo ? a.name : CLS[o.clase])} · <span class="mono">${a ? lp(a) : price(o.precio)}</span></div><div class="xs muted mono">${rankTxt(a)}</div></div><div style="width:92px;height:34px">${spark(a?.spark)}</div></div>
       <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">⏱ ${HL(o.clase, o.horizonte)}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
       <p class="sig">${fam ? famTag(fam) + ' ' : ''}${esc(o.senal)}</p>
-      ${!isAbs && a && (() => { const v = verdict(a); return v.d !== 'W' && v.d !== (up ? 'L' : 'S') ? `<p class="sm">Ojo: sumando todas sus señales, la conclusión del activo es ${vpill(v)}. Esta señal sola apunta al otro lado.</p>` : ''; })()}
+      ${!isAbs && a && (() => { const v = verdict(a); return v.d !== 'W' && v.d !== (up ? 'L' : 'S') ? `<p class="sm">Ojo: sumando todas sus señales, la lectura global del activo es ${vpill(v)}. Esta señal sola apunta al otro lado.</p>` : ''; })()}
       ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida, false, up ? 'c-up' : 'c-dn')}${pbar('Normal', o.prob_normal, true)}</div>`}
       <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} en ${HL(o.clase, o.horizonte)} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
       ${o.extra.length ? `<p class="sm"><b>+${o.extra.length} señal${o.extra.length > 1 ? 'es' : ''} más:</b> <span class="muted">${esc(o.extra.slice(0, 3).map(x => x.senal).join(' · '))}${o.extra.length > 3 ? '…' : ''}</span></p>` : ''}
@@ -897,37 +897,37 @@ function vSwing(head) {
     return `<button class="card rrow ${L ? 'd-up' : 'd-dn'}" data-asset="${esc(c)}|${esc(a.symbol)}">
       <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum" title="Posición en este ranking">${k + 1}<small>puesto</small></span><div style="flex:1;display:flex;flex-direction:column;gap:8px">
       <div class="row between wrapr" style="align-items:flex-start"><div><div class="sym">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name && a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} ${rankTxt(a)}</div></div>
-      <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${b ? HL(c, b.h) : '1–4 semanas'}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></span></div>
+      <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${b ? HL(c, b.h) : '1–4 semanas'}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Alcista' : '↓ Bajista'}</span></span></div>
       <div>${ok(`<b>Tendencia de fondo ${L ? 'alcista' : 'bajista'}</b> <span class="muted sm">· 3 meses ${pct(i.mom_3m, true)} · 12 meses ${pct(i.mom_12m, true)} · ${pct(i.close / i.sma200 - 1, true)} frente a la media de 200</span>`)}
       ${ok(`<b>${L ? 'Retroceso' : 'Rebote'} para entrar</b> <span class="muted sm">· ${esc(s.pb.join(' · '))}</span>`)}
       ${sup.length ? ok(`<b>${sup.length} señal${sup.length > 1 ? 'es' : ''} con ventaja a favor</b> <span class="muted sm">· ${esc(sup.slice(0, 2).map(x => x.info.name).join(' · '))}</span>`) : ''}</div>
       ${b ? (against ? `<div class="warnbox">⚠ <b>Ojo: en ${CLS[c].toLowerCase()} este patrón ha funcionado al revés.</b> Cuando se dio completo, el precio ${L ? 'subió' : 'bajó'} solo el ${pct(p, false, 0)} de las veces en ${HL(c, b.h)}, por debajo de lo normal (${pct(base, false, 0)}).</div>`
         : `<p class="sm ${on ? '' : 'muted'}">${on ? '<b>Patrón completo activo.</b> ' : 'Patrón parcial. '}Cuando se dio el patrón completo, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)} (normal ${pct(base, false, 0)})${['Validada', 'Prometedora'].includes(b.nota) ? ` <span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ' · sin ventaja demostrada'}</p>`) : ''}
       </div></div></button>`;
-  }).join('')}</div><p class="sm muted">Enfoque swing: la tendencia de meses marca la dirección y el retroceso de pocos días marca el momento de entrada. Mantén la operación de días a semanas, con un stop definido (por ejemplo, bajo el último mínimo o a 2 ATR) y arriesgando una parte pequeña del capital. Son probabilidades del pasado, no recomendaciones.</p>`;
+  }).join('')}</div><p class="sm muted">Enfoque swing: la tendencia de meses marca la dirección y el retroceso de pocos días marca el momento en que aparece el patrón. Históricamente, este patrón se resolvió en días o semanas. Son probabilidades del pasado, no recomendaciones.</p>`;
 }
 
 const isContra = x => x.info.expect !== 'vol' && ((x.info.expect === 'sube') !== (x.b.direccion === 'alcista'));
 function verdict(a) {
   if (a.bad) return {d: 'W', label: 'Sin datos fiables', t: {fav: [], con: [], score: 0}};
   const t = tradeScore(a, 'best');
-  if (!t.top) return {d: 'W', label: 'Esperar', t};
+  if (!t.top) return {d: 'W', label: 'Sin sesgo claro', t};
   const b = t.top.b, val = t.fav.filter(x => x.b.nota === 'Validada').length;
   const conf = val >= 1 && t.fav.length >= 2 && !t.con.length ? 'Alta' : val >= 1 || t.fav.length >= 2 ? 'Media' : 'Baja';
-  return {d: t.dir, label: t.dir === 'L' ? 'Largo' : 'Corto', t, b, conf};
+  return {d: t.dir, label: t.dir === 'L' ? 'Alcista' : 'Bajista', t, b, conf};
 }
-const vpill = v => v.d === 'W' ? '<span class="vp w">–</span>' : `<span class="vp ${v.d === 'L' ? 'l' : 's'}">${v.d === 'L' ? '↑ Largo' : '↓ Corto'}</span>`;
+const vpill = v => v.d === 'W' ? '<span class="vp w">–</span>' : `<span class="vp ${v.d === 'L' ? 'l' : 's'}">${v.d === 'L' ? '↑ Alcista' : '↓ Bajista'}</span>`;
 function verdictCard(a) {
   const v = verdict(a), c = a.clase;
-  if (v.d === 'W') return `<div class="verdict w"><div class="vtop"><span class="vbig">⏸ Esperar</span></div><p>Hoy no hay ninguna señal con ventaja demostrada (después de costes) en ${esc(a.symbol)}, ni para largo ni para corto. Según los datos, lo prudente es no operar y esperar a que aparezca una.</p></div>`;
+  if (v.d === 'W') return `<div class="verdict w"><div class="vtop"><span class="vbig">– Sin sesgo claro</span></div><p>Hoy no hay ninguna señal con ventaja estadística demostrada (después de costes) en ${esc(a.symbol)}, ni alcista ni bajista. Los indicadores de abajo describen su situación actual.</p></div>`;
   const L = v.d === 'L', b = v.b, p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
-  return `<div class="verdict ${L ? 'l' : 's'}"><span class="xs" style="opacity:.85;font-weight:600;letter-spacing:.02em">CONCLUSIÓN DEL ANÁLISIS</span>
-  <div class="vtop"><span class="vbig">${L ? '↑ LARGO' : '↓ CORTO'}</span><span class="vtags"><span class="vt">⏱ ${HL(c, b.h)}</span><span class="vt">Confianza ${v.conf.toLowerCase()}</span></span></div>
-  <p>${L ? 'Apostar a que sube' : 'Apostar a que baja'}. Tras su señal principal, el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal${b.nef_ALL ? ` (${Math.round(b.nef_ALL).toLocaleString(LOC())} periodos independientes)` : ''}. Variación habitual del precio: de ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
+  return `<div class="verdict ${L ? 'l' : 's'}"><span class="xs" style="opacity:.85;font-weight:600;letter-spacing:.02em">LECTURA DE LOS INDICADORES</span>
+  <div class="vtop"><span class="vbig">${L ? '↑ SESGO ALCISTA' : '↓ SESGO BAJISTA'}</span><span class="vtags"><span class="vt">⏱ ${HL(c, b.h)}</span><span class="vt">Evidencia ${v.conf.toLowerCase()}</span></span></div>
+  <p>Históricamente, tras su señal principal el precio ${L ? 'subió' : 'bajó'} el <b>${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)}, frente al ${pct(base, false, 0)} normal${b.nef_ALL ? ` (${Math.round(b.nef_ALL).toLocaleString(LOC())} periodos independientes)` : ''}. Variación habitual del precio: de ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}.</p>
   <div class="vreasons"><b>${v.t.fav.length} a favor:</b> ${v.t.fav.slice(0, 3).map(x => esc(x.info.name) + (isContra(x) ? ' <span class="ctr">⟲ a contracorriente</span>' : '')).join(' · ')}${v.t.con.length ? `<br><b>${v.t.con.length} en contra:</b> ${esc(v.t.con.slice(0, 2).map(x => x.info.name).join(' · '))}` : ''}</div>
-  ${v.t.fav.some(isContra) ? `<p class="xs" style="opacity:.92">⟲ <b>A contracorriente:</b> la señal ${L ? 'es bajista' : 'es alcista'} en teoría, pero en los datos el precio hizo lo contrario después (${L ? 'rebotó' : 'corrigió'}). Por eso ${L ? 'compra' : 'vende'} cuando el gráfico ${L ? 'parece malo' : 'parece bueno'}.</p>` : ''}
+  ${v.t.fav.some(isContra) ? `<p class="xs" style="opacity:.92">⟲ <b>A contracorriente:</b> la señal ${L ? 'es bajista' : 'es alcista'} en teoría, pero en los datos el precio hizo lo contrario después (${L ? 'rebotó' : 'corrigió'}). Por eso el sesgo es ${L ? 'alcista aunque el gráfico parezca malo' : 'bajista aunque el gráfico parezca bueno'}.</p>` : ''}
   ${macroLine(L)}
-  <p class="xs" style="opacity:.8">Probabilidades del pasado, no una recomendación. Usa siempre un stop y arriesga poco por operación.</p></div>`;
+  <p class="xs" style="opacity:.8">Información estadística sobre el pasado, no una recomendación de inversión: no tiene en cuenta tu situación ni tus objetivos.</p></div>`;
 }
 
 /* ---------- ¿Es rentable? (base de datos) ---------- */
@@ -950,16 +950,16 @@ function rentCard() {
   const row = (k, x) => x ? `<div class="li rtr"><span><b>${esc(k)}</b><br><span class="xs" style="color:${vc(x)}">${esc(x.veredicto)}</span><span class="xs muted"> · ${x.fotos} fotos</span></span><span class="num">${x.n}</span><span class="num">${pct(x.aciertos, false, 0)}</span><span class="num ${cls(x.medio)}">${pct(x.medio, true, 2)}</span></div>` : '';
   const tbl = (title, o, lim) => o ? `<details class="sect"><summary><b>${title}</b><span class="chev">›</span></summary><div class="sectb"><div class="list"><div class="li rtr h"><span></span><span class="num">Nº</span><span class="num">Acierto</span><span class="num">Media</span></div>${Object.entries(o).filter(([, x]) => x).sort((a, b) => b[1].n - a[1].n).slice(0, lim || 50).map(([k, x]) => row(k, x)).join('')}</div></div></details>` : '';
   return `<div class="card" style="gap:10px"><div class="row between"><b style="font-size:18px">¿Es rentable el algoritmo?</b><b style="color:${vcol}">${esc(g.veredicto)}</b></div>
-  <p class="sm">Si hubieras invertido <b>100 $ en cada predicción</b> (${g.n.toLocaleString(LOC())} operaciones ya cerradas, costes incluidos), el resultado sería <b class="${cls(g.total)}">${g.total >= 0 ? '+' : '−'}${Math.abs(g.total * 100).toLocaleString(LOC(), {maximumFractionDigits: 0})} $</b>: ${pct(g.medio, true, 2)} de media por operación, ${pct(g.aciertos, false, 0)} de aciertos (el bot esperaba ${pct(g.esperado, false, 0)}).</p>
+  <p class="sm">Simulación: si cada lectura se hubiese operado con <b>100 $</b> (${g.n.toLocaleString(LOC())} operaciones ya cerradas, costes incluidos), el resultado sería <b class="${cls(g.total)}">${g.total >= 0 ? '+' : '−'}${Math.abs(g.total * 100).toLocaleString(LOC(), {maximumFractionDigits: 0})} $</b>: ${pct(g.medio, true, 2)} de media por operación, ${pct(g.aciertos, false, 0)} de aciertos (el bot esperaba ${pct(g.esperado, false, 0)}).</p>
   ${curve ? `<div>${curve}<div class="xs muted">Ganancia acumulada por día de cierre</div></div>` : ''}
   <div class="g4 rk"><div class="kpi"><span class="xs muted">Factor de beneficio</span><b class="num">${g.factor != null ? String(g.factor).replace('.', ',') : '–'}</b><span class="xs muted">ganado ÷ perdido</span></div><div class="kpi"><span class="xs muted">Fotos independientes</span><b class="num">${g.fotos}</b><span class="xs muted">hacen falta ≥ 20</span></div><div class="kpi"><span class="xs muted">Mejor / peor</span><b class="num">${pct(g.mejor, true, 1)} / ${pct(g.peor, true, 1)}</b></div><div class="kpi"><span class="xs muted">Estadístico t</span><b class="num">${g.t != null ? String(g.t).replace('.', ',') : '–'}</b><span class="xs muted">&gt; 2 = no es suerte</span></div></div>
   <p class="xs muted">Las predicciones de una misma foto dependen del mismo movimiento del mercado, por eso la prueba cuenta cada foto como un solo caso. «Rentable» exige al menos 20 fotos y un t mayor que 2. Todo se guarda en una base de datos (SQLite) con cada pasada: activos, señales, oportunidades, reglas y predicciones con su resultado. <a href="https://github.com/submarineblue8-source/Projects/raw/datos/radar.db.gz">Descargar la base de datos</a> · <a href="${RAW.replace('latest.json', 'predicciones.csv')}">predicciones en CSV</a></p>
-  ${tbl('Por temporalidad', {'Velas diarias': (M.intervalo || {})['1d'], 'Velas de 1 hora': (M.intervalo || {})['1h']})}${tbl('Por plazo', M.plazo)}${tbl('Por confianza', M.conf)}${tbl('Por clase', M.clase)}${tbl('Por dirección', {'Largo': (M.dir || {}).L, 'Corto': (M.dir || {}).S})}${tbl('Por señal', M.senal, 40)}</div>`;
+  ${tbl('Por temporalidad', {'Velas diarias': (M.intervalo || {})['1d'], 'Velas de 1 hora': (M.intervalo || {})['1h']})}${tbl('Por plazo', M.plazo)}${tbl('Por nivel de evidencia', M.conf)}${tbl('Por clase', M.clase)}${tbl('Por sesgo', {'Alcista': (M.dir || {}).L, 'Bajista': (M.dir || {}).S})}${tbl('Por señal', M.senal, 40)}</div>`;
 }
 function vTrack() {
   const m = S.tm, CP = m === '1h';
   const tchip = (v, n) => `<button class="chip" data-tm="${v}" aria-pressed="${m === v}">${n}</button>`;
-  const head0 = `<div class="head"><h1>¿Acierta el bot?</h1><p>${CP ? 'Cada 2 horas se guarda una foto de las conclusiones con velas de 1 hora (plazos de 1 hora a 3 días). Como a tan corto plazo casi ninguna señal cubre los costes, aquí se guardan también las <b>experimentales</b>: las que acertaron más de lo normal en el pasado aunque no lleguen a ganar tras comisiones. Mañana ya se sabe si acertaron.' : 'Cada día se guarda una foto de las conclusiones (largo o corto, plazo y precio de entrada). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.'}</p></div>
+  const head0 = `<div class="head"><h1>¿Acierta el bot?</h1><p>${CP ? 'Cada 2 horas se guarda una foto de las conclusiones con velas de 1 hora (plazos de 1 hora a 3 días). Como a tan corto plazo casi ninguna señal cubre los costes, aquí se guardan también las <b>experimentales</b>: las que acertaron más de lo normal en el pasado aunque no lleguen a ganar tras comisiones. Mañana ya se sabe si acertaron.' : 'Cada día se guarda una foto de las lecturas (sesgo alcista o bajista, plazo y precio en ese momento). Cuando pasa el plazo, se comprueba si el precio fue en la dirección prevista, ya descontados los costes. Así vemos si las probabilidades del pasado se cumplen en el futuro.'}</p></div>
   <div class="chips" role="group" aria-label="Plazo del seguimiento">${tchip('d', 'Diario · 1 día a 1 mes')}${tchip('1h', 'Corto plazo · 1 hora a 3 días')}</div>`;
   if (TRKS[m] === undefined) loadTrack(m);
   const rc = rentCard(), head = head0 + rc;
@@ -980,8 +980,8 @@ function vTrack() {
   if (res.length) {
     const grp = (key, title, src = res) => { const ks = [...new Set(src.map(p => p[key]))].sort();
       return `<div class="card" style="gap:12px"><h2>${title}</h2>${ks.map(k => { const r = src.filter(p => p[key] === k), a = r.filter(p => p.acierto).length / r.length, e = r.reduce((x, p) => x + (p.prob || 0), 0) / r.length;
-        return `<div class="col" style="gap:4px"><div class="row between sm"><b>${esc(k === 'L' ? 'Largos' : k === 'S' ? 'Cortos' : k === 'v1' ? 'Método anterior (v1)' : k === 'v2' ? 'Método actual (v2)' : CLS[k] || k)}</b><span class="muted">${r.length} · aciertos <b style="color:${a >= e ? 'var(--up)' : 'var(--dn)'}">${pct(a, false, 0)}</b> (esperado ${pct(e, false, 0)})</span></div><div class="cmp"><i style="width:${a * 100}%;background:${a >= e ? 'var(--up)' : 'var(--dn)'}"></i><u style="left:${e * 100}%"></u></div></div>`; }).join('')}</div>`; };
-    h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por confianza')}${grp('dir', 'Largos y cortos')}${new Set(allRes.map(p => p.metodo)).size > 1 ? grp('metodo', 'Método anterior frente al actual', allRes) : ''}</div>`;
+        return `<div class="col" style="gap:4px"><div class="row between sm"><b>${esc(k === 'L' ? 'Alcistas' : k === 'S' ? 'Bajistas' : k === 'v1' ? 'Método anterior (v1)' : k === 'v2' ? 'Método actual (v2)' : CLS[k] || k)}</b><span class="muted">${r.length} · aciertos <b style="color:${a >= e ? 'var(--up)' : 'var(--dn)'}">${pct(a, false, 0)}</b> (esperado ${pct(e, false, 0)})</span></div><div class="cmp"><i style="width:${a * 100}%;background:${a >= e ? 'var(--up)' : 'var(--dn)'}"></i><u style="left:${e * 100}%"></u></div></div>`; }).join('')}</div>`; };
+    h += `<div class="grid">${grp('plazo', 'Por plazo')}${grp('conf', 'Por nivel de evidencia')}${grp('dir', 'Alcistas y bajistas')}${new Set(allRes.map(p => p.metodo)).size > 1 ? grp('metodo', 'Método anterior frente al actual', allRes) : ''}</div>`;
   } else h += `<div class="banner" style="background:var(--bluebg);color:var(--blue)"><p>Todavía no se ha cumplido el plazo de ninguna predicción. ${CP ? 'Las de 1 hora se comprueban en la siguiente pasada del bot.' : 'Las primeras comprobaciones llegan al día siguiente de la primera foto.'}</p></div>`;
   const row = p => { const L = p.dir === 'L', r = p.rend_op;
     return `<button class="li trk" data-asset="${esc(p.clase)}|${esc(p.symbol)}"><span><b>${esc(p.symbol)}</b><br><span class="xs muted">${new Date(p.fecha_vela).toLocaleString(LOC(), CP ? {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'} : {day: 'numeric', month: 'short'})} · ${p.conf === 'Experimental' ? '<span class="tag" style="padding:0 6px">exp.</span> ' : ''}${esc(p.senal)}</span></span>
@@ -998,14 +998,14 @@ function vRank() {
     .sort((x, y) => y.t.score - x.t.score).slice(0, 40);
   const mx = rows.length ? rows[0].t.score : 1;
   const chip = (k, v, n) => `<button class="chip" data-${k}="${v}" aria-pressed="${S[k === 'rmode' ? 'rmode' : 'side'] === v}">${n}</button>`;
-  let h = `<div class="head"><h1>${S.rmode === 'div' ? 'Divergencias por temporalidad' : S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores operaciones'}</h1><p>${S.rmode === 'div' ? 'Qué activos tienen ahora una divergencia en el gráfico de 1 hora, 4 horas, 12 horas o diario, y en cuántos a la vez. Cuantas más temporalidades coinciden, más fuerte se considera la señal; abajo ves lo que pasó de verdad después en el historial.' : S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Largo</b> es apostar a que sube y <b>corto</b>, a que baja. El número grande de cada tarjeta es su puesto en este ranking, no su capitalización.</p></div>
-  <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}${chip('rmode', 'div', 'Divergencias')}</div>
-  <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Largo y corto')}${chip('side', 'L', '↑ Largo')}${chip('side', 'S', '↓ Corto')}</div></div>${plazoChips()}`;
+  let h = `<div class="head"><h1>${S.rmode === 'div' ? 'Divergencias por temporalidad' : S.rmode === 'swing' ? 'Tendencia + retroceso' : S.rmode === 'rev' ? 'Mejores reversiones' : 'Mejores señales'}</h1><p>${S.rmode === 'div' ? 'Qué activos tienen ahora una divergencia en el gráfico de 1 hora, 4 horas, 12 horas o diario, y en cuántos a la vez. Cuantas más temporalidades coinciden, más fuerte se considera la señal; abajo ves lo que pasó de verdad después en el historial.' : S.rmode === 'swing' ? 'Activos en tendencia de meses que están retrocediendo unos días: el momento de entrar a favor de la tendencia grande.' : S.rmode === 'rev' ? 'Activos donde las señales de reversión (rebotes tras caídas o correcciones tras subidas) han demostrado más ventaja.' : 'Los 200 activos ordenados por la fuerza de sus señales con ventaja demostrada, una vez descontados los costes.'} <b>Alcista</b>: tras la señal el precio tendió a subir; <b>bajista</b>: tendió a bajar. El número grande de cada tarjeta es su puesto en este ranking, no su capitalización.</p></div>
+  <div class="row wrapr" style="gap:8px 18px"><div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor señal')}${chip('rmode', 'rev', 'Reversión')}${chip('rmode', 'div', 'Divergencias')}</div>
+  <div class="chips" role="group" aria-label="Lado">${chip('side', 'both', 'Ambos')}${chip('side', 'L', '↑ Alcistas')}${chip('side', 'S', '↓ Bajistas')}</div></div>${plazoChips()}`;
   if (S.rmode === 'div') return vDiv(`<div class="head"><h1>Divergencias por temporalidad</h1><p>Qué activos tienen ahora una divergencia en el gráfico de 1 hora, 4 horas, 12 horas o diario, y en cuántos a la vez. Cuantas más temporalidades coinciden, más fuerte se considera la señal. Debajo ves lo que pasó de verdad después en el historial.</p></div>
-  <div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor operación')}${chip('rmode', 'rev', 'Reversión')}${chip('rmode', 'div', 'Divergencias')}</div>`);
+  <div class="chips" role="group" aria-label="Tipo">${chip('rmode', 'swing', 'Tendencia + retroceso')}${chip('rmode', 'best', 'Mejor señal')}${chip('rmode', 'rev', 'Reversión')}${chip('rmode', 'div', 'Divergencias')}</div>`);
   h += concBanner();
   if (S.rmode === 'swing') return vSwing(h);
-  if (!rows.length) return h + `<div class="empty">Hoy no hay ${S.rmode === 'rev' ? 'reversiones' : 'operaciones'} con ventaja demostrada${S.side !== 'both' ? ' en ese lado' : ''}. No forzar operaciones también es una decisión.</div>`;
+  if (!rows.length) return h + `<div class="empty">Hoy no hay ${S.rmode === 'rev' ? 'reversiones' : 'señales'} con ventaja demostrada${S.side !== 'both' ? ' en ese lado' : ''}. Que no haya señales también es información.</div>`;
   return h + `<div class="rlist">${rows.map(({a, t}, k) => {
     const L = t.dir === 'L', b = t.top.b, c = a.clase;
     const p = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
@@ -1013,7 +1013,7 @@ function vRank() {
       <div class="row" style="gap:14px;align-items:flex-start"><span class="rnum" title="Posición en este ranking">${k + 1}<small>puesto</small></span>
       <div style="flex:1;display:flex;flex-direction:column;gap:8px">
         <div class="row between wrapr" style="align-items:flex-start"><div><div class="sym">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name && a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[a.clase]} ${rankTxt(a)}</div></div>
-        <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${HL(c, b.h)}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Largo' : '↓ Corto'}</span></span></div>
+        <span class="row" style="gap:6px"><span class="tag c-blue" style="font-size:13px;padding:4px 10px">⏱ ${HL(c, b.h)}</span><span class="tag ${L ? 'solid-up' : 'solid-dn'}" style="font-size:13px;padding:4px 10px">${L ? '↑ Alcista' : '↓ Bajista'}</span></span></div>
         <div class="sbar" role="img" aria-label="Fuerza relativa ${Math.round(t.score / mx * 100)} %"><i class="${L ? 'up' : 'dn'}" style="width:${Math.max(6, t.score / mx * 100)}%"></i></div>
         <p class="sm"><b>${t.fav.length} señal${t.fav.length > 1 ? 'es' : ''} a favor</b>${t.con.length ? ` · <span class="muted">${t.con.length} en contra</span>` : ''} · ${famTag(t.top.info.family)} ${esc(t.top.info.name)}</p>
         <p class="sm muted">Tras esta señal, el precio ${L ? 'subió' : 'bajó'} el <b style="color:var(--${L ? 'up' : 'dn'})">${pct(p, false, 0)}</b> de las veces en ${HL(c, b.h)} (normal ${pct(base, false, 0)}) · rango habitual ${pct(b.p25_ALL, true)} a ${pct(b.p75_ALL, true)}</p>
@@ -1030,7 +1030,7 @@ function vMarket() {
   return `<div class="head"><h1>Mercado</h1><p>Las 100 acciones y las 100 criptomonedas que más valen. Las flechas resumen cada una en tres plazos: 1–7 días, 7–30 días y 1–6 meses. Pulsa una para ver el detalle.</p></div>
   ${sentLine()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
-  <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los largos</option><option value="short">Primero los cortos</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
+  <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
   <div class="list" role="list"><div class="li h mkt" aria-hidden="true"><span>Activo</span><span class="hm">Últimos 90</span><span class="num">Precio</span><span class="num">Variación</span><span class="num hm">RSI</span><span class="num"><span class="hzm hzhd" title="1–7 días · 7–30 días · 1–6 meses"><i>7d</i><i>30d</i><i>6m</i></span></span></div>
   ${list.slice(0, 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li mkt" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span class="hm" style="height:26px">${spark(a.spark)}</span><span class="num">${lp(a)}</span><span class="num">${lc(a, false)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${hzMini(a.clase, a.symbol)}</span></button>`).join('')}</div>`;
 }
@@ -1203,13 +1203,13 @@ function planOf(a) {
   const tl = lvls.filter(x => (x - p) * sgn >= 1.5 * risk).sort((x, y) => (x - p) * sgn - (y - p) * sgn)[0];
   const tgt = tl != null ? tl : p + sgn * 2 * risk;
   const pw = L ? b.win_OOS : 1 - b.win_OOS, base = L ? b.base_win_OOS : 1 - b.base_win_OOS;
-  return {L, p, stop, tgt, how, tHow: tl != null ? 'siguiente nivel' : '2 veces el riesgo', rr: Math.abs(tgt - p) / risk, h: HL(a.clase, b.h), conf: v.conf, pw, base, atr};
+  return {L, p, stop, tgt, how, tHow: tl != null ? 'siguiente nivel' : '2 veces la distancia', rr: Math.abs(tgt - p) / risk, h: HL(a.clase, b.h), conf: v.conf, pw, base, atr};
 }
 function planCard(a, compact) {
   const pl = planOf(a); if (!pl) return '';
-  return `<div class="card plan" style="gap:8px">${compact ? `<div class="row between"><button class="lnk" data-asset="${esc(lvKey(a))}"><b>${esc(a.symbol)}</b> <span class="xs muted">${esc(a.name)}</span></button>${vpill(verdict(a))}</div>` : `<div class="row between"><b>Plan de la operación</b>${vpill(verdict(a))}</div>`}
-  <div class="p3"><div><span class="xs muted">Entrada</span><b class="num">${price(pl.p)}</b></div><div><span class="xs muted">Stop</span><b class="num dn">${price(pl.stop)}</b><span class="xs muted">${pct(pl.stop / pl.p - 1, true)}</span></div><div><span class="xs muted">Objetivo</span><b class="num up">${price(pl.tgt)}</b><span class="xs muted">${pct(pl.tgt / pl.p - 1, true)}</span></div></div>
-  <div class="xs muted">Riesgo/beneficio <b>1 : ${pl.rr.toFixed(1).replace('.', ',')}</b> · stop ${esc(pl.how)} · objetivo: ${esc(pl.tHow)} · plazo ${esc(pl.h)} · en el historial ${pl.L ? 'subió' : 'bajó'} el ${pct(pl.pw, false, 0)} de las veces (normal ${pct(pl.base, false, 0)}) · confianza ${esc(pl.conf.toLowerCase())}</div></div>`;
+  return `<div class="card plan" style="gap:8px">${compact ? `<div class="row between"><button class="lnk" data-asset="${esc(lvKey(a))}"><b>${esc(a.symbol)}</b> <span class="xs muted">${esc(a.name)}</span></button>${vpill(verdict(a))}</div>` : `<div class="row between"><b>Niveles de referencia</b>${vpill(verdict(a))}</div>`}
+  <div class="p3"><div><span class="xs muted">Precio</span><b class="num">${price(pl.p)}</b></div><div><span class="xs muted">${pl.L ? 'Pierde el sesgo bajo' : 'Pierde el sesgo sobre'}</span><b class="num dn">${price(pl.stop)}</b><span class="xs muted">${pct(pl.stop / pl.p - 1, true)}</span></div><div><span class="xs muted">Siguiente nivel</span><b class="num up">${price(pl.tgt)}</b><span class="xs muted">${pct(pl.tgt / pl.p - 1, true)}</span></div></div>
+  <div class="xs muted">Distancias: ${(Math.abs(pl.tgt - pl.p) / pl.atr).toFixed(1).replace('.', ',')} ATR hasta el siguiente nivel y ${(Math.abs(pl.p - pl.stop) / pl.atr).toFixed(1).replace('.', ',')} ATR hasta perder el sesgo · nivel inferior: ${esc(pl.how)} · plazo ${esc(pl.h)} · en el historial ${pl.L ? 'subió' : 'bajó'} el ${pct(pl.pw, false, 0)} de las veces (normal ${pct(pl.base, false, 0)}) · evidencia ${esc(pl.conf.toLowerCase())}</div></div>`;
 }
 function posRow(x, i) {
   const [c, s] = x.k.split('|'), a = asset(c, s);
@@ -1221,13 +1221,12 @@ function posRow(x, i) {
   if (x.stop) {
     const dS = Math.abs(p - x.stop);
     if ((L && p <= x.stop) || (!L && p >= x.stop)) warn.push('⚠ El precio ya ha pasado tu stop');
-    else if (atr && dS < 0.5 * atr) warn.push('Stop muy cerca: menos de medio rango diario (se puede saltar por ruido)');
-    if (prevC && ((L && prevC > x.stop && p < x.stop) || (!L && prevC < x.stop && p > x.stop))) warn.push('El gap de hoy ha saltado el stop: la salida será peor de lo previsto');
+    else if (atr && dS < 0.5 * atr) warn.push(`Tu stop está a ${(dS / atr).toFixed(1).replace('.', ',')} ATR del precio (menos de medio rango diario)`);
+    if (prevC && ((L && prevC > x.stop && p < x.stop) || (!L && prevC < x.stop && p > x.stop))) warn.push('El precio ha abierto hoy al otro lado de tu stop (gap)');
   }
   const e = earnOf(s); if (e) warn.push(`Presenta resultados el ${fday(e.fecha)}: puede abrir con un hueco grande`);
-  const v = verdict(a); if (v.d !== 'W' && v.d !== x.side) warn.push(`El análisis de hoy dice ${v.d === 'L' ? 'largo' : 'corto'}: va en contra de tu posición`);
   const risk = x.stop ? Math.abs(x.entry - x.stop) * x.qty : null;
-  return `<div class="card" style="gap:6px"><div class="row between"><button class="lnk" data-asset="${esc(x.k)}"><b>${esc(s)}</b> <span class="vp ${L ? 'l' : 's'}">${L ? '↑ Largo' : '↓ Corto'}</span></button><b class="num ${cls(pnl)}">${pnl >= 0 ? '+' : '−'}${price(Math.abs(pnl))} $ <span class="xs">${pct(pnlp, true)}</span></b></div>
+  return `<div class="card" style="gap:6px"><div class="row between"><button class="lnk" data-asset="${esc(x.k)}"><b>${esc(s)}</b> <span class="vp ${L ? 'l' : 's'}">${L ? '↑ Compra' : '↓ Venta'}</span></button><b class="num ${cls(pnl)}">${pnl >= 0 ? '+' : '−'}${price(Math.abs(pnl))} $ <span class="xs">${pct(pnlp, true)}</span></b></div>
   <div class="xs muted">Entrada ${price(x.entry)} · ahora ${price(p)} · cantidad ${String(x.qty).replace('.', ',')}${x.stop ? ` · stop ${price(x.stop)} (${pct(x.stop / p - 1, true)}${atr ? `, ${(Math.abs(p - x.stop) / atr).toFixed(1).replace('.', ',')} ATR` : ''})` : ' · sin stop'}${x.target ? ` · objetivo ${price(x.target)}` : ''}${risk ? ` · riesgo ${price(risk)} $` : ''}${prevC ? ` · desde el cierre de ayer ${pct((p / prevC - 1), true)}` : ''}</div>
   ${warn.map(w => `<div class="xs" style="color:var(--amber)">${esc(w)}</div>`).join('')}
   <button class="xs muted lnk" data-delpos="${i}" style="align-self:flex-end">Cerrar / borrar</button></div>`;
@@ -1236,7 +1235,7 @@ function posForm() {
   const opts = D.assets.slice().sort((a, b) => a.symbol.localeCompare(b.symbol)).map(a => `<option value="${esc(lvKey(a))}">${esc(a.symbol)} · ${esc(a.name)}</option>`).join('');
   return `<details class="sect"><summary><b>Añadir posición</b><span class="chev">›</span></summary><div class="sectb"><form id="posf" class="pform">
   <label>Activo<select name="k">${opts}</select></label>
-  <label>Dirección<select name="side"><option value="L">Largo (compra)</option><option value="S">Corto (venta)</option></select></label>
+  <label>Dirección<select name="side"><option value="L">Compra</option><option value="S">Venta (corto)</option></select></label>
   <label>Precio de entrada<input name="entry" inputmode="decimal" required></label>
   <label>Cantidad<input name="qty" inputmode="decimal" required value="1"></label>
   <label>Stop (opcional)<input name="stop" inputmode="decimal"></label>
@@ -1246,7 +1245,7 @@ function posForm() {
 }
 function vPre() {
   const ses = nySession();
-  let h = `<div class="head"><h1>Antes de la apertura</h1><p>Lo que conviene revisar antes de que abra Wall Street: dónde abre el mercado, qué datos y resultados hay hoy, los niveles clave, tu lista, tus posiciones, lo que descuentan las opciones y un plan para cada oportunidad.</p></div>
+  let h = `<div class="head"><h1>Antes de la apertura</h1><p>Lo que conviene revisar antes de que abra Wall Street: dónde abre el mercado, qué datos y resultados hay hoy, los niveles clave, tu lista, tus posiciones, lo que descuentan las opciones y los niveles de referencia de cada señal.</p></div>
   <div class="livebar"><span class="ldot ${ses.st === 'abierto' ? '' : 'off'}"></span><span><b>${esc(ses.txt)}</b>${AP && AP !== 'loading' ? ` · datos de las ${new Date(AP.generado).toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'})}` : ''}</span></div>`;
   if (AP === undefined) loadAP();
   if (!AP || AP === 'loading') return h + `<div class="empty">${AP === null ? 'Aún no hay datos de apertura: se generan en la próxima actualización (cada 15 minutos).' : 'Cargando…'}</div>`;
@@ -1277,7 +1276,7 @@ function vPre() {
   ${wl.length ? wl.map(wlRow).join('') : '<div class="empty">Tu lista está vacía. Abre cualquier activo y pulsa ☆ para añadirlo.</div>'}
   ${auto.length ? `<p class="sm"><b>Ahora mismo en soporte o resistencia</b> <span class="xs muted">(grandes del top)</span></p><div class="row wrapr" style="gap:6px">${auto.map(a => { const n = nearLv(a); return `<button class="chip" data-asset="${esc(lvKey(a))}">${esc(a.symbol)} · ${n.atS ? 'soporte' : 'resistencia'}</button>`; }).join('')}</div>` : ''}</div></details>`;
   // 5. posiciones
-  h += `<details class="sect"${POS.length ? ' open' : ''}><summary><b>5 · Tus posiciones</b> <span class="tag act">${POS.length}</span><span class="chev">›</span></summary><div class="sectb">${POS.map(posRow).join('') || '<div class="empty">No tienes posiciones guardadas.</div>'}${posForm()}<p class="xs muted">Revisa cada mañana: si algo abrió con hueco, si el stop sigue teniendo sentido (fuera del ruido diario) y si el tamaño encaja con lo que estás dispuesto a perder.</p></div></details>`;
+  h += `<details class="sect"${POS.length ? ' open' : ''}><summary><b>5 · Tus posiciones</b> <span class="tag act">${POS.length}</span><span class="chev">›</span></summary><div class="sectb">${POS.map(posRow).join('') || '<div class="empty">No tienes posiciones guardadas.</div>'}${posForm()}<p class="xs muted">Solo datos de tus propias operaciones: resultado, gaps, distancia al stop y eventos próximos. Las decisiones son tuyas.</p></div></details>`;
   // 6. movimiento implícito
   const iv = AP.implicito || {};
   const ivl = D.assets.filter(a => a.clase === 'acciones' && iv[a.symbol]).map(a => ({a, x: iv[a.symbol]})).sort((p, q) => q.x.mov_dia - p.x.mov_dia);
@@ -1287,7 +1286,7 @@ function vPre() {
   <div class="list">${ivl.slice(0, 40).map(({a, x}) => `<button class="li ivr" data-asset="${esc(lvKey(a))}"><span><b>${esc(a.symbol)}</b>${earnOf(a.symbol) ? ' <span class="tag warn">resultados</span>' : ''}</span><span class="num">±${pct(x.mov_dia, false, 1)} <span class="xs muted">al día</span></span><span class="num xs muted">±${pct(x.mov, false, 1)} hasta ${fday(x.vence)}</span></button>`).join('')}</div></div></details>`;
   // 7. plan
   const plans = D.assets.filter(a => planOf(a)).sort((p, q) => verdict(q).t.score - verdict(p).t.score).slice(0, 12);
-  h += `<details class="sect"><summary><b>7 · Plan para las oportunidades</b> <span class="tag act">${plans.length}</span><span class="chev">›</span></summary><div class="sectb"><p class="xs muted">Para cada activo con ventaja demostrada: entrada al precio actual, stop donde la idea deja de valer (al otro lado del soporte o la resistencia más cercana, entre 1 y 2,5 veces el rango diario) y objetivo en el siguiente nivel. Es información, no una recomendación.</p>${plans.map(a => planCard(a, true)).join('') || '<div class="empty">Hoy no hay oportunidades con ventaja demostrada.</div>'}</div></details>`;
+  h += `<details class="sect"><summary><b>7 · Niveles de referencia de las señales</b> <span class="tag act">${plans.length}</span><span class="chev">›</span></summary><div class="sectb"><p class="xs muted">Para cada activo con una señal con ventaja estadística: el nivel donde la lectura dejaría de valer (al otro lado del soporte o la resistencia más cercana, entre 1 y 2,5 veces el rango diario) y el siguiente nivel técnico en la dirección del sesgo. Es información técnica, no una recomendación de compra o venta.</p>${plans.map(a => planCard(a, true)).join('') || '<div class="empty">Hoy no hay señales con ventaja demostrada.</div>'}</div></details>`;
   return h;
 }
 
