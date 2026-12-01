@@ -21,9 +21,17 @@ function setSyms(list) {
   TR_MEMO && TR_MEMO.clear && TR_MEMO.clear();
   SYM_RE = toks.length ? new RegExp('(?<![\\p{L}\\d])(' + toks.join('|') + ')(?![\\p{L}\\d])', 'gu') : null;
 }
+const WD = {lun: 'Mon', mar: 'Tue', 'mié': 'Wed', jue: 'Thu', vie: 'Fri', 'sáb': 'Sat', dom: 'Sun'};
+const SDATE_RE = /(?<![\p{L}])(lun|mar|mié|jue|vie|sáb|dom)\.?, (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)\.?/gu;
+// reglas para frases con nombres propios (empresas, fuentes) que no son símbolos
+const EN_RE = [
+  [/^en ([^:]{1,40}): (.+)$/, (m, a, b) => `in ${a}: ${tr(b)}`],
+  [/^datos de (.+)$/, (m, a) => `data from ${a}`],
+  [/^(.+) \(cierre de (.+)\)$/, (m, a, b) => `${tr(a)} (close ${tr(b)})`],
+];
 function tKey(t) {
   const vals = [];
-  let k = t;
+  let k = t.replace(SDATE_RE, (m, w, d, mo) => { vals.push(['s', `${WD[w]}, ${MES[mo] || mo} ${d}`]); return '\u0001'; });
   if (SYM_RE) k = k.replace(SYM_RE, m => { vals.push(['s', m]); return '\u0001'; });
   const M_ = [];
   k = k.replace(MES_RE, (m, w) => { M_.push(MES[w.toLowerCase()] || m); return '\u0003'; });
@@ -36,6 +44,7 @@ function tKey(t) {
   return {key: k.replace(/\u0001/g, '{s}').replace(/\u0002/g, '{n}').replace(/\u0003/g, '{m}'), S_, N_, M_};
 }
 const TR_MEMO = new Map();
+window.__trKey = t => tKey(t).key;  // para comprobar traducciones que faltan
 function tr(text) {
   if (LANG !== 'en' || !text || !window.EN) return text;
   const hit = TR_MEMO.get(text);
@@ -52,6 +61,7 @@ function tr0(text) {
   if (EN[core] != null) return lead + EN[core] + trail;
   const {key, S_, N_, M_} = tKey(core);
   let out = EN[key];
+  if (out == null) for (const [re, fn] of EN_RE) { if (re.test(core)) return lead + core.replace(re, fn) + trail; }
   if (out == null && core.startsWith('· ')) return lead + '· ' + tr(core.slice(2)) + trail;
   if (out == null && core.includes(' · ')) return lead + core.split(' · ').map(x => tr(x)).join(' · ') + trail;
   if (out == null && /^Fuente: /.test(core)) return lead + 'Source: ' + tr(core.slice(8)).replace(/ y /g, ' and ') + trail;
@@ -733,10 +743,11 @@ async function mountChart() {
   } catch (e) { CH.err = true; }
 }
 function sma(vals, n) { const out = []; let s2 = 0; vals.forEach((v, i) => { s2 += v; if (i >= n) s2 -= vals[i - n]; out.push(i >= n - 1 ? s2 / n : null); }); return out; }
-function fmtT(t) {
+const cpx = v => LANG === 'en' ? enNum(price(v)) : price(v);  // la gráfica (canvas) no pasa por el traductor
+function fmtT(t, L_ = LOC()) {
   const d = new Date(t), intr = CH.tf === '15m' || CH.tf === '1h';
-  return intr ? d.toLocaleString(LOC(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
-    : CH.tf === '1M' ? d.toLocaleDateString(LOC(), {month: 'short', year: 'numeric'}) : d.toLocaleDateString(LOC(), {day: 'numeric', month: 'short', year: 'numeric'});
+  return intr ? d.toLocaleString(L_, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})
+    : CH.tf === '1M' ? d.toLocaleDateString(L_, {month: 'short', year: 'numeric'}) : d.toLocaleDateString(L_, {day: 'numeric', month: 'short', year: 'numeric'});
 }
 function drawChart() {
   const cv = document.getElementById('cv'); if (!cv || !CH.bars) return;
@@ -756,7 +767,7 @@ function drawChart() {
   const steps = 5, lyTag = y(B[N - 1][4]);
   for (let k = 0; k <= steps; k++) { const v = lo + (hi - lo) * k / steps, yy = y(v);
     g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, yy); g.lineTo(pw, yy); g.stroke();
-    if (yy > 8 && yy < ph - volH - 4 && Math.abs(yy - lyTag) > 16) { g.fillStyle = ink; g.textAlign = 'left'; g.fillText(price(v), pw + 6, yy); } }
+    if (yy > 8 && yy < ph - volH - 4 && Math.abs(yy - lyTag) > 16) { g.fillStyle = ink; g.textAlign = 'left'; g.fillText(cpx(v), pw + 6, yy); } }
   // volumen
   const vmax = Math.max(...vis.map(b => b[5] || 0)) || 1;
   vis.forEach((b, i) => { const h = (b[5] || 0) / vmax * volH; g.fillStyle = b[4] >= b[1] ? upA : dnA; g.fillRect(x(i) - Math.max(1, bw * .35), ph - h, Math.max(1, bw * .7), h); });
@@ -771,11 +782,11 @@ function drawChart() {
   // último precio
   const last = B[N - 1], ly = y(last[4]);
   if (ly >= 0 && ly <= ph - volH) { const col = last[4] >= last[1] ? up : dn; g.strokeStyle = col; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, ly); g.lineTo(pw, ly); g.stroke(); g.setLineDash([]);
-    g.fillStyle = col; g.fillRect(pw + 1, ly - 9, axR - 2, 18); g.fillStyle = '#fff'; g.fillText(price(last[4]), pw + 6, ly); }
+    g.fillStyle = col; g.fillRect(pw + 1, ly - 9, axR - 2, 18); g.fillStyle = '#fff'; g.fillText(cpx(last[4]), pw + 6, ly); }
   // fechas
   g.fillStyle = ink; g.textAlign = 'center';
   const nl = Math.max(2, Math.floor(pw / 90));
-  for (let k = 0; k < nl; k++) { const i = Math.round((vis.length - 1) * (k + .5) / nl); g.fillText(fmtT(vis[i][0]).replace(/,? \d{1,2}:\d{2}.*$/, m => CH.tf === '15m' ? m : ''), x(i), H - 8); }
+  for (let k = 0; k < nl; k++) { const i = Math.round((vis.length - 1) * (k + .5) / nl); g.fillText(fmtT(vis[i][0], LANG === 'en' ? 'en-US' : LOC()).replace(/,? \d{1,2}:\d{2}.*$/, m => CH.tf === '15m' ? m : ''), x(i), H - 8); }
   // cruz
   const hd = document.getElementById('chead');
   const ci = CH.cross != null ? Math.max(0, Math.min(vis.length - 1, Math.floor(CH.cross / bw))) : null;
