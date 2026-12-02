@@ -89,7 +89,7 @@ def rachas(ticker, interval, max_len=12):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("orden", choices=["todo", "actualizar", "analizar", "demo", "rachas", "vivo"])
+    ap.add_argument("orden", choices=["todo", "actualizar", "analizar", "demo", "rachas", "vivo", "alertas"])
     ap.add_argument("ticker", nargs="?", default="BTC-USD")
     ap.add_argument("--intervalo", default=config.INTERVAL)
     ap.add_argument("--anios", type=int, default=config.YEARS)
@@ -100,6 +100,10 @@ def main():
         uni, dat = data.synthetic()
         print("Datos simulados sin ventajas reales: lo correcto es que casi nada salga «Validada».")
         return analyze(uni, dat, "1d", demo=True)
+    if a.orden == "alertas":
+        from bot import alertas
+        alertas.run()
+        return
     if a.orden == "vivo":
         from bot import vivo
         ok = [vivo.run(i) for i in ("1d", "1h")]

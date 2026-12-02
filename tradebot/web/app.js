@@ -128,7 +128,8 @@ const I = {
 };
 
 let D = null;
-const S = {tab: (location.hash.slice(1) || 'market'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', mh: '6 meses', grade: 'all', asset: null};
+const H0 = decodeURIComponent(location.hash.slice(1));
+const S = {tab: (H0 && !H0.startsWith('a=') ? H0 : 'market'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', mh: '6 meses', grade: 'all', asset: H0.startsWith('a=') ? H0.slice(2) : null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -417,7 +418,7 @@ function liveStrip() {
   const ago = Math.max(0, Math.round((Date.now() - LIVE.t) / 1000));
   const st = LIVE.estado, closed = st && st !== 'abierto';
   const fut = (LIVE.futuros || []).map(f => `<span class="lf"><span class="muted">${esc(f.name)}</span> <b class="mono">${price(f.p)}</b> <span class="mono ${cls(f.ch)}">${pct(f.ch, true, 2)}</span></span>`).join('');
-  return `<div class="livebar"><span class="ldot ${LIVE_ERR ? 'off' : ''}"></span><span class="sm"><b>Precios ${LIVE_ERR ? 'sin conexión' : 'en directo'}</b> <span class="muted">· cripto de CoinGecko · bolsa: ${esc(ST[st] || '–')} · hace ${ago < 60 ? ago + ' s' : Math.round(ago / 60) + ' min'}</span></span>
+  return `<div class="livebar compact" title="Cripto de CoinGecko · bolsa de Nasdaq"><span class="ldot ${LIVE_ERR ? 'off' : ''}"></span><span class="xs"><b>${LIVE_ERR ? 'Sin conexión' : 'En directo'}</b> <span class="muted">· bolsa: ${esc(ST[st] || '–')} · hace ${ago < 60 ? ago + ' s' : Math.round(ago / 60) + ' min'}</span></span>
   ${fut ? `<span class="sm lfut"><span class="muted">${closed ? 'Futuros (bolsa cerrada):' : 'Futuros:'}</span> ${fut}</span>` : ''}</div>`;
 }
 function patchLive() {
@@ -874,7 +875,8 @@ function vOpps() {
       <div class="row wrapr">${dirTag}<span class="tag ${esc(o.nota)}">${esc(o.nota)}</span><span class="tag">⏱ ${HL(o.clase, o.horizonte)}</span>${o.confluencia > 1 ? `<span class="tag">${o.confluencia} señales coinciden</span>` : ''}</div>
       <p class="sig">${fam ? famTag(fam) + ' ' : ''}${esc(o.senal)}</p>
       ${!isAbs && a && (() => { const v = verdict(a); return v.d !== 'W' && v.d !== (up ? 'L' : 'S') ? `<p class="sm">Ojo: sumando todas sus señales, la lectura global del activo es ${vpill(v)}. Esta señal sola apunta al otro lado.</p>` : ''; })()}
-      ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida, false, up ? 'c-up' : 'c-dn')}${pbar('Normal', o.prob_normal, true)}</div>`}
+      ${isAbs ? '' : `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Esta señal', o.prob_subida, false, up ? 'c-up' : 'c-dn')}${pbar('Normal', o.prob_normal, true)}</div>
+      <span class="xs muted">Movimiento medio tras la señal <b class="${cls(o.rend_medio)}">${pct(o.rend_medio, true, 2)}</b>${o.neto_oos != null ? ` · ventaja neta de costes <b class="${cls(o.neto_oos)}">${pct(o.neto_oos, true, 2)}</b> por operación` : ''}${Math.abs((o.prob_subida || 0) - (o.prob_normal || 0)) < .02 ? ' · sube casi igual de a menudo que lo normal: la ventaja está en el tamaño de los movimientos' : ''}</span>`}
       <div style="display:flex;flex-direction:column;gap:6px"><span class="sm muted">${isAbs ? 'Tamaño del movimiento' : 'Resultado'} en ${HL(o.clase, o.horizonte)} · el 50 % central</span>${band({p10: o.extremo_bajo, p25: o.rango_bajo, med: (o.rango_bajo + o.rango_alto) / 2, p75: o.rango_alto, p90: o.extremo_alto}, isAbs)}</div>
       ${o.extra.length ? `<p class="sm"><b>+${o.extra.length} señal${o.extra.length > 1 ? 'es' : ''} más:</b> <span class="muted">${esc(o.extra.slice(0, 3).map(x => x.senal).join(' · '))}${o.extra.length > 3 ? '…' : ''}</span></p>` : ''}
       <p class="sm muted">${o.casos.toLocaleString(LOC())} casos históricos${(() => { const r = (D.byRule[o.clase + '|' + o.regla] || []).find(x => x.h === o.horizonte); return r && r.nef_ALL ? ` en ${Math.round(r.nef_ALL).toLocaleString(LOC())} periodos independientes` : ''; })()}${o.prob_activo != null && !isAbs ? ` · en ${esc(o.activo)}: ${pct(o.prob_activo, false, 0)} (${o.casos_activo})` : ''}</p>
@@ -1131,10 +1133,10 @@ function vDrawer() {
     ${b && isAbs ? `<span class="sm muted">En ${HL(c, b.h)} · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
-  <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><div class="row" style="gap:8px"><button class="icon star${inWL(c + '|' + s) ? ' on' : ''}" data-wl="${esc(c + '|' + s)}" aria-label="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}" title="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}">${inWL(c + '|' + s) ? '★' : '☆'}</button><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div></div>
+  <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><div class="row" style="gap:8px"><button class="icon bell${S.alertOpen ? ' on' : ''}" data-bell aria-label="Crear alerta" title="Crear alerta">🔔</button><button class="icon star${inWL(c + '|' + s) ? ' on' : ''}" data-wl="${esc(c + '|' + s)}" aria-label="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}" title="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}">${inWL(c + '|' + s) ? '★' : '☆'}</button><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div></div>
   ${(() => { const e = earnOf(s); return e && c === 'acciones' ? `<div class="warnbox">📅 <b>Presenta resultados el ${fday(e.fecha)}</b>${e.cuando ? (e.cuando === 'antes' ? ', antes de la apertura' : ', tras el cierre') : ''}${e.eps ? ` · BPA previsto ${esc(e.eps)}` : ''}${ivOf(s) ? ` · las opciones descuentan ±${pct(ivOf(s).mov, false, 1)} hasta el ${fday(ivOf(s).vence)}` : ''}. El precio puede abrir con un hueco grande.</div>` : ''; })()}
   <div><div class="big">${lp(a)}</div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
-  ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : glanceCard(a) + hzCard(c, s) + verdictCard(a) + planCard(a)}
+  ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : (S.alertOpen ? alertForm(a) : '') + glanceCard(a) + hzCard(c, s) + verdictCard(a) + planCard(a)}
   ${chartShell(c, s, a)}
   <details class="sect"><summary><b>Tendencia e indicadores</b><span class="chev">›</span></summary><div class="sectb">
   <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
@@ -1150,6 +1152,22 @@ function vDrawer() {
   <p class="sm muted">Las probabilidades se miden en todos los activos de ${CLS[c].toLowerCase()}, contando como un solo caso las señales que se dieron a la vez en varios activos.</p></aside>`;
 }
 
+/* ---------- alertas por Telegram ---------- */
+let BOT;
+async function loadBot() { BOT = 'loading'; BOT = await fetch(VIVO + 'bot.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null); render(); }
+const ALT = [['pb', 'El precio baja de…', 'p'], ['pa', 'El precio sube de…', 'p'], ['rb', 'El RSI diario baja de…', 'r'], ['ra', 'El RSI diario sube de…', 'r'],
+  ['so', 'Llega a un soporte', ''], ['re', 'Llega a una resistencia', ''], ['dv', 'Aparece una divergencia alcista', ''], ['db', 'Aparece una divergencia bajista', ''], ['se', 'Aparece una señal con ventaja estadística', '']];
+function alertForm(a) {
+  if (BOT === undefined) loadBot();
+  if (!BOT || BOT === 'loading' || !BOT.username) return `<div class="card" style="gap:6px"><b>🔔 Alertas</b><p class="sm muted">${BOT === 'loading' ? 'Cargando…' : 'Las alertas por Telegram todavía no están activadas en esta web.'}</p></div>`;
+  const p = curPrice(a), t = S.alType || 'pb', kind = (ALT.find(x => x[0] === t) || [])[2];
+  const def = kind === 'p' ? (p >= 100 ? Math.round(p * (t === 'pb' ? .97 : 1.03)) : +(p * (t === 'pb' ? .97 : 1.03)).toPrecision(4)) : kind === 'r' ? (t === 'rb' ? 30 : 70) : '';
+  return `<form class="card alertf" id="alertf" style="gap:10px"><b>🔔 Avisarme por Telegram cuando…</b>
+  <label class="sm">${esc(a.symbol)}<select name="t">${ALT.map(([k, n]) => `<option value="${k}"${k === t ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+  ${kind ? `<label class="sm">${kind === 'p' ? 'Precio' : 'RSI'}<input name="v" inputmode="decimal" value="${String(def).replace('.', LANG === 'en' ? '.' : ',')}" required></label>` : ''}
+  <button class="chip" type="submit" aria-pressed="true">Crear alerta en Telegram</button>
+  <p class="xs muted">Se abre Telegram con el bot @${esc(BOT.username)}: pulsa <b>Iniciar</b> y la alerta queda creada. Se comprueba cada 15 minutos y te avisa una vez cada vez que se cumple. En el chat puedes ver y borrar tus alertas con /alertas.</p></form>`;
+}
 /* ---------- de un vistazo: lo que un trader mira primero ---------- */
 function glanceCard(a) {
   ensureItv('1d'); ensureItv('1h');
@@ -1393,7 +1411,17 @@ function render() {
   $('#stamp').textContent = `Actualizado el ${g.toLocaleString(LOC(), {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos` + (D.meta.vivo ? ` · indicadores y señales recalculados cada 15 minutos` + (typeof D.meta.vivo === 'string' ? `; reglas validadas el ${new Date(D.meta.vivo).toLocaleString(LOC(), {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'})}` : '') : '');
 }
 
+document.addEventListener('change', e => { if (e.target.closest('#alertf') && e.target.name === 't') { S.alType = e.target.value; render(); } });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'alertf') {
+    e.preventDefault();
+    const [c, sym] = S.asset.split('|'), f = new FormData(e.target), t = f.get('t');
+    let v = String(f.get('v') || '').trim().replace(/\s/g, '');
+    if (v) { v = LANG === 'en' ? v.replace(/,/g, '') : v.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!(+v > 0)) return; v = String(+v).replace('.', 'p'); }
+    const code = `${c === 'cripto' ? 'c' : 's'}_${sym.replace(/[^A-Za-z0-9-]/g, '-')}__${t}${v ? '_' + v : ''}`;
+    window.open(`https://t.me/${BOT.username}?start=${code}`, '_blank');
+    return;
+  }
   if (e.target.id !== 'posf') return;
   e.preventDefault();
   const f = new FormData(e.target), n = k => { const v = parseFloat(String(f.get(k) || '').replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
@@ -1406,6 +1434,7 @@ document.addEventListener('click', e => {
   const wlb = e.target.closest('[data-wl]'); if (wlb) { e.preventDefault(); return toggleWL(wlb.dataset.wl); }
   const nb = e.target.closest('[data-news]'); if (nb) { e.preventDefault(); return loadNews(nb.dataset.news); }
   const dp = e.target.closest('[data-delpos]'); if (dp) { e.preventDefault(); POS.splice(+dp.dataset.delpos, 1); save('radar-pos', POS); return render(); }
+  if (e.target.closest('[data-bell]')) { e.preventDefault(); S.alertOpen = !S.alertOpen; return render(); }
   const scb = e.target.closest('[data-scan]'); if (scb) { S.scan = scb.dataset.scan; return render(); }
   const ag = e.target.closest('[data-agall]'); if (ag) { S.agAll = ag.dataset.agall === '1'; return render(); }
   const ctf = e.target.closest('[data-ctf]');
@@ -1425,14 +1454,16 @@ document.addEventListener('click', e => {
   else if (t.dataset.side) S.side = t.dataset.side;
   else if (t.dataset.plazo) S.plazo = t.dataset.plazo;
   else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = (CACHE[S.itv] && CACHE[S.itv] !== 'loading') ? CACHE[S.itv] : null; render(); return load(); } }
-  else if (t.dataset.asset) S.asset = t.dataset.asset;
-  else if (t.hasAttribute('data-close')) S.asset = null;
+  else if (t.dataset.asset) { S.asset = t.dataset.asset; S.alertOpen = false; history.replaceState(null, '', '#a=' + encodeURIComponent(S.asset)); }
+  else if (t.hasAttribute('data-close')) { S.asset = null; history.replaceState(null, '', '#' + S.tab); }
   render();
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; const p = e.target.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(p, p) } catch (x) {} } });
 document.addEventListener('change', e => { if (e.target.id === 'sort') { S.sort = e.target.value; render(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.asset) { S.asset = null; render(); } });
-addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.some(x => x[0] === t) && t !== S.tab) { S.tab = t; S.asset = null; render(); } });
+addEventListener('hashchange', () => { const t = decodeURIComponent(location.hash.slice(1));
+  if (t.startsWith('a=')) { if (S.asset !== t.slice(2)) { S.asset = t.slice(2); render(); } return; }
+  if (TABS.some(x => x[0] === t) && t !== S.tab) { S.tab = t; S.asset = null; render(); } });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeBtn) } catch (x) {}
 render();
 load();
