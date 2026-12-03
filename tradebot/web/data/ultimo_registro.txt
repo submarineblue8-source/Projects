@@ -13,7 +13,17 @@ acciones: descargando velas de 1d…
   acciones: 100 revisados, 96 válidos · fuentes {'Nasdaq': 96}
 acciones: 100 activos · fuentes: {'Nasdaq': 100}
 cripto: descargando velas de 1d…
-  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'CoinGecko': 1, 'OKX': 1, 'Kraken': 2}
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
+$FIGR_HELOC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para FIGR_HELOC
+$HYPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'Yahoo (respaldo)': 1, 'OKX': 1, 'Kraken': 2}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -31,8 +41,8 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 27, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 1, 'Gate': 1, 'KuCoin': 1}
-  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 40, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 3}
+  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 26, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 3, 'Coinbase': 1, 'Gate': 1, 'KuCoin': 1}
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 39, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 3}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -51,13 +61,13 @@ $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
+  Sin datos válidos para RITUAL
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
-  Sin datos válidos para RITUAL
-  cripto: 80 revisados, 74 válidos · fuentes {'Binance': 51, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 7, 'Yahoo (respaldo)': 1, 'Coinbase': 3, 'Gate': 2, 'KuCoin': 4}
+  cripto: 80 revisados, 73 válidos · fuentes {'Binance': 50, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 2, 'KuCoin': 4}
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -72,15 +82,15 @@ $GRASS-USD: No data found, symbol may be delisted
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
+  cripto: 100 revisados, 91 válidos · fuentes {'Binance': 63, 'Yahoo (respaldo)': 3, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 5}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 92 válidos · fuentes {'Binance': 63, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Yahoo (respaldo)': 2, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 6}
-cripto: 100 activos · fuentes: {'Binance': 70, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Yahoo (respaldo)': 3, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 6}
+cripto: 100 activos · fuentes: {'Binance': 69, 'Yahoo (respaldo)': 4, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'Gate': 3, 'KuCoin': 6}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3223 días, último 2026-12-02 = 12
-  Sentimiento · miedo y codicia acciones (CNN): 253 días, último 2026-12-02 = 33
+  Sentimiento · miedo y codicia cripto: 3224 días, último 2026-12-03 = 13
+  Sentimiento · miedo y codicia acciones (CNN): 253 días, último 2026-12-02 = 32
   Sentimiento · VIX: 9328 días, último 2026-12-01 = 19
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
@@ -98,28 +108,28 @@ $ZQH28.CBT: No data found, symbol may be delisted
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 14 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-02.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 16 guardada (200 activos, 47 oportunidades) · 3505 predicciones al día
-¿Rentable? Sin evidencia · 1264 operaciones en 21 fotos · media +0.83 % tras costes
+Foto del día guardada: 2026-12-03.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 20 guardada (200 activos, 43 oportunidades) · 3427 predicciones al día
+¿Rentable? Sin evidencia · 1870 operaciones en 26 fotos · media +0.29 % tras costes
 
-Reglas con ventaja validada: 7
-Señales activas hoy: 47
-   clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto  APEPE Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.497157     0.470274
-  cripto  APEPE Rotura del máximo de 55 velas (Tortugas, sistema 2) Prometedora          alcista         14     0.476942     0.428941
-  cripto  APEPE                            RSI(14) por encima de 70    Validada          alcista          1     0.473233     0.470274
-  cripto   PUMP  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto     UB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    BTT  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-acciones   NVDA                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576029
-acciones    CCZ              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-acciones   ORCL                   Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576029
-  cripto  APEPE            Aroon alcista (arriba > 70 y abajo < 30) Prometedora          alcista          7     0.447771     0.440326
-  cripto    OHM                           SuperTrend gira a alcista Prometedora          alcista         14     0.463016     0.428941
-  cripto   PUMP                   Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.463622     0.470274
-acciones    TTE  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-acciones    CCZ  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-acciones   COST  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+Reglas con ventaja validada: 8
+Señales activas hoy: 43
+   clase activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
+  cripto  APEPE                           RSI(14) por encima de 70    Validada          alcista          1     0.473028     0.470007
+  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto     UB Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto   PUMP Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    XPL Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+acciones   ASML                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
+acciones   NVDA                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
+acciones     MU                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
+acciones    CCZ             Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
+acciones   ORCL                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
+acciones    ADI                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
+  cripto  APEPE           Aroon alcista (arriba > 70 y abajo < 30) Prometedora          alcista          7     0.447717     0.440169
+acciones    TTE Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+acciones    CCZ Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+acciones    DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
