@@ -1,27 +1,33 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 14 monedas añadidas a la caché en esta pasada; 59 de 180 con historial propio
+  CoinGecko: 8 monedas añadidas a la caché en esta pasada; 60 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   Sin datos válidos para CCZ
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796310146. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796322989. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796310146. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796322989. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 76 válidos · fuentes {'Yahoo (respaldo)': 76}
   acciones: 100 revisados, 96 válidos · fuentes {'Yahoo (respaldo)': 96}
 acciones: 100 activos · fuentes: {'Yahoo (respaldo)': 100}
 cripto: descargando velas de 1h…
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
+$FIGR_HELOC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para FIGR_HELOC
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 15, 'OKX': 1, 'Kraken': 2}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'OKX': 2, 'Kraken': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -30,8 +36,8 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 1, 'KuCoin': 2}
-  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 42, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 3}
+  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Coinbase': 1, 'KuCoin': 2}
+  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 42, 'OKX': 3, 'Kraken': 5, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 3}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -45,7 +51,7 @@ $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 78 válidos · fuentes {'Binance': 54, 'OKX': 5, 'Kraken': 7, 'Gate': 3, 'Coinbase': 5, 'KuCoin': 4}
+  cripto: 80 revisados, 77 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 7, 'Gate': 3, 'Coinbase': 5, 'KuCoin': 4}
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -55,38 +61,38 @@ $HASH-USD: No data found, symbol may be delisted
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-  cripto: 100 revisados, 97 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 5}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 6}
+  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 5, 'Coinbase': 5, 'KuCoin': 6}
+cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Gate': 5, 'Coinbase': 7, 'KuCoin': 6}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3224 días, último 2026-12-03 = 13
-  Sentimiento · miedo y codicia acciones (CNN): 254 días, último 2026-12-03 = 47
+  Sentimiento · miedo y codicia acciones (CNN): 254 días, último 2026-12-03 = 48
   Sentimiento · VIX: 9329 días, último 2026-12-02 = 18
-Foto del día guardada: 2026-12-03T15.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 25 guardada (200 activos, 145 oportunidades) · 3910 predicciones al día
-¿Rentable? Pierde dinero · 2512 operaciones en 28 fotos · media -0.49 % tras costes
+Foto del día guardada: 2026-12-03T18.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 26 guardada (200 activos, 48 oportunidades) · 3928 predicciones al día
+¿Rentable? Pierde dinero · 2607 operaciones en 28 fotos · media -0.52 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 145
-   clase activo                                  senal        nota      direccion  horizonte  prob_subida  prob_normal
-  cripto RITUAL       Caída de más del 10 % en 5 velas    Validada        alcista          4     0.570000     0.473873
-  cripto  ASTER      Caída de más del 15 % en 20 velas Prometedora        alcista         24     0.495146     0.464151
-  cripto  ASTER               RSI(14) por debajo de 30    Validada        alcista         24     0.531195     0.464151
-acciones  BRK-A Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones      V Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones    WMB Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones   CSCO Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones     MA Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones    SAN Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones    SAP Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones   CRWD Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones   PANW Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones    IBM Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones    BAC Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
-acciones    NVO Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
+Señales activas hoy: 48
+   clase activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
+  cripto RITUAL                   Caída de más del 10 % en 5 velas    Validada          alcista          4     0.569270     0.473925
+  cripto RITUAL                  Caída de más del 15 % en 20 velas Prometedora          alcista         24     0.497561     0.464079
+  cripto    XRP                           RSI(14) por debajo de 30    Validada          alcista         24     0.531696     0.464079
+  cripto    POL                           RSI(14) por debajo de 30    Validada          alcista         24     0.531696     0.464079
+  cripto    FLR                           RSI(14) por debajo de 30    Validada          alcista         24     0.531696     0.464079
+  cripto  ASTER                  Caída de más del 15 % en 20 velas Prometedora          alcista         24     0.497561     0.464079
+  cripto    TRX                           RSI(14) por debajo de 30    Validada          alcista         24     0.531696     0.464079
+  cripto    BNB                           RSI(14) por debajo de 30    Validada          alcista         24     0.531696     0.464079
+  cripto    MNT                           RSI(14) por debajo de 30    Validada          alcista         24     0.531696     0.464079
+acciones  GOOGL Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones    TSM Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones   MSFT Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones   TSLA Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones   AVGO Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones   SKHY Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
