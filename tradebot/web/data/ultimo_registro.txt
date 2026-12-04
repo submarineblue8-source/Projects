@@ -41,12 +41,8 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 26, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 3, 'Coinbase': 1, 'Gate': 1, 'KuCoin': 1}
+  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 26, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 2, 'Coinbase': 1, 'Gate': 1, 'KuCoin': 2}
   cripto: 60 revisados, 57 válidos · fuentes {'Binance': 39, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 3}
-$LIT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['LIT-USD']: No data found, symbol may be delisted
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -57,41 +53,45 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
-  Sin datos válidos para RITUAL
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
-  cripto: 80 revisados, 73 válidos · fuentes {'Binance': 50, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 2, 'KuCoin': 4}
-$APEPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['APEPE-USD']: No data found, symbol may be delisted
+  cripto: 80 revisados, 74 válidos · fuentes {'Binance': 51, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 2, 'KuCoin': 4}
+  Sin datos válidos para RITUAL
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
+  cripto: 100 revisados, 92 válidos · fuentes {'Binance': 63, 'Yahoo (respaldo)': 3, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 6}
 $GRASS-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-  cripto: 100 revisados, 91 válidos · fuentes {'Binance': 63, 'Yahoo (respaldo)': 3, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 5}
-$UB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['UB-USD']: No data found, symbol may be delisted
 cripto: 100 activos · fuentes: {'Binance': 69, 'Yahoo (respaldo)': 4, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'Gate': 3, 'KuCoin': 6}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3224 días, último 2026-12-03 = 13
-  Sentimiento · miedo y codicia acciones (CNN): 253 días, último 2026-12-02 = 32
-  Sentimiento · VIX: 9328 días, último 2026-12-01 = 19
+  Sentimiento · miedo y codicia cripto: 3225 días, último 2026-12-04 = 6
+  Sentimiento · miedo y codicia acciones (CNN): 254 días, último 2026-12-03 = 47
+  Sentimiento · VIX: 9329 días, último 2026-12-02 = 18
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
@@ -108,28 +108,28 @@ $ZQH28.CBT: No data found, symbol may be delisted
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 14 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-03.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 20 guardada (200 activos, 43 oportunidades) · 3427 predicciones al día
-¿Rentable? Sin evidencia · 1870 operaciones en 26 fotos · media +0.29 % tras costes
+Foto del día guardada: 2026-12-04.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 29 guardada (200 activos, 44 oportunidades) · 3579 predicciones al día
+¿Rentable? Pierde dinero · 3283 operaciones en 34 fotos · media -0.81 % tras costes
 
-Reglas con ventaja validada: 8
-Señales activas hoy: 43
+Reglas con ventaja validada: 7
+Señales activas hoy: 44
    clase activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto  APEPE                           RSI(14) por encima de 70    Validada          alcista          1     0.473028     0.470007
-  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
   cripto     UB Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto   PUMP Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    XPL Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-acciones   ASML                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
-acciones   NVDA                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
-acciones     MU                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
+  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+acciones   NVDA                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.613208     0.575292
+acciones   MSFT                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.613208     0.575292
+acciones   BABA                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.613208     0.575292
+acciones    SAP                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.613208     0.575292
+acciones    CRM                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.613208     0.575292
+acciones    IBM             Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
 acciones    CCZ             Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-acciones   ORCL                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
-acciones    ADI                  Caída de más del 15 % en 20 velas    Validada          alcista         20     0.611987     0.576015
-  cripto  APEPE           Aroon alcista (arriba > 70 y abajo < 30) Prometedora          alcista          7     0.447717     0.440169
-acciones    TTE Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto   ALGO        Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.488166     0.469794
 acciones    CCZ Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
 acciones    DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto  NIGHT           Aroon alcista (arriba > 70 y abajo < 30) Prometedora          alcista          7     0.446992     0.438961
+  cripto    JST           Aroon alcista (arriba > 70 y abajo < 30) Prometedora          alcista          7     0.446992     0.438961
+  cripto  APEPE           Aroon alcista (arriba > 70 y abajo < 30) Prometedora          alcista          7     0.446992     0.438961
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
