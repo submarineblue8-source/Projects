@@ -1,16 +1,16 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 60 de 180 con historial propio
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 60 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796371437. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796377750. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796371437. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796377750. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   Sin datos válidos para CCZ
   acciones: 80 revisados, 76 válidos · fuentes {'Yahoo (respaldo)': 76}
@@ -66,33 +66,33 @@ $UB-USD: No data found, symbol may be delisted
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
   cripto: 100 revisados, 96 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6}
-cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 6}
+cripto: 100 activos · fuentes: {'Binance': 70, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 7, 'KuCoin': 6}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3225 días, último 2026-12-04 = 6
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 47
   Sentimiento · VIX: 9330 días, último 2026-12-03 = 18
-Foto del día guardada: 2026-12-04T08.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 33 guardada (200 activos, 77 oportunidades) · 4184 predicciones al día
+Foto del día guardada: 2026-12-04T09.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 34 guardada (200 activos, 75 oportunidades) · 4284 predicciones al día
 ¿Rentable? Pierde dinero · 3553 operaciones en 34 fotos · media -1.16 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 77
+Señales activas hoy: 75
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto RITUAL                   Caída de más del 10 % en 5 velas Validada          alcista          4     0.566502     0.473128
-  cripto RITUAL                  Caída de más del 15 % en 20 velas Validada          alcista         24     0.497630     0.463860
-  cripto   WLFI                           RSI(14) por debajo de 30 Validada          alcista         24     0.524735     0.463860
-  cripto    SUN                           RSI(14) por debajo de 30 Validada          alcista         24     0.524735     0.463860
-  cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   RAIN                           RSI(14) por debajo de 30 Validada          alcista         24     0.524735     0.463860
-  cripto   GRAM                           RSI(14) por debajo de 30 Validada          alcista         24     0.524735     0.463860
-  cripto    BTC                           RSI(14) por debajo de 30 Validada          alcista         24     0.524735     0.463860
-  cripto    BSV                           RSI(14) por debajo de 30 Validada          alcista         24     0.524735     0.463860
+  cripto RITUAL                  Caída de más del 15 % en 20 velas Validada          alcista         24     0.497630     0.463581
+  cripto    XRP                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+  cripto   WLFI                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+  cripto    BSV                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+  cripto   GRAM                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+  cripto    ZRO                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+  cripto    SUN                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+  cripto   RAIN                           RSI(14) por debajo de 30 Validada          alcista         24     0.525353     0.463581
+acciones  GOOGL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones   MSFT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones   AMZN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   SPCX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones  GOOGL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   AMAT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     TM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     GE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     HD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     PG Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   PLTR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
