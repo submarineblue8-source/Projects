@@ -1,16 +1,16 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796491640. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796499362. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796491640. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796499362. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -22,15 +22,15 @@ $FIGR_HELOC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['FIGR_HELOC-USD']: No data found, symbol may be delisted
   Sin datos válidos para FIGR_HELOC
-$BTW-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['BTW-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'OKX': 1, 'Kraken': 2, 'Gate': 1}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'OKX': 2, 'Kraken': 2}
+$BTW-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
   cripto: 40 revisados, 38 válidos · fuentes {'Binance': 29, 'OKX': 3, 'Kraken': 2, 'Gate': 1, 'Coinbase': 2, 'KuCoin': 1}
 $RAIN-USD: No data found, symbol may be delisted
 
@@ -64,34 +64,29 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6}
-cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6, 'MEXC': 1, 'Yahoo (respaldo)': 2}
+  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 66, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6, 'MEXC': 1, 'Yahoo (respaldo)': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3226 días, último 2026-12-05 = 9
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 40
   Sentimiento · VIX: 9331 días, último 2026-12-04 = 22
-Foto del día guardada: 2026-12-05T17.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 52 guardada (200 activos, 17 oportunidades) · 5464 predicciones al día
-¿Rentable? Pierde dinero · 5577 operaciones en 52 fotos · media -3.57 % tras costes
+Foto del día guardada: 2026-12-05T19.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 53 guardada (200 activos, 10 oportunidades) · 5571 predicciones al día
+¿Rentable? Pierde dinero · 5670 operaciones en 53 fotos · media -3.82 % tras costes
 
 Reglas con ventaja validada: 6
-Señales activas hoy: 17
-   clase   activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto      BTW                   Caída de más del 10 % en 5 velas Validada          alcista          4     0.588235     0.473615
-  cripto      MNT                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto      XMR                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto      INJ                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto      BCH                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto        M                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto   MORPHO                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto      ARB                  Caída de más del 15 % en 20 velas Validada          alcista          4     0.538062     0.473615
-  cripto PIEVERSE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-acciones      XOM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      COP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      TMO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones       GE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      CVX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+Señales activas hoy: 10
+   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto    BTW                   Caída de más del 10 % en 5 velas Validada          alcista          4     0.580994     0.473229
+  cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    BTW                           RSI(14) por debajo de 30 Validada          alcista         72     0.510129     0.440945
+acciones    XOM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    CVX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     GE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    COP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    TMO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   SHEL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
