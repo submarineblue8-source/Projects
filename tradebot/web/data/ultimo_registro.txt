@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 59 de 180 con historial propio
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 60 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -17,30 +17,22 @@ $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'OKX': 1, 'Kraken': 2, 'Gate': 1}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 19 válidos · fuentes {'CoinGecko': 7, 'Binance': 6, 'OKX': 2, 'Kraken': 2, 'Bitfinex': 1, 'Gate': 1}
-$PEPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['PEPE-USD']: No data found, symbol may be delisted
 $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'CoinGecko': 19, 'Binance': 8, 'OKX': 2, 'Kraken': 2, 'Bitfinex': 3, 'Gate': 2, 'Coinbase': 1, 'KuCoin': 2}
-$ASTER-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['ASTER-USD']: No data found, symbol may be delisted
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['USTB-USD']: No data found, symbol may be delisted
   Sin datos válidos para USTB
-  cripto: 60 revisados, 58 válidos · fuentes {'CoinGecko': 26, 'Binance': 11, 'OKX': 2, 'Kraken': 6, 'Bitfinex': 4, 'Gate': 3, 'Coinbase': 1, 'KuCoin': 3, 'Yahoo (respaldo)': 2}
+  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 40, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 3}
 $PEARL-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -54,65 +46,31 @@ $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
-  Sin datos válidos para LIT
-$币安人生-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['币安人生-USD']: No data found, symbol may be delisted
-  Sin datos válidos para 币安人生
-$HASH-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['HASH-USD']: No data found, symbol may be delisted
-  Sin datos válidos para HASH
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
+$HASH-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HASH-USD']: No data found, symbol may be delisted
+  Sin datos válidos para HASH
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 73 válidos · fuentes {'CoinGecko': 26, 'Binance': 14, 'OKX': 3, 'Kraken': 7, 'Bitfinex': 4, 'Gate': 4, 'Coinbase': 1, 'KuCoin': 4, 'Yahoo (respaldo)': 8, 'HTX': 2}
-$APT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['APT-USD']: No data found, symbol may be delisted
-$ZRO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['ZRO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para STRK
+  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 51, 'OKX': 5, 'Kraken': 7, 'Gate': 4, 'Yahoo (respaldo)': 1, 'Coinbase': 3, 'KuCoin': 4}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  Sin datos válidos para UB
-  cripto: 100 revisados, 91 válidos · fuentes {'CoinGecko': 26, 'Binance': 20, 'OKX': 3, 'Kraken': 8, 'Bitfinex': 4, 'Gate': 4, 'Coinbase': 1, 'KuCoin': 4, 'Yahoo (respaldo)': 16, 'HTX': 4, 'MEXC': 1}
-$TRUMP-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['TRUMP-USD']: No data found, symbol may be delisted
-  Sin datos válidos para TRUMP
-$SPX-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['SPX-USD']: No data found, symbol may be delisted
-  Sin datos válidos para SPX
-$NFT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['NFT-USD']: No data found, symbol may be delisted
-$GRASS-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['GRASS-USD']: No data found, symbol may be delisted
-cripto: 100 activos · fuentes: {'CoinGecko': 26, 'Binance': 22, 'OKX': 4, 'Kraken': 8, 'Bitfinex': 4, 'Gate': 4, 'Coinbase': 2, 'KuCoin': 4, 'Yahoo (respaldo)': 20, 'HTX': 4, 'MEXC': 1, 'Bitget': 1}
+  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 3, 'Coinbase': 4, 'KuCoin': 6}
+cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 4, 'Coinbase': 5, 'KuCoin': 6, 'MEXC': 1}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3225 días, último 2026-12-04 = 6
+  Sentimiento · miedo y codicia cripto: 3226 días, último 2026-12-05 = 9
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 40
-  Sentimiento · VIX: 9330 días, último 2026-12-03 = 18
+  Sentimiento · VIX: 9331 días, último 2026-12-04 = 22
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
@@ -129,28 +87,28 @@ $ZQH28.CBT: No data found, symbol may be delisted
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-04.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 41 guardada (200 activos, 231 oportunidades) · 4307 predicciones al día
-¿Rentable? Pierde dinero · 4761 operaciones en 48 fotos · media -1.71 % tras costes
+Foto del día guardada: 2026-12-05.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 48 guardada (200 activos, 46 oportunidades) · 5156 predicciones al día
+¿Rentable? Pierde dinero · 5142 operaciones en 50 fotos · media -2.62 % tras costes
 
-Reglas con ventaja validada: 8
-Señales activas hoy: 231
- clase activo                                  senal     nota      direccion  horizonte  prob_subida  prob_normal
-cripto    ADA Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    BCH Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto   HYPE Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    XRP Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    SOL Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    BNB Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    BTC Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    LTC Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto   AVAX Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    SUI Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    QNT Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto   SHIB Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto   HBAR Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto   GRAM Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
-cripto    UNI Movimiento de más de 3 ATR en una vela Validada más movimiento          1          NaN          NaN
+Reglas con ventaja validada: 10
+Señales activas hoy: 46
+   clase activo                                       senal        nota direccion  horizonte  prob_subida  prob_normal
+  cripto    BTW                    RSI(14) por encima de 70    Validada   alcista          1     0.472489     0.469482
+  cripto    BTW           Subida de más del 10 % en 5 velas    Validada   alcista          1     0.462549     0.469482
+acciones   MSFT           Caída de más del 15 % en 20 velas    Validada   alcista         20     0.616352     0.576496
+  cripto    BTW Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.484375     0.469482
+acciones   ORCL           Caída de más del 15 % en 20 velas    Validada   alcista         20     0.616352     0.576496
+acciones   NVDA           Caída de más del 15 % en 20 velas    Validada   alcista         20     0.616352     0.576496
+acciones    SAP           Caída de más del 15 % en 20 velas    Validada   alcista         20     0.616352     0.576496
+acciones   BABA           Caída de más del 15 % en 20 velas    Validada   alcista         20     0.616352     0.576496
+  cripto   STRK           Subida de más del 10 % en 5 velas    Validada   alcista          1     0.462549     0.469482
+  cripto   ALGO           Subida de más del 10 % en 5 velas    Validada   alcista          1     0.462549     0.469482
+  cripto   STRK Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.484375     0.469482
+  cripto   ALGO Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.484375     0.469482
+acciones   MSFT                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.592748     0.545240
+  cripto    BTW    Aroon alcista (arriba > 70 y abajo < 30) Prometedora   alcista          7     0.448782     0.439582
+  cripto    BDX           Subida de más del 10 % en 5 velas    Validada   alcista          1     0.462549     0.469482
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
