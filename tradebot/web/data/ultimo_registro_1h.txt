@@ -7,10 +7,10 @@ acciones: descargando velas de 1h…
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796448816. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796457251. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796448816. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796457251. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -25,25 +25,25 @@ $CC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
   cripto: 20 revisados, 19 válidos · fuentes {'Binance': 14, 'OKX': 2, 'Kraken': 2, 'Gate': 1}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 1}
 $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 2}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['USTB-USD']: No data found, symbol may be delisted
   Sin datos válidos para USTB
   cripto: 60 revisados, 58 válidos · fuentes {'Binance': 41, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 3}
-$LIT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['LIT-USD']: No data found, symbol may be delisted
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -58,34 +58,34 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 97 válidos · fuentes {'Binance': 68, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6}
+  cripto: 100 revisados, 97 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
 cripto: 100 activos · fuentes: {'Binance': 69, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3226 días, último 2026-12-05 = 9
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 40
   Sentimiento · VIX: 9331 días, último 2026-12-04 = 22
-Foto del día guardada: 2026-12-05T05.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 45 guardada (200 activos, 39 oportunidades) · 4850 predicciones al día
-¿Rentable? Pierde dinero · 4961 operaciones en 48 fotos · media -2.37 % tras costes
+Foto del día guardada: 2026-12-05T08.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 46 guardada (200 activos, 48 oportunidades) · 5032 predicciones al día
+¿Rentable? Pierde dinero · 5054 operaciones en 49 fotos · media -2.63 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 39
+Señales activas hoy: 48
  clase activo                             senal     nota direccion  horizonte  prob_subida  prob_normal
-cripto    INJ          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto    SUN          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto    ZRO          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto   WLFI          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto    STX          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto   RAIN          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto    TRX          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto    INJ Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987     0.441116
-cripto    STX Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987     0.441116
-cripto    ZRO Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987     0.441116
-cripto   WLFI Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987     0.441116
-cripto   RAIN Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987     0.441116
-cripto   AAVE          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto MORPHO          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
-cripto    JST          RSI(14) por debajo de 30 Validada   alcista         72     0.509489     0.441116
+cripto    XMR          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    BCH          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto   DOGE          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    TIA          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    ICP          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    ETC          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    JUP          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto   RAIN          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    INJ          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto    STX          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto   WLFI          RSI(14) por debajo de 30 Validada   alcista         72     0.509124       0.4409
+cripto   DOGE Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987       0.4409
+cripto    XMR Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987       0.4409
+cripto    BCH Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987       0.4409
+cripto    STX Caída de más del 15 % en 20 velas Validada   alcista         72     0.512987       0.4409
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
