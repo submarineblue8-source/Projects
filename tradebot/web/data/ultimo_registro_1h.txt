@@ -7,10 +7,10 @@ acciones: descargando velas de 1h…
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796506011. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796512893. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796506011. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796512893. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -70,25 +70,23 @@ Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3226 días, último 2026-12-05 = 9
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 40
   Sentimiento · VIX: 9331 días, último 2026-12-04 = 22
-Foto del día guardada: 2026-12-05T21.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 54 guardada (200 activos, 12 oportunidades) · 5666 predicciones al día
-¿Rentable? Pierde dinero · 5823 operaciones en 54 fotos · media -4.07 % tras costes
+Foto del día guardada: 2026-12-05T23.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 55 guardada (200 activos, 10 oportunidades) · 5701 predicciones al día
+¿Rentable? Pierde dinero · 5930 operaciones en 56 fotos · media -4.25 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 12
+Señales activas hoy: 10
    clase activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto    BTW                   Caída de más del 10 % en 5 velas    Validada          alcista          4     0.584245     0.473911
-  cripto    OZO             Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-  cripto    BTW                  Caída de más del 15 % en 20 velas Prometedora          alcista          4     0.546823     0.473911
   cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    TRX                           RSI(14) por debajo de 30    Validada          alcista         72     0.510474     0.440883
-acciones     GE Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+  cripto    BTW                  Caída de más del 15 % en 20 velas Prometedora          alcista          4     0.547579     0.473772
 acciones    CVX Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
 acciones    XOM Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones     GE Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
 acciones   SHEL Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
-acciones    DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
-acciones    TMO Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
 acciones    COP Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones    TMO Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+acciones    DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          4          NaN          NaN
+  cripto    TRX                           RSI(14) por debajo de 30    Validada          alcista         72     0.508778     0.440632
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
