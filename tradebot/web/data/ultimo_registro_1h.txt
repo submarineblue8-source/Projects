@@ -7,10 +7,10 @@ acciones: descargando velas de 1h…
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796549433. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796556552. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796549433. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796556552. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -22,15 +22,15 @@ $FIGR_HELOC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['FIGR_HELOC-USD']: No data found, symbol may be delisted
   Sin datos válidos para FIGR_HELOC
-$BTW-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['BTW-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'OKX': 1, 'Kraken': 2, 'Gate': 1}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'OKX': 2, 'Kraken': 2}
+$BTW-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['BTW-USD']: No data found, symbol may be delisted
   cripto: 40 revisados, 38 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 1}
 $RAIN-USD: No data found, symbol may be delisted
 
@@ -70,24 +70,23 @@ Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3227 días, último 2026-12-06 = 8
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 40
   Sentimiento · VIX: 9331 días, último 2026-12-04 = 22
-Foto del día guardada: 2026-12-06T09.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 61 guardada (200 activos, 12 oportunidades) · 6065 predicciones al día
+Foto del día guardada: 2026-12-06T11.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 63 guardada (200 activos, 11 oportunidades) · 6154 predicciones al día
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 12
+Señales activas hoy: 11
    clase   activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
   cripto PIEVERSE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    PEARL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto       FF Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto      JST Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto       UB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto      JST Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 acciones       GE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      CVX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones      XOM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     SHEL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones      CVX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones      DHR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      TMO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones      COP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones      TMO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     SHEL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
