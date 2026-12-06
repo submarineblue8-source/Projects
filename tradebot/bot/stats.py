@@ -87,9 +87,25 @@ def prepare(data, interval=config.INTERVAL, sent=None):
                               for sym, d in base.items() if sym not in bad})
         cnt = above.notna().sum(axis=1)
         breadth = (above.sum(axis=1) / cnt.where(cnt >= 20)) if len(above.columns) else pd.Series(dtype=float)
+        # Régimen de BTC: casi todas las criptos siguen a BTC, así que su tendencia es el contexto de todas
+        n = 24 if interval == "1h" else 1
+        btc = base.get("BTC") if cls == "cripto" else None
+        if btc is not None and len(btc) > 60 * n:
+            bc = btc["close"]
+            s50 = bc.rolling(50 * n, min_periods=40 * n).mean()
+            reg = pd.DataFrame({"btc_bajista": ((bc < s50) & (s50 < s50.shift(10 * n))).astype(float),
+                                "btc_alcista": ((bc > s50) & (s50 > s50.shift(10 * n))).astype(float),
+                                "btc_r20": bc / bc.shift(20 * n) - 1})
+        else:
+            reg = None
         out[cls] = {}
         for sym, d in base.items():
             d["breadth"] = breadth.reindex(d.index).to_numpy()
+            if reg is not None:
+                r = reg.reindex(d.index, method="ffill")
+                d["btc_bajista"], d["btc_alcista"], d["btc_r20"] = r["btc_bajista"].fillna(0).to_numpy(), r["btc_alcista"].fillna(0).to_numpy(), r["btc_r20"].to_numpy()
+            else:
+                d["btc_bajista"], d["btc_alcista"], d["btc_r20"] = 0.0, 0.0, np.nan
             sentiment.attach(d, cls, interval, sent)
             macro.attach(d, interval)
             entry = d["open"].shift(-1)  # se entra en la apertura de la vela siguiente

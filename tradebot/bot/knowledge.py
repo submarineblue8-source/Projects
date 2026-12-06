@@ -317,6 +317,38 @@ RULES = [
          lambda d: (d.close / d.close.rolling(252, min_periods=120).max() - 1 < -0.10) & (d.macro <= -2),
          "Caídas con la Fed endureciendo o la economía girando suelen alargarse («no luches contra la Fed»).",
          "Martin Zweig, 'Winning on Wall Street' (1986): «Don't fight the Fed»"),
+    # ---------- Régimen de BTC (cripto): la misma señal según hacia dónde va BTC ----------
+    Rule("caida_10_btc_bajista", "Caída de más del 10 % en 5 velas con BTC en tendencia bajista", "Régimen BTC", "baja", "ret",
+         lambda d: (d.ret5 < -0.10) & (d.btc_bajista == 1),
+         "Comprar caídas funciona cuando el mercado sube; con BTC cayendo, las caídas suelen continuar («no atrapes un cuchillo que cae»).",
+         "Daniel y Moskowitz, 'Momentum crashes', Journal of Financial Economics (2016); Liu y Tsyvinski (2021)"),
+    Rule("caida_10_btc_alcista", "Caída de más del 10 % en 5 velas con BTC en tendencia alcista", "Régimen BTC", "sube", "ret",
+         lambda d: (d.ret5 < -0.10) & (d.btc_alcista == 1),
+         "Una caída aislada mientras BTC sube suele ser una corrección dentro de la tendencia.",
+         "Jegadeesh (1990); Liu y Tsyvinski, 'Risks and Returns of Cryptocurrency', RFS (2021)"),
+    Rule("rsi30_btc_bajista", "RSI(14) por debajo de 30 con BTC en tendencia bajista", "Régimen BTC", "baja", "ret",
+         lambda d: (d.rsi14 < 30) & (d.btc_bajista == 1),
+         "En mercados bajistas la sobreventa puede durar mucho: el RSI bajo indica fuerza vendedora, no suelo.",
+         "Wilder (1978); Andrew Cardwell, rangos del RSI en tendencia"),
+    Rule("rsi30_btc_alcista", "RSI(14) por debajo de 30 con BTC en tendencia alcista", "Régimen BTC", "sube", "ret",
+         lambda d: (d.rsi14 < 30) & (d.btc_alcista == 1),
+         "Sobreventa dentro de un mercado alcista: el rebote clásico.",
+         "Wilder (1978); Cardwell"),
+    Rule("mes_malo_btc_bajista", "Caída de más del 15 % en 20 velas con BTC en tendencia bajista", "Régimen BTC", "baja", "ret",
+         lambda d: (d.ret20 < -0.15) & (d.btc_bajista == 1),
+         "Un mes muy malo con BTC bajista suele ser parte de una tendencia, no un extremo.",
+         "Moskowitz, Ooi y Pedersen, 'Time series momentum', JFE (2012)"),
+    Rule("btc_capitulacion", "BTC cae más de un 25 % en 20 velas (capitulación)", "Régimen BTC", "sube", "ret",
+         lambda d: d.btc_r20 < -0.25,
+         "Caídas muy fuertes de BTC suelen terminar con liquidaciones masivas y rebotes violentos de todo el mercado.",
+         "Observación de mercado en las capitulaciones de 2018, marzo de 2020, mayo de 2021 y junio y noviembre de 2022"),
+    Rule("debil_btc_bajista", "Bajo su media de 50 con BTC en tendencia bajista", "Régimen BTC", "baja", "ret",
+         lambda d: (d.close < d.sma50) & (d.btc_bajista == 1),
+         "Activo débil en un mercado débil: la tendencia de ambos apunta abajo.",
+         "Moskowitz, Ooi y Pedersen (2012)"),
 ]
+# Señales de rebote que, con BTC en tendencia bajista, no cuentan en cripto: manda su versión con régimen
+CONTRA_BTC = {"rsi14_bajo_30", "caida_10_en_5", "mes_muy_malo", "rsi2_sobreventa_tendencia", "bajo_banda_bollinger",
+              "caida_macro_a_favor", "fng_miedo_extremo", "amplitud_capitulacion"}
 
 BY_ID = {r.id: r for r in RULES}

@@ -17,12 +17,12 @@ import numpy as np
 import pandas as pd
 
 from . import config
-from .knowledge import BY_ID
+from .knowledge import BY_ID, CONTRA_BTC
 
 DATA = config.ROOT / "web" / "data"
 # Versión del método de análisis. v1: hasta el 29/11/2026 (casos simultáneos contados por separado).
 # v2: casos simultáneos = un periodo, datos redondeados excluidos, señales de sentimiento.
-METHOD = "v2"
+METHOD = "v3"  # v3: régimen de BTC en cripto y señales experimentales separadas
 CSV = DATA / "predicciones.csv"
 
 
@@ -74,6 +74,8 @@ def verdicts(prep, graded, interval="1d"):
             fav = {"L": [], "S": []}
             for rid, rule in BY_ID.items():
                 if rule.metric != "ret" or not bool(last.get("sig_" + rid, False)):
+                    continue
+                if cls == "cripto" and rid in CONTRA_BTC and last.get("btc_bajista", 0) == 1:
                     continue
                 b = best.get((cls, rid))
                 if b is None:

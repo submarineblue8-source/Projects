@@ -4,9 +4,10 @@ import json
 import math
 
 import numpy as np
+import pandas as pd
 
 from . import config
-from .knowledge import RULES
+from .knowledge import CONTRA_BTC, RULES
 
 WEB_DATA = config.ROOT / "web" / "data"
 
@@ -139,6 +140,16 @@ def _sentiment(prep):
         return {"amplitud": breadth}
 
 
+def _btc(prep):
+    """Régimen de BTC (contexto de todas las criptos)."""
+    d = prep.get("cripto", {}).get("BTC")
+    if d is None or not len(d):
+        return None
+    last = d.iloc[-1]
+    f = lambda k: None if pd.isna(last.get(k)) else float(last.get(k))
+    return {"bajista": bool(last.get("btc_bajista", 0) == 1), "alcista": bool(last.get("btc_alcista", 0) == 1), "r20": f("btc_r20")}
+
+
 def _levels(d):
     try:
         from .apertura import levels
@@ -206,7 +217,7 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
                  "demo": demo, "vivo": live, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": {c: config.horizons(c, interval) for c in prep}, "hlabels": {c: config.hlabels(c, interval) for c in prep},
                  "counts": {cls: len(v) for cls, v in prep.items()},
-                 "sentimiento": _sentiment(prep)},
+                 "sentimiento": _sentiment(prep), "btc": _btc(prep), "contra_btc": sorted(CONTRA_BTC)},
         "opportunities": op, "assets": assets, "rules": rules, "ruleInfo": info, "streaks": streak_table(prep),
     }
     def clean(o):

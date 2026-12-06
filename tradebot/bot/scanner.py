@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from . import config
-from .knowledge import BY_ID
+from .knowledge import BY_ID, CONTRA_BTC
 from .stats import asset_stats
 
 WEIGHT = {"Validada": 1.0, "Prometedora": 0.5}
@@ -19,6 +19,8 @@ def scan(prep, graded):
             for rid in gc.regla.unique():
                 if not bool(last.get("sig_" + rid, False)):
                     continue
+                if cls == "cripto" and rid in CONTRA_BTC and last.get("btc_bajista", 0) == 1:
+                    continue  # con BTC bajista, las señales de rebote no cuentan: manda su versión con régimen
                 rule = BY_ID[rid]
                 cand = gc[gc.regla == rid].copy()
                 cand["score"] = cand.nota.map(WEIGHT) * cand.edge_OOS.abs() / np.sqrt(cand.h)

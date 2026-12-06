@@ -163,8 +163,10 @@ def build_report():
     con.close()
     out = {"generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ejecuciones": runs[0], "desde": runs[1],
            "estados": tot, "metodos": {}}
-    for m, pm in p.groupby("metodo"):
-        g = {"global": _stats(pm)}
+    for m, pm_all in p.groupby("metodo"):
+        exp = pm_all[pm_all["conf"] == "Experimental"]
+        pm = pm_all[pm_all["conf"] != "Experimental"]  # solo lo que la web mostró como sesgo
+        g = {"global": _stats(pm), "experimental": _stats(exp)}
         for key in ("intervalo", "plazo", "conf", "clase", "dir", "senal"):
             g[key] = {k: _stats(x) for k, x in pm.groupby(key)}
         pm = pm.sort_values("fecha_salida")

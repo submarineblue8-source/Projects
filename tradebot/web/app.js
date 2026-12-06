@@ -335,7 +335,7 @@ function bigChart(v, i) {
 }
 const ORDER = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
 const bestRow = (c, id, pl = 'all') => (D.byRule[c + '|' + id] || []).filter(r => pl === 'all' || HL(c, r.h) === pl).slice().sort((x, y) => ORDER[x.nota] - ORDER[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0))[0];
-const FAMS = ['Divergencias', 'Macro', 'Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
+const FAMS = ['Régimen BTC', 'Divergencias', 'Macro', 'Sentimiento', 'Swing', 'Tendencia', 'Impulso', 'Reversión', 'Rachas', 'Volumen', 'Volatilidad'];
 function trendCard(t, v) {
   if (!t) return '';
   const up = t.items.filter(x => x.state > 0).length, dn = t.items.filter(x => x.state < 0).length;
@@ -677,6 +677,11 @@ function hzCard(c, sym) {
   <p class="xs muted">«Probabilidad» = señal con ventaja demostrada en el historial. Si no hay ninguna para ese plazo, se muestra la tendencia actual (describe, no predice).</p></div>`;
 }
 
+function btcBanner() {
+  const B = D && D.meta && D.meta.btc;
+  if (!B || !B.bajista || S.cls === 'acciones') return '';
+  return `<div class="warnbox">↓ <b>BTC en tendencia bajista</b>${B.r20 != null ? ` (${pct(B.r20, true, 0)} en 20 ${S.itv === '1h' ? 'días' : 'días'})` : ''}. En este régimen, las señales de rebote en cripto (sobreventa, caídas fuertes, miedo extremo) históricamente fallan más, así que no cuentan para el sesgo: mandan sus versiones medidas con BTC bajista.</div>`;
+}
 function sentLine() {
   const M = D && D.meta.sentimiento; const parts = [];
   if (M) {
@@ -864,7 +869,7 @@ function vOpps() {
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
   const list = [...seen.values()];
   let h = `<div class="head"><h1>Señales con ventaja estadística</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
-  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${concBanner()}`;
+  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${btcBanner()}${concBanner()}`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que no haya señales también es información.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
@@ -894,6 +899,7 @@ function tradeScore(a, mode) {
     const info = D.info[id];
     if (!info || info.metric !== 'ret') continue;
     if (mode === 'rev' && !['Reversión', 'Rachas'].includes(info.family)) continue;
+    if (a.clase === 'cripto' && D.meta.btc && D.meta.btc.bajista && (D.meta.contra_btc || []).includes(id)) continue;  // BTC bajista: sin señales de rebote
     const b = bestRow(a.clase, id, S.plazo);
     if (!b || !['Validada', 'Prometedora'].includes(b.nota) || !(b.neto_oos > 0)) continue;
     const w = (b.nota === 'Validada' ? 1 : .5) * Math.abs(b.mean_OOS || 0) / Math.sqrt(b.h);
@@ -985,7 +991,7 @@ async function loadRent() {
 function rentCard() {
   if (RENT === undefined) loadRent();
   if (!RENT || RENT === 'loading') return '';
-  const M = RENT.metodos && (RENT.metodos.v2 || Object.values(RENT.metodos).pop());
+  const ks = Object.keys(RENT.metodos || {}).sort(), M = ks.length && RENT.metodos[ks.at(-1)].global ? RENT.metodos[ks.at(-1)] : RENT.metodos && (RENT.metodos.v2 || Object.values(RENT.metodos).pop());
   if (!M || !M.global) return '';
   const g = M.global, vcol = g.veredicto === 'Rentable' ? 'var(--up)' : g.veredicto === 'Pierde dinero' ? 'var(--dn)' : 'var(--amber)';
   let eq = 0; const pts = (M.curva || []).map(([d, v]) => (eq += v, [d, eq]));
@@ -996,6 +1002,7 @@ function rentCard() {
   return `<div class="card" style="gap:10px"><div class="row between"><b style="font-size:18px">¿Es rentable el algoritmo?</b><b style="color:${vcol}">${esc(g.veredicto)}</b></div>
   <p class="sm">Simulación: si cada lectura se hubiese operado con <b>100 $</b> (${g.n.toLocaleString(LOC())} operaciones ya cerradas, costes incluidos), el resultado sería <b class="${cls(g.total)}">${g.total >= 0 ? '+' : '−'}${Math.abs(g.total * 100).toLocaleString(LOC(), {maximumFractionDigits: 0})} $</b>: ${pct(g.medio, true, 2)} de media por operación, ${pct(g.aciertos, false, 0)} de aciertos (el bot esperaba ${pct(g.esperado, false, 0)}).</p>
   ${curve ? `<div>${curve}<div class="xs muted">Ganancia acumulada por día de cierre</div></div>` : ''}
+  <p class="xs muted">Solo cuenta lo que la web mostró como sesgo (señales validadas o prometedoras).${M.experimental ? ` Aparte se miden las señales experimentales de 1 hora, que la web no muestra: ${M.experimental.n.toLocaleString(LOC())} operaciones, ${pct(M.experimental.aciertos, false, 0)} de aciertos, ${pct(M.experimental.medio, true, 2)} de media.` : ''}</p>
   <div class="g4 rk"><div class="kpi"><span class="xs muted">Factor de beneficio</span><b class="num">${g.factor != null ? String(g.factor).replace('.', ',') : '–'}</b><span class="xs muted">ganado ÷ perdido</span></div><div class="kpi"><span class="xs muted">Fotos independientes</span><b class="num">${g.fotos}</b><span class="xs muted">hacen falta ≥ 20</span></div><div class="kpi"><span class="xs muted">Mejor / peor</span><b class="num">${pct(g.mejor, true, 1)} / ${pct(g.peor, true, 1)}</b></div><div class="kpi"><span class="xs muted">Estadístico t</span><b class="num">${g.t != null ? String(g.t).replace('.', ',') : '–'}</b><span class="xs muted">&gt; 2 = no es suerte</span></div></div>
   <p class="xs muted">Las predicciones de una misma foto dependen del mismo movimiento del mercado, por eso la prueba cuenta cada foto como un solo caso. «Rentable» exige al menos 20 fotos y un t mayor que 2. Todo se guarda en una base de datos (SQLite) con cada pasada: activos, señales, oportunidades, reglas y predicciones con su resultado. <a href="https://github.com/submarineblue8-source/Projects/raw/datos/radar.db.gz">Descargar la base de datos</a> · <a href="${RAW.replace('latest.json', 'predicciones.csv')}">predicciones en CSV</a></p>
   ${tbl('Por temporalidad', {'Velas diarias': (M.intervalo || {})['1d'], 'Velas de 1 hora': (M.intervalo || {})['1h']})}${tbl('Por plazo', M.plazo)}${tbl('Por nivel de evidencia', M.conf)}${tbl('Por clase', M.clase)}${tbl('Por sesgo', {'Alcista': (M.dir || {}).L, 'Bajista': (M.dir || {}).S})}${tbl('Por señal', M.senal, 40)}</div>`;
@@ -1080,7 +1087,7 @@ function vMarket() {
   list.sort((a, b) => key(a) - key(b));
   const scn = [['all', 'Todos'], ['edge', 'Con señal con ventaja'], ['rsiLow', 'RSI < 30'], ['rsiHigh', 'RSI > 70'], ['atS', 'En soporte'], ['atR', 'En resistencia'], ['divU', '↑ Divergencia alcista'], ['hi52', 'Cerca de máximos'], ['vol', 'Volumen inusual'], ['earn', 'Resultados esta semana']];
   return `<div class="head"><h1>Mercado</h1><p>Top 100 acciones y top 100 criptomonedas. Las flechas resumen cada activo en tres plazos: 1–7 días, 7–30 días y 1–6 meses.</p></div>
-  ${sentLine()}
+  ${sentLine()}${btcBanner()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
   <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}</button>`).join('')}</div>
@@ -1196,6 +1203,7 @@ function glanceCard(a) {
   ${cell('Rango diario (ATR)', i.atr_pct ? pct(i.atr_pct, false, 1) : '–', i.atr_pct_rank != null ? (i.atr_pct_rank > .8 ? 'volatilidad alta' : i.atr_pct_rank < .2 ? 'volatilidad baja' : 'volatilidad normal') : '', '')}
   ${cell('Volumen', i.vol_z == null ? '–' : (i.vol_z >= 0 ? '+' : '') + i.vol_z.toFixed(1).replace('.', ',') + ' σ', i.vol_z == null ? '' : i.vol_z > 2 ? 'muy alto' : i.vol_z > 1 ? 'alto' : i.vol_z < -1 ? 'bajo' : 'normal', '')}
   ${cell('Divergencias', dU.length ? '↑ ' + dU.join(' · ') : dD.length ? '↓ ' + dD.join(' · ') : '–', dU.length ? 'alcista' : dD.length ? 'bajista' : 'ninguna reciente', dU.length ? 'up' : dD.length ? 'dn' : '')}
+  ${a1.clase === 'cripto' && CACHE['1d'] && CACHE['1d'].meta && CACHE['1d'].meta.btc ? (() => { const B = CACHE['1d'].meta.btc; return cell('Tendencia de BTC', B.bajista ? '↓ bajista' : B.alcista ? '↑ alcista' : '→ lateral', B.r20 != null ? pct(B.r20, true, 0) + ' en 20 días' : '', B.bajista ? 'dn' : B.alcista ? 'up' : ''); })() : ''}
   ${a1.clase === 'cripto' && i.fng != null ? cell('Miedo y codicia', Math.round(i.fng), i.fng < 25 ? 'miedo extremo' : i.fng > 75 ? 'codicia extrema' : i.fng < 45 ? 'miedo' : i.fng > 55 ? 'codicia' : 'neutral', '') : ''}
   ${iv && iv.mov_dia ? cell('Movimiento implícito', '±' + pct(iv.mov_dia, false, 1), 'al día (opciones)', '') : ''}
   ${e ? cell('Resultados', fday(e.fecha), e.cuando === 'antes' ? 'antes de abrir' : e.cuando === 'despues' ? 'tras el cierre' : '', 'warn') : ''}
