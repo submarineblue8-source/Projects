@@ -9,7 +9,8 @@ from .stats import asset_stats
 WEIGHT = {"Validada": 1.0, "Prometedora": 0.5}
 
 
-def scan(prep, graded):
+def scan(prep, graded, interval="1d"):
+    interval_h = config.BEAR_MAX_H.get(interval)
     g = graded[graded.nota.isin(WEIGHT)].copy()
     rows = []
     for cls, assets in prep.items():
@@ -23,6 +24,10 @@ def scan(prep, graded):
                     continue  # con BTC bajista, las señales de rebote no cuentan: manda su versión con régimen
                 rule = BY_ID[rid]
                 cand = gc[gc.regla == rid].copy()
+                if cls == "cripto" and last.get("btc_bajista", 0) == 1 and interval_h is not None:
+                    cand = cand[(cand.direccion != "alcista") | (cand.h <= interval_h)]  # BTC bajista: rebotes solo a corto plazo
+                    if cand.empty:
+                        continue
                 cand["score"] = cand.nota.map(WEIGHT) * cand.edge_OOS.abs() / np.sqrt(cand.h)
                 best = cand.sort_values("score", ascending=False).iloc[0]
                 a = asset_stats(d, rid, int(best.h), rule.metric)

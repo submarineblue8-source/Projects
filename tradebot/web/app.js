@@ -677,10 +677,17 @@ function hzCard(c, sym) {
   <p class="xs muted">«Probabilidad» = señal con ventaja demostrada en el historial. Si no hay ninguna para ese plazo, se muestra la tendencia actual (describe, no predice).</p></div>`;
 }
 
+function capBanner() {
+  const B = D && D.meta && D.meta.btc;
+  if (!B || B.r20 == null || B.r20 > -0.25 || S.cls === 'acciones') return '';
+  const R = (D.rules || []).filter(r => r.clase === 'cripto' && r.regla === 'btc_capitulacion' && r.win_OOS != null).sort((x, y) => y.h - x.h);
+  const r = R.find(x => x.nef_ALL >= 8) || R[0];
+  return `<div class="card" style="gap:6px;border-color:var(--amber)"><b>👁 En observación: capitulación de BTC</b><p class="sm">BTC lleva ${pct(B.r20, true, 0)} en 20 ${S.itv === '1h' ? 'días' : 'días'}. En el pasado, tras caídas de más del 25 % de BTC, las criptos ${r ? `subieron el <b>${pct(r.win_OOS, false, 0)}</b> de las veces en ${HL('cripto', r.h)} (normal ${pct(r.base_win_OOS, false, 0)})` : 'tendieron a rebotar'}.</p><p class="xs muted">Solo ${r ? Math.round(r.nef_ALL) : 'unos pocos'} episodios independientes: no es suficiente para considerarlo una señal demostrada, así que no cuenta para el sesgo. Se muestra para que lo tengas en cuenta.</p></div>`;
+}
 function btcBanner() {
   const B = D && D.meta && D.meta.btc;
   if (!B || !B.bajista || S.cls === 'acciones') return '';
-  return `<div class="warnbox">↓ <b>BTC en tendencia bajista</b>${B.r20 != null ? ` (${pct(B.r20, true, 0)} en 20 ${S.itv === '1h' ? 'días' : 'días'})` : ''}. En este régimen, las señales de rebote en cripto (sobreventa, caídas fuertes, miedo extremo) históricamente fallan más, así que no cuentan para el sesgo: mandan sus versiones medidas con BTC bajista.</div>`;
+  return `<div class="warnbox">↓ <b>BTC en tendencia bajista</b>${B.r20 != null ? ` (${pct(B.r20, true, 0)} en 20 ${S.itv === '1h' ? 'días' : 'días'})` : ''}. En este régimen, las señales de rebote en cripto (sobreventa, caídas fuertes, miedo extremo) históricamente fallan más, así que no cuentan para el sesgo, y cualquier sesgo alcista se limita a ${S.itv === '1h' ? '4 horas' : '1 día'}.</div>`;
 }
 function sentLine() {
   const M = D && D.meta.sentimiento; const parts = [];
@@ -869,7 +876,7 @@ function vOpps() {
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
   const list = [...seen.values()];
   let h = `<div class="head"><h1>Señales con ventaja estadística</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
-  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${btcBanner()}${concBanner()}`;
+  <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${btcBanner()}${capBanner()}${concBanner()}`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que no haya señales también es información.</div>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
@@ -902,6 +909,7 @@ function tradeScore(a, mode) {
     if (a.clase === 'cripto' && D.meta.btc && D.meta.btc.bajista && (D.meta.contra_btc || []).includes(id)) continue;  // BTC bajista: sin señales de rebote
     const b = bestRow(a.clase, id, S.plazo);
     if (!b || !['Validada', 'Prometedora'].includes(b.nota) || !(b.neto_oos > 0)) continue;
+    if (a.clase === 'cripto' && D.meta.btc && D.meta.btc.bajista && b.direccion === 'alcista' && D.meta.bear_max_h && b.h > D.meta.bear_max_h) continue;  // BTC bajista: rebotes solo a corto plazo
     const w = (b.nota === 'Validada' ? 1 : .5) * Math.abs(b.mean_OOS || 0) / Math.sqrt(b.h);
     (b.direccion === 'alcista' ? L : Sh).push({id, info, b, w, st: a.rs && a.rs[id]});
   }
@@ -964,6 +972,7 @@ function verdict(a) {
   if (!t.top) return {d: 'W', label: 'Sin sesgo claro', t};
   const b = t.top.b, val = t.fav.filter(x => x.b.nota === 'Validada').length;
   const conf = val >= 1 && t.fav.length >= 2 && !t.con.length ? 'Alta' : val >= 1 || t.fav.length >= 2 ? 'Media' : 'Baja';
+  if (a.clase === 'cripto' && S.itv === '1h' && conf !== 'Alta') return {d: 'W', label: 'Sin sesgo claro', t};  // cripto en 1 hora: solo evidencia alta
   return {d: t.dir, label: t.dir === 'L' ? 'Alcista' : 'Bajista', t, b, conf};
 }
 const vpill = v => v.d === 'W' ? '<span class="vp w">–</span>' : `<span class="vp ${v.d === 'L' ? 'l' : 's'}">${v.d === 'L' ? '↑ Alcista' : '↓ Bajista'}</span>`;
@@ -1087,7 +1096,7 @@ function vMarket() {
   list.sort((a, b) => key(a) - key(b));
   const scn = [['all', 'Todos'], ['edge', 'Con señal con ventaja'], ['rsiLow', 'RSI < 30'], ['rsiHigh', 'RSI > 70'], ['atS', 'En soporte'], ['atR', 'En resistencia'], ['divU', '↑ Divergencia alcista'], ['hi52', 'Cerca de máximos'], ['vol', 'Volumen inusual'], ['earn', 'Resultados esta semana']];
   return `<div class="head"><h1>Mercado</h1><p>Top 100 acciones y top 100 criptomonedas. Las flechas resumen cada activo en tres plazos: 1–7 días, 7–30 días y 1–6 meses.</p></div>
-  ${sentLine()}${btcBanner()}
+  ${sentLine()}${btcBanner()}${capBanner()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
   <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}</button>`).join('')}</div>
@@ -1136,7 +1145,7 @@ function vDrawer() {
     rows.sort((x, y) => order[x.nota] - order[y.nota] || Math.abs(y.edge_OOS || 0) - Math.abs(x.edge_OOS || 0));
     const b = rows[0], isAbs = info.metric === 'abs';
     return `<div class="card" style="gap:10px"><div>${famTag(info.family)}</div><div class="row between wrapr"><b>${esc(info.name)}</b>${b ? `<span class="tag ${esc(b.nota)}">${esc(b.nota)}</span>` : ''}</div><p class="sm muted">${esc(info.why)}</p>
-    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Subió tras la señal', b.win_OOS)}${pbar('Subida normal', b.base_win_OOS, true)}</div><span class="sm muted">En ${HL(c, b.h)} · ${b.nota === 'Validada' || b.nota === 'Prometedora' ? `los datos dicen: <b>${b.direccion === 'alcista' ? '↑ sube' : '↓ baja'}</b>${(info.expect === 'sube') !== (b.direccion === 'alcista') ? ' <span class="ctr">⟲ al revés de la teoría</span>' : ''}` : 'sin una dirección fiable en los datos'}${b.nef_ALL ? ` · ${Math.round(b.nef_ALL).toLocaleString(LOC())} periodos independientes` : ''}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
+    ${b && !isAbs ? `<div style="display:flex;flex-direction:column;gap:6px">${pbar('Subió tras la señal', b.win_OOS)}${pbar('Subida normal', b.base_win_OOS, true)}${b.nef_BEAR >= 10 && b.win_BEAR != null ? `<span class="xs ${b.falla_bajista ? 'dn' : 'muted'}">${b.falla_bajista ? '⚠ No supera la prueba de estrés' : 'Prueba de estrés superada'}: en mercados bajistas ${b.direccion === 'alcista' ? 'subió' : 'bajó'} el ${pct(b.direccion === 'alcista' ? b.win_BEAR : 1 - b.win_BEAR, false, 0)} de las veces (${pct(b.neto_bajista, true, 2)} neto por operación)</span>` : ''}</div><span class="sm muted">En ${HL(c, b.h)} · ${b.nota === 'Validada' || b.nota === 'Prometedora' ? `los datos dicen: <b>${b.direccion === 'alcista' ? '↑ sube' : '↓ baja'}</b>${(info.expect === 'sube') !== (b.direccion === 'alcista') ? ' <span class="ctr">⟲ al revés de la teoría</span>' : ''}` : 'sin una dirección fiable en los datos'}${b.nef_ALL ? ` · ${Math.round(b.nef_ALL).toLocaleString(LOC())} periodos independientes` : ''}</span>${band({p10: b.p10_ALL, p25: b.p25_ALL, med: b.median_ALL, p75: b.p75_ALL, p90: b.p90_ALL}, false)}` : ''}
     ${b && isAbs ? `<span class="sm muted">En ${HL(c, b.h)} · ${esc(b.direccion)} · movimiento medio ${pct(b.mean_OOS)}</span>` : ''}</div>`;
   }).join('');
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">

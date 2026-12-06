@@ -37,3 +37,6 @@ MIN_EVENTS = 30                # mínimo de casos para sacar conclusiones
 MIN_PERIODS = 20               # mínimo de periodos independientes (casos simultáneos cuentan como uno)
 MIN_EVENTS_ASSET = 15          # mínimo de casos en un activo concreto
 FDR_ALPHA = 0.05               # control de falsos descubrimientos (Benjamini-Hochberg)
+
+# Con BTC en tendencia bajista, un sesgo alcista en cripto solo se muestra a plazos cortos (los rebotes duran horas, no días)
+BEAR_MAX_H = {"1h": 4, "1d": 1}

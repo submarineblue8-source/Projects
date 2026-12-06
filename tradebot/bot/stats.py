@@ -101,9 +101,11 @@ def prepare(data, interval=config.INTERVAL, sent=None):
         out[cls] = {}
         for sym, d in base.items():
             d["breadth"] = breadth.reindex(d.index).to_numpy()
+            d["mkt_bear"] = (d["breadth"] < 0.35).astype(float) if cls != "cripto" else 0.0
             if reg is not None:
                 r = reg.reindex(d.index, method="ffill")
                 d["btc_bajista"], d["btc_alcista"], d["btc_r20"] = r["btc_bajista"].fillna(0).to_numpy(), r["btc_alcista"].fillna(0).to_numpy(), r["btc_r20"].to_numpy()
+                d["mkt_bear"] = d["btc_bajista"]
             else:
                 d["btc_bajista"], d["btc_alcista"], d["btc_r20"] = 0.0, 0.0, np.nan
             sentiment.attach(d, cls, interval, sent)
@@ -183,18 +185,24 @@ def study(prep, interval=config.INTERVAL):
             for part, sel in (("IS", lambda ix: ix < cut), ("OOS", lambda ix: ix >= cut), ("ALL", lambda ix: ix == ix)):
                 vals = np.concatenate([d.loc[sel(d.index), f"fwd{h}"].dropna().to_numpy() for d in assets.values()])
                 base[part] = (vals.mean(), (vals > 0).mean(), np.abs(vals).mean())
+            vb = np.concatenate([d.loc[d.get("mkt_bear", pd.Series(0, index=d.index)) == 1, f"fwd{h}"].dropna().to_numpy() for d in assets.values()])
+            base["BEAR"] = (vb.mean(), (vb > 0).mean(), np.abs(vb).mean()) if len(vb) else (np.nan, np.nan, np.nan)
             for r in RULES:
-                ev = [_events(d, r.id, h) for d in assets.values()]
+                dl = list(assets.values())
+                ev = [_events(d, r.id, h) for d in dl]
                 dates = np.concatenate([e[0].to_numpy() for e in ev]) if ev else np.array([])
                 rets = np.concatenate([e[1] for e in ev]) if ev else np.array([])
+                bear = np.concatenate([d["mkt_bear"].reindex(e[0]).fillna(0).to_numpy() if "mkt_bear" in d else np.zeros(len(e[0])) for d, e in zip(dl, ev)]) if ev else np.array([])
                 bk = all_dates.searchsorted(dates) // h if len(dates) else np.array([], int)
-                for part in ("IS", "OOS", "ALL"):
-                    msk = (dates < np.datetime64(cut)) if part == "IS" else (dates >= np.datetime64(cut)) if part == "OOS" else np.ones(len(dates), bool)
+                for part in ("IS", "OOS", "ALL", "BEAR"):
+                    msk = (dates < np.datetime64(cut)) if part == "IS" else (dates >= np.datetime64(cut)) if part == "OOS" else (bear == 1) if part == "BEAR" else np.ones(len(dates), bool)
+                    if part == "BEAR" and np.isnan(base["BEAR"][0]):
+                        continue
                     bm, bw, ba = base[part]
                     s = _summ(rets[msk], ba if r.metric == "abs" else bm, bw, r.metric, bk[msk])
                     rows.append(dict(clase=cls, regla=r.id, h=h, parte=part, **s))
     res = pd.DataFrame(rows)
-    return grade(res)
+    return grade(res, interval)
 
 
 def _bh(p):
@@ -212,7 +220,7 @@ def _bh(p):
     return adj
 
 
-def grade(res):
+def grade(res, interval="1d"):
     from .knowledge import BY_ID
     w = res.pivot_table(index=["clase", "regla", "h"], columns="parte",
                         values=["n", "nef", "mean", "meanb", "win", "base_win", "edge", "p", "p25", "p75", "p10", "p90", "median"])
@@ -235,9 +243,16 @@ def grade(res):
             ok_cost = trade_net > 0
         enough = (r.get("n_IS", 0) >= config.MIN_EVENTS and r.get("n_OOS", 0) >= config.MIN_EVENTS // 2
                   and r.get("nef_IS", 0) >= config.MIN_PERIODS and r.get("nef_OOS", 0) >= config.MIN_PERIODS // 2)
-        if enough and r.p_adj < config.FDR_ALPHA and oos_same and ok_cost:
+        if interval != "1d":  # en velas de 1 hora hay muchos casos pero pocos periodos independientes: se exige más
+            enough = enough and r.get("nef_ALL", 0) >= 100 and r.get("nef_OOS", 0) >= 30
+        # Prueba de estrés: en mercados bajistas (BTC bajista en cripto; menos del 35 % del top sobre su media de 200
+        # en acciones) la señal no puede perder de media más que los costes de una operación
+        nb = r.get("nef_BEAR", 0)
+        bear_net = d * r.get("meanb_BEAR", np.nan) - cost if rule.metric == "ret" else np.nan
+        stress_ok = not (rule.metric == "ret" and nb == nb and nb >= 10 and bear_net == bear_net and bear_net < -cost)
+        if enough and r.p_adj < config.FDR_ALPHA and oos_same and ok_cost and stress_ok:
             g = "Validada"
-        elif enough and r.get("p_IS", 1) < 0.10 and oos_same and ok_cost:
+        elif enough and r.get("p_IS", 1) < 0.10 and oos_same and ok_cost and stress_ok:
             g = "Prometedora"
         elif not enough:
             g = "Pocos datos"
@@ -249,7 +264,8 @@ def grade(res):
         else:
             dirn = "alcista" if d > 0 else "bajista"
             teoria = (d > 0) == (rule.expect == "sube")
-        out.append(dict(r, direccion=dirn, d=d, cumple_teoria=bool(teoria), neto_oos=trade_net, nota=g))
+        out.append(dict(r, direccion=dirn, d=d, cumple_teoria=bool(teoria), neto_oos=trade_net, nota=g,
+                        neto_bajista=bear_net, falla_bajista=not stress_ok))
     return pd.DataFrame(out)
 
 

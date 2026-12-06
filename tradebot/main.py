@@ -23,7 +23,7 @@ def analyze(uni, dat, interval, demo=False):
         import pickle
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
         (config.DATA_DIR / f"graded_{interval}.pkl").write_bytes(pickle.dumps({"graded": graded, "fecha": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")}))
-    opps = scanner.scan(prep, graded)
+    opps = scanner.scan(prep, graded, interval)
     n = {k: len(v) for k, v in dat.items()}
     meta = (f"Generado el {dt.datetime.now():%d/%m/%Y %H:%M} · velas {interval} · "
             f"{n.get('acciones', 0)} acciones y {n.get('cripto', 0)} criptomonedas · "

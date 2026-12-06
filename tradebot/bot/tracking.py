@@ -80,6 +80,8 @@ def verdicts(prep, graded, interval="1d"):
                 b = best.get((cls, rid))
                 if b is None:
                     continue
+                if cls == "cripto" and last.get("btc_bajista", 0) == 1 and b.direccion == "alcista" and b.h > config.BEAR_MAX_H.get(interval, 1):
+                    continue  # BTC bajista: los rebotes solo cuentan a corto plazo
                 strong = b.nota in ("Validada", "Prometedora") and b.neto_oos > 0
                 exper = (intraday and b.nota in ("Validada", "Prometedora", "Sin evidencia")
                          and b.d != 0 and np.sign(b.edge_OOS) == b.d)
@@ -98,6 +100,8 @@ def verdicts(prep, graded, interval="1d"):
                 conf = "Experimental"
             else:
                 conf = "Alta" if val >= 1 and len(pro) >= 2 and not con else "Media" if val >= 1 or len(pro) >= 2 else "Baja"
+                if intraday and cls == "cripto" and conf != "Alta":
+                    continue  # cripto en 1 hora: solo se muestra con evidencia alta
             win, base = _num(b.win_OOS), _num(b.base_win_OOS)
             out.append({
                 "clase": cls, "symbol": sym, "fecha_vela": (d.index[-1].date().isoformat() if not intraday

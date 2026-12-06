@@ -204,7 +204,8 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
                       for k, v in r.items() if k in (
                           "clase", "regla", "h", "nota", "direccion", "cumple_teoria", "n_ALL", "n_IS", "n_OOS", "nef_ALL", "nef_OOS",
                           "win_OOS", "base_win_OOS", "mean_OOS", "edge_OOS", "neto_oos", "p_adj",
-                          "p10_ALL", "p25_ALL", "median_ALL", "p75_ALL", "p90_ALL")})
+                          "p10_ALL", "p25_ALL", "median_ALL", "p75_ALL", "p90_ALL",
+                          "nef_BEAR", "win_BEAR", "base_win_BEAR", "neto_bajista", "falla_bajista")})
     info = [{"id": r.id, "name": r.name, "family": r.family, "expect": r.expect, "metric": r.metric,
              "why": r.why, "source": r.source} for r in RULES]
     op = []
@@ -217,7 +218,7 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
         "meta": {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "interval": interval,
                  "demo": demo, "vivo": live, "oos": config.OOS_FRACTION, "costs": config.COSTS, "horizons": {c: config.horizons(c, interval) for c in prep}, "hlabels": {c: config.hlabels(c, interval) for c in prep},
                  "counts": {cls: len(v) for cls, v in prep.items()},
-                 "sentimiento": _sentiment(prep), "btc": _btc(prep), "contra_btc": sorted(CONTRA_BTC)},
+                 "sentimiento": _sentiment(prep), "btc": _btc(prep), "contra_btc": sorted(CONTRA_BTC), "bear_max_h": config.BEAR_MAX_H.get(interval)},
         "opportunities": op, "assets": assets, "rules": rules, "ruleInfo": info, "streaks": streak_table(prep),
     }
     def clean(o):

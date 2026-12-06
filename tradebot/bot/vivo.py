@@ -167,7 +167,7 @@ def run(interval):
     prep = stats.prepare(data.load(uni, interval), interval)
     saved = pickle.loads(gp.read_bytes())
     graded = saved["graded"]
-    opps = scanner.scan(prep, graded)
+    opps = scanner.scan(prep, graded, interval)
     p = export.build(prep, graded, opps, uni, interval, live=saved.get("fecha") or True)
     if interval == "1d":
         try:
