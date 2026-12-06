@@ -13,31 +13,16 @@ acciones: descargando velas de 1d…
   acciones: 100 revisados, 96 válidos · fuentes {'Nasdaq': 96}
 acciones: 100 activos · fuentes: {'Nasdaq': 100}
 cripto: descargando velas de 1d…
-HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
-$FIGR_HELOC-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['FIGR_HELOC-USD']: No data found, symbol may be delisted
-  Sin datos válidos para FIGR_HELOC
-$HYPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['HYPE-USD']: No data found, symbol may be delisted
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 13, 'Yahoo (respaldo)': 1, 'OKX': 2, 'Kraken': 2}
+  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 14, 'CoinGecko': 1, 'OKX': 2, 'Kraken': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
-$BTW-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['BTW-USD']: No data found, symbol may be delisted
-  Sin datos válidos para BTW
-  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 26, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 2, 'Coinbase': 2, 'Gate': 1, 'KuCoin': 1}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 1}
 $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -47,20 +32,20 @@ $USTB-USD: No data found, symbol may be delisted
 1 Failed download:
 ['USTB-USD']: No data found, symbol may be delisted
   Sin datos válidos para USTB
-  cripto: 60 revisados, 56 válidos · fuentes {'Binance': 39, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 2}
+  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 40, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
 $PEARL-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-$LIT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['LIT-USD']: No data found, symbol may be delisted
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -71,7 +56,7 @@ $HASH-USD: No data found, symbol may be delisted
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-  cripto: 80 revisados, 73 válidos · fuentes {'Binance': 50, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 2, 'KuCoin': 4}
+  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 52, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 7, 'Gate': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 4}
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -80,8 +65,8 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 93 válidos · fuentes {'Binance': 63, 'Yahoo (respaldo)': 3, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 6, 'MEXC': 1}
-cripto: 100 activos · fuentes: {'Binance': 67, 'Yahoo (respaldo)': 5, 'OKX': 5, 'Kraken': 8, 'Coinbase': 5, 'Gate': 3, 'KuCoin': 6, 'MEXC': 1}
+  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 65, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 2, 'Coinbase': 4, 'KuCoin': 6}
+cripto: 100 activos · fuentes: {'Binance': 68, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 3, 'Coinbase': 4, 'KuCoin': 6, 'MEXC': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3227 días, último 2026-12-06 = 8
   Sentimiento · miedo y codicia acciones (CNN): 255 días, último 2026-12-04 = 40
@@ -103,26 +88,26 @@ $ZQH28.CBT: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-12-06.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 56 guardada (200 activos, 137 oportunidades) · 5654 predicciones al día
+Base de datos: pasada 62 guardada (200 activos, 144 oportunidades) · 5966 predicciones al día
 
-Reglas con ventaja validada: 7
-Señales activas hoy: 137
-   clase activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
-acciones   MSFT                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.618045     0.545192
-acciones   ORCL                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.618045     0.545192
-  cripto   ALGO                           RSI(14) por encima de 70    Validada          alcista          1     0.471773     0.469945
-  cripto   STRK                           RSI(14) por encima de 70    Validada          alcista          1     0.471773     0.469945
-acciones   BABA                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.618045     0.545192
-acciones    SAP                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.618045     0.545192
-acciones   NVDA                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.618045     0.545192
-acciones   MSFT                           RSI(14) por debajo de 30 Prometedora          alcista          5     0.592748     0.545192
-acciones   ORCL                         Nuevo mínimo de 52 semanas Prometedora          alcista          5     0.555172     0.545192
-  cripto   STRK        Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.484771     0.469945
-  cripto   ALGO        Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.484771     0.469945
-acciones   ORCL                     Pérdida del mínimo de 20 velas Prometedora          alcista         20     0.599351     0.576077
-acciones   MSFT                     Pérdida del mínimo de 20 velas Prometedora          alcista         20     0.599351     0.576077
-acciones    BAC                     Pérdida del mínimo de 20 velas Prometedora          alcista         20     0.599351     0.576077
-acciones    TTE Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+Reglas con ventaja validada: 8
+Señales activas hoy: 144
+   clase activo                                       senal        nota      direccion  horizonte  prob_subida  prob_normal
+  cripto    BSV      Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
+  cripto    BTW                    RSI(14) por encima de 70    Validada        alcista          1     0.472527     0.469908
+  cripto   STRK                    RSI(14) por encima de 70    Validada        alcista          1     0.472527     0.469908
+acciones   MSFT           Caída de más del 15 % en 20 velas Prometedora        alcista          5     0.618045     0.545192
+acciones   ORCL           Caída de más del 15 % en 20 velas Prometedora        alcista          5     0.618045     0.545192
+  cripto    BTW           Subida de más del 10 % en 5 velas    Validada        alcista          1     0.462831     0.469908
+  cripto   STRK           Subida de más del 10 % en 5 velas    Validada        alcista          1     0.462831     0.469908
+acciones   NVDA           Caída de más del 15 % en 20 velas Prometedora        alcista          5     0.618045     0.545192
+acciones    SAP           Caída de más del 15 % en 20 velas Prometedora        alcista          5     0.618045     0.545192
+acciones   BABA           Caída de más del 15 % en 20 velas Prometedora        alcista          5     0.618045     0.545192
+  cripto   STRK Cierre sobre la banda superior de Bollinger Prometedora        alcista          1     0.484242     0.469908
+acciones   MSFT                    RSI(14) por debajo de 30 Prometedora        alcista          5     0.592748     0.545192
+  cripto   ALGO           Subida de más del 10 % en 5 velas    Validada        alcista          1     0.462831     0.469908
+acciones   ORCL                  Nuevo mínimo de 52 semanas Prometedora        alcista          5     0.555172     0.545192
+  cripto   ALGO Cierre sobre la banda superior de Bollinger Prometedora        alcista          1     0.484242     0.469908
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
