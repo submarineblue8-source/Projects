@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -26,22 +26,17 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Coinbase': 1, 'Gate': 2, 'KuCoin': 2}
-$USTB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['USTB-USD']: No data found, symbol may be delisted
-  Sin datos válidos para USTB
-  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 41, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 3, 'KuCoin': 2}
-$PI-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['PI-USD']: No data found, symbol may be delisted
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 26, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 2}
+  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 41, 'CoinGecko': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 3, 'KuCoin': 2}
 $PEARL-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
+$PI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PI-USD']: No data found, symbol may be delisted
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -51,7 +46,7 @@ $HASH-USD: No data found, symbol may be delisted
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 53, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 3, 'KuCoin': 4}
+  cripto: 80 revisados, 77 válidos · fuentes {'Binance': 53, 'CoinGecko': 2, 'OKX': 5, 'Kraken': 7, 'Coinbase': 3, 'Gate': 3, 'KuCoin': 4}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -65,17 +60,17 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 65, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
+  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 65, 'CoinGecko': 2, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
 $GRASS-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-cripto: 100 activos · fuentes: {'Binance': 68, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 3, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 67, 'CoinGecko': 2, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 3, 'MEXC': 1}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3229 días, último 2026-12-08 = 7
-  Sentimiento · miedo y codicia acciones (CNN): 257 días, último 2026-12-08 = 31
-  Sentimiento · VIX: 9332 días, último 2026-12-07 = 23
+  Sentimiento · miedo y codicia cripto: 3230 días, último 2026-12-09 = 5
+  Sentimiento · miedo y codicia acciones (CNN): 258 días, último 2026-12-09 = 29
+  Sentimiento · VIX: 9333 días, último 2026-12-08 = 22
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
@@ -92,28 +87,28 @@ $ZQH28.CBT: No data found, symbol may be delisted
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-08.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 96 guardada (200 activos, 68 oportunidades) · 2390 predicciones al día
-¿Rentable? Pocos datos · 21 operaciones en 13 fotos · media -1.91 % tras costes
+Foto del día guardada: 2026-12-09.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 109 guardada (200 activos, 112 oportunidades) · 3093 predicciones al día
+¿Rentable? Pocos datos · 25 operaciones en 14 fotos · media -2.28 % tras costes
 
 Reglas con ventaja validada: 4
-Señales activas hoy: 68
-   clase   activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto       UB Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-acciones     NVDA                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.610169     0.544112
-acciones     ORCL                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.610169     0.544112
-acciones      ARM                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.610169     0.544112
-acciones      ARM                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610448     0.544112
-acciones     ORCL                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610448     0.544112
-acciones     NVDA                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610448     0.544112
-acciones      TSM                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.610169     0.544112
-acciones     INTC                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.610169     0.544112
-acciones      AMD                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610448     0.544112
-acciones     BABA                  Caída de más del 15 % en 20 velas Prometedora          alcista          5     0.610448     0.544112
-acciones     TSLA                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.610169     0.544112
-  cripto     STRK                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.463621     0.470884
-  cripto PIEVERSE                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.463621     0.470884
-  cripto      BSV                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.463621     0.470884
+Señales activas hoy: 112
+   clase activo                                              senal        nota        direccion  horizonte  prob_subida  prob_normal
+acciones   NVDA                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.613251     0.544010
+  cripto     UB Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+acciones   NVDA                  Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.617582     0.556300
+acciones   ORCL                  Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.617582     0.556300
+acciones   TSLA                   Caída de más del 10 % en 5 velas Prometedora          alcista          5     0.613251     0.544010
+acciones    BAC                         Nuevo mínimo de 52 semanas Prometedora          alcista         10     0.590090     0.556300
+acciones    AMD                  Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.617582     0.556300
+  cripto    STX                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto    APT                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto    BTT                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto    RAY                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto   PYTH                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto   KITE                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto    BSV                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
+  cripto    SPX                  Subida de más del 10 % en 5 velas Prometedora          alcista          1     0.462835     0.471107
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
