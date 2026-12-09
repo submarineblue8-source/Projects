@@ -7,10 +7,10 @@ acciones: descargando velas de 1h…
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796812043. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796818370. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796812043. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796818370. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -22,11 +22,11 @@ $FIGR_HELOC-USD: No data found, symbol may be delisted
 1 Failed download:
 ['FIGR_HELOC-USD']: No data found, symbol may be delisted
   Sin datos válidos para FIGR_HELOC
-  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 15, 'OKX': 1, 'Kraken': 2}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'OKX': 2, 'Kraken': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -35,17 +35,19 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 2, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 2}
+  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Coinbase': 1, 'Gate': 3, 'KuCoin': 1}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['USTB-USD']: No data found, symbol may be delisted
   Sin datos válidos para USTB
-  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 41, 'OKX': 3, 'Kraken': 5, 'Coinbase': 2, 'Gate': 3, 'KuCoin': 3}
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 41, 'OKX': 3, 'Kraken': 5, 'Coinbase': 2, 'Gate': 4, 'KuCoin': 2}
+Failed to get ticker 'PI-USD' reason: Failed to perform, curl: (28) Connection timed out after 10001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
+Failed to get ticker 'XDC-USD' reason: Failed to perform, curl: (28) Connection timed out after 10001 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -55,7 +57,7 @@ $HASH-USD: No data found, symbol may be delisted
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 54, 'OKX': 5, 'Kraken': 6, 'Coinbase': 4, 'Gate': 3, 'KuCoin': 4}
+  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 54, 'OKX': 5, 'Kraken': 6, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 3}
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -64,21 +66,23 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 7, 'Coinbase': 6, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
-cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 7, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 67, 'OKX': 5, 'Kraken': 7, 'Coinbase': 6, 'Gate': 5, 'KuCoin': 5, 'Yahoo (respaldo)': 1}
+cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 7, 'Coinbase': 7, 'Gate': 5, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3230 días, último 2026-12-09 = 5
   Sentimiento · miedo y codicia acciones (CNN): 258 días, último 2026-12-09 = 31
   Sentimiento · VIX: 9333 días, último 2026-12-08 = 22
-Foto del día guardada: 2026-12-09T10.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 102 guardada (200 activos, 81 oportunidades) · 3137 predicciones al día
+Foto del día guardada: 2026-12-09T12.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 103 guardada (200 activos, 82 oportunidades) · 3300 predicciones al día
 ¿Rentable? Pocos datos · 21 operaciones en 13 fotos · media -1.91 % tras costes
 
-Reglas con ventaja validada: 7
-Señales activas hoy: 81
+Reglas con ventaja validada: 6
+Señales activas hoy: 82
  clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-cripto   PEPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    QNT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   AAVE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    SOL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   HYPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    ZEC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    XMR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    WBT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
@@ -87,11 +91,9 @@ cripto    BCH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos
 cripto   NEAR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    LTC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto   AVAX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   GRAM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    SUI Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto   HBAR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto   SHIB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    CRO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    ETH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
