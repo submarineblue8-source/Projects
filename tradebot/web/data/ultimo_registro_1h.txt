@@ -1,16 +1,16 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
+  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796869815. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796876362. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796869815. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796876362. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -65,28 +65,29 @@ $UB-USD: No data found, symbol may be delisted
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
   cripto: 100 revisados, 96 válidos · fuentes {'Binance': 66, 'OKX': 5, 'Kraken': 8, 'Coinbase': 6, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
-cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 8, 'Coinbase': 8, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3231 días, último 2026-12-10 = 5
   Sentimiento · miedo y codicia acciones (CNN): 258 días, último 2026-12-09 = 29
   Sentimiento · VIX: 9334 días, último 2026-12-09 = 21
-Foto del día guardada: 2026-12-10T02.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 111 guardada (200 activos, 10 oportunidades) · 3414 predicciones al día
+Foto del día guardada: 2026-12-10T04.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 112 guardada (200 activos, 11 oportunidades) · 3568 predicciones al día
 ¿Rentable? Pocos datos · 25 operaciones en 14 fotos · media -2.28 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 10
+Señales activas hoy: 11
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
 acciones   QCOM             Movimiento de más de 3 ATR en una vela Validada   más movimiento          1          NaN          NaN
+  cripto    BTW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    JST Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto   币安人生 Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    BTW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto  APEPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 acciones  BRK-B Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     MA Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   WELL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones   COST Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     MA Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    MCD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   WELL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
