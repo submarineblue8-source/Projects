@@ -1,16 +1,16 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 62 de 180 con historial propio
+  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 62 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1796990520. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1796999084. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1796990520. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1796999084. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -69,34 +69,34 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 64, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 7, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
+  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 63, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 7, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
 cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 7, 'KuCoin': 6, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3232 días, último 2026-12-11 = 5
-  Sentimiento · miedo y codicia acciones (CNN): 260 días, último 2026-12-11 = 24
+  Sentimiento · miedo y codicia acciones (CNN): 260 días, último 2026-12-11 = 25
   Sentimiento · VIX: 9335 días, último 2026-12-10 = 26
-Foto del día guardada: 2026-12-11T12.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 128 guardada (200 activos, 32 oportunidades) · 4760 predicciones al día
+Foto del día guardada: 2026-12-11T14.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 129 guardada (200 activos, 34 oportunidades) · 4899 predicciones al día
 ¿Rentable? Pocos datos · 57 operaciones en 16 fotos · media -2.61 % tras costes
 
 Reglas con ventaja validada: 8
-Señales activas hoy: 32
- clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-cripto    BTC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    XRP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   HYPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    ZEC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   DOGE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    WBT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    BCH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   NEAR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto     CC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    SUI Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   HBAR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   SHIB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    CRO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    ENA Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto  ASTER Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+Señales activas hoy: 34
+ clase activo                                                         senal     nota        direccion  horizonte  prob_subida  prob_normal
+cripto   KITE Caída de más del 10 % en 5 velas con BTC en tendencia bajista Validada          alcista          4     0.593023     0.473312
+cripto    BTC            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   HYPE            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    ZEC            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    WBT            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   DOGE            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   NEAR            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto     CC            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   AVAX            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    BCH            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   HBAR            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    CRO            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    ENA            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto  ASTER            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto MORPHO            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
