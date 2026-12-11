@@ -7,10 +7,10 @@ acciones: descargando velas de 1h…
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1797005203. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1797012223. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1797005203. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1797012223. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -69,30 +69,27 @@ $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 63, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 7, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
-cripto: 100 activos · fuentes: {'Binance': 66, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 6, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 63, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 6, 'Yahoo (respaldo)': 1}
+cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3232 días, último 2026-12-11 = 5
   Sentimiento · miedo y codicia acciones (CNN): 260 días, último 2026-12-11 = 25
   Sentimiento · VIX: 9335 días, último 2026-12-10 = 26
-Foto del día guardada: 2026-12-11T16.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 130 guardada (200 activos, 11 oportunidades) · 5056 predicciones al día
+Foto del día guardada: 2026-12-11T18.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 131 guardada (200 activos, 8 oportunidades) · 5118 predicciones al día
 ¿Rentable? Pocos datos · 57 operaciones en 16 fotos · media -2.61 % tras costes
 
 Reglas con ventaja validada: 8
-Señales activas hoy: 11
-   clase activo                                                         senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   KITE Caída de más del 10 % en 5 velas con BTC en tendencia bajista Validada          alcista          4     0.591078     0.473677
-  cripto   HYPE            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto  ASTER            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto  PEARL            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto MORPHO            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    SUN            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   NEAR            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-acciones   CRWD            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    MRK            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   PANW            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   GILD            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+Señales activas hoy: 8
+   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto  ASTER Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   HYPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   STRK Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto  PEARL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    SUN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    OHM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+acciones    MRK Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   CRWD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
