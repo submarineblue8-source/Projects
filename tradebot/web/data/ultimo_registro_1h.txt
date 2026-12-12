@@ -7,10 +7,10 @@ acciones: descargando velas de 1h…
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1797075876. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1797083923. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1797075876. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1797083923. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
@@ -66,28 +66,28 @@ Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3233 días, último 2026-12-12 = 7
   Sentimiento · miedo y codicia acciones (CNN): 260 días, último 2026-12-11 = 24
   Sentimiento · VIX: 9336 días, último 2026-12-11 = 23
-Foto del día guardada: 2026-12-12T11.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 142 guardada (200 activos, 78 oportunidades) · 5257 predicciones al día
+Foto del día guardada: 2026-12-12T14.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 143 guardada (200 activos, 80 oportunidades) · 5356 predicciones al día
 ¿Rentable? Pocos datos · 78 operaciones en 18 fotos · media -2.09 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 78
+Señales activas hoy: 80
  clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-cripto    SOL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    BTC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    ZEC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   HYPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    TRX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    SOL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    XRP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    BNB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    ETH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    BTC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   HYPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   DOGE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto     CC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   NEAR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    BCH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    XLM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto    ADA Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 cripto   LINK Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    WBT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   DOGE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    ZEC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    KAS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
