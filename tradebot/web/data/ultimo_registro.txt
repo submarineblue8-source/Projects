@@ -13,25 +13,20 @@ acciones: descargando velas de 1d…
   acciones: 100 revisados, 96 válidos · fuentes {'Nasdaq': 96}
 acciones: 100 activos · fuentes: {'Nasdaq': 100}
 cripto: descargando velas de 1d…
+  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'CoinGecko': 1, 'OKX': 1, 'Kraken': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'OKX': 1, 'Kraken': 2, 'Gate': 1}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
-$EURSAFO-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['EURSAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EURSAFO
 $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 1, 'KuCoin': 2}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 26, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Yahoo (respaldo)': 1, 'Coinbase': 1, 'KuCoin': 2}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -42,7 +37,7 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-  cripto: 60 revisados, 56 válidos · fuentes {'Binance': 40, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 2}
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 39, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -56,36 +51,32 @@ $HASH-USD: No data found, symbol may be delisted
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 52, 'OKX': 5, 'Kraken': 8, 'Gate': 3, 'Coinbase': 3, 'KuCoin': 4}
-$APEPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['APEPE-USD']: No data found, symbol may be delisted
+  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 51, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 3, 'KuCoin': 4}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
 $GRASS-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-$UB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['UB-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 93 válidos · fuentes {'Binance': 63, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 3}
 $CAP-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CAP-USD']: No data found, symbol may be delisted
   Sin datos válidos para CAP
-cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 6, 'Yahoo (respaldo)': 3, 'MEXC': 1}
+  cripto: 100 revisados, 93 válidos · fuentes {'Binance': 61, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 4, 'Coinbase': 4, 'KuCoin': 5, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 67, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 4, 'Coinbase': 5, 'KuCoin': 5, 'MEXC': 1}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3232 días, último 2026-12-11 = 5
+  Sentimiento · miedo y codicia cripto: 3233 días, último 2026-12-12 = 7
   Sentimiento · miedo y codicia acciones (CNN): 260 días, último 2026-12-11 = 24
-  Sentimiento · VIX: 9335 días, último 2026-12-10 = 26
+  Sentimiento · VIX: 9336 días, último 2026-12-11 = 23
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
@@ -102,28 +93,28 @@ $ZQH28.CBT: No data found, symbol may be delisted
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-11.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 134 guardada (200 activos, 139 oportunidades) · 4346 predicciones al día
-¿Rentable? Pocos datos · 71 operaciones en 17 fotos · media -2.15 % tras costes
+Foto del día guardada: 2026-12-12.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 141 guardada (200 activos, 128 oportunidades) · 5090 predicciones al día
+¿Rentable? Pocos datos · 78 operaciones en 18 fotos · media -2.09 % tras costes
 
-Reglas con ventaja validada: 6
-Señales activas hoy: 139
-   clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto    BTT Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.497187     0.470017
-  cripto    BTW Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.497187     0.470017
-  cripto   BTSE Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.497187     0.470017
-acciones    SAP                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-acciones   MSFT                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-  cripto     UB  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-acciones      C                            RSI(14) por debajo de 30 Prometedora          alcista          5     0.590846     0.542497
-acciones    CVX              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-acciones   SHEL              Movimiento de más de 3 ATR en una vela    Validada   más movimiento          1          NaN          NaN
-acciones   NVDA                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-acciones    TSM                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-acciones   DELL                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-acciones    GEV                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-acciones   LRCX                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
-acciones    UNH                   Caída de más del 15 % en 20 velas Prometedora          alcista         10     0.616525     0.554814
+Reglas con ventaja validada: 4
+Señales activas hoy: 128
+   clase activo                                  senal        nota      direccion  horizonte  prob_subida  prob_normal
+acciones   MSFT      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones    SAP      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones      C               RSI(14) por debajo de 30 Prometedora        alcista          5     0.590846     0.542499
+acciones    CVX Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
+acciones   SHEL Movimiento de más de 3 ATR en una vela    Validada más movimiento          1          NaN          NaN
+acciones   NVDA      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones    UNH      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones    TSM      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones   AMAT      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones   LRCX      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones   DELL      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones    GEV      Caída de más del 15 % en 20 velas Prometedora        alcista         10     0.616525     0.554817
+acciones    WFC               RSI(14) por debajo de 30 Prometedora        alcista          5     0.590846     0.542499
+acciones   DELL       Caída de más del 10 % en 5 velas Prometedora        alcista         10     0.622517     0.554817
+acciones    GEV       Caída de más del 10 % en 5 velas Prometedora        alcista         10     0.622517     0.554817
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
