@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 62 de 180 con historial propio
+  CoinGecko: 2 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -31,7 +31,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 27, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Gate': 1, 'Coinbase': 2, 'KuCoin': 1}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 1}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -42,7 +42,7 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-  cripto: 60 revisados, 56 válidos · fuentes {'Binance': 39, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 2}
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 2}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -60,7 +60,7 @@ $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 50, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 3, 'KuCoin': 4}
+  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 51, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 3, 'KuCoin': 4}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -75,10 +75,17 @@ $GRASS-USD: No data found, symbol may be delisted
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-  cripto: 100 revisados, 93 válidos · fuentes {'Binance': 61, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+  cripto: 100 revisados, 94 válidos · fuentes {'Binance': 62, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
   Sin datos válidos para O
-cripto: 100 activos · fuentes: {'Binance': 67, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 5, 'Yahoo (respaldo)': 3, 'MEXC': 1}
+$CAP-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['CAP-USD']: No data found, symbol may be delisted
+  Sin datos válidos para CAP
+cripto: 100 activos · fuentes: {'Binance': 66, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 5, 'Yahoo (respaldo)': 3, 'MEXC': 1}
 Descargados 200 activos.
+Universo ampliado: 900 acciones y 838 cripto más
+Ampliado: 893 acciones y 598 cripto con datos · 1364 s
   Sentimiento · miedo y codicia cripto: 3237 días, último 2026-12-16 = 6
   Sentimiento · miedo y codicia acciones (CNN): 263 días, último 2026-12-16 = 23
   Sentimiento · VIX: 9338 días, último 2026-12-15 = 25
@@ -97,19 +104,20 @@ $ZQH28.CBT: No data found, symbol may be delisted
 1 Failed download:
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
+Ampliado: 1491 activos y 456 señales → ampliado.json
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-12-16.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 196 guardada (200 activos, 47 oportunidades) · 2944 predicciones al día
+Base de datos: pasada 197 guardada (200 activos, 47 oportunidades) · 2935 predicciones al día
 ¿Rentable? Sin evidencia · 87 operaciones en 23 fotos · media -2.19 % tras costes
 
 Reglas con ventaja validada: 6
 Señales activas hoy: 47
    clase activo                                               senal        nota direccion  horizonte  prob_subida  prob_normal
-  cripto   BTSE Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada   alcista          1     0.465140     0.469478
-  cripto   BTSE                            RSI(14) por encima de 70    Validada   alcista          1     0.475846     0.469478
+  cripto   BTSE Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada   alcista          1     0.466633     0.469612
+  cripto   BTSE                            RSI(14) por encima de 70    Validada   alcista          1     0.476110     0.469612
 acciones   SHEL                    Caída de más del 10 % en 5 velas Prometedora   alcista          5     0.606432     0.539595
 acciones    PFE                    Caída de más del 10 % en 5 velas Prometedora   alcista          5     0.606432     0.539595
-  cripto  APEPE                            RSI(14) por encima de 70    Validada   alcista          1     0.475846     0.469478
+  cripto  APEPE                            RSI(14) por encima de 70    Validada   alcista          1     0.476110     0.469612
 acciones    XOM                    Caída de más del 10 % en 5 velas Prometedora   alcista          5     0.606432     0.539595
 acciones   SHEL                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
 acciones    PFE                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
