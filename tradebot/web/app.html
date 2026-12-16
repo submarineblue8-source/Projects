@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar · Probabilidades de mercado</title>
+<meta name="description" content="Probabilidades medidas en las 100 acciones y 100 criptomonedas más valiosas.">
+<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0E0F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('radar-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#" data-tab="market" aria-label="Radar, inicio">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
+      Radar
+    </a>
+    <div class="right">
+      <div class="seg" role="group" aria-label="Mercado" id="cls"></div>
+      <a class="plansb" href="/#planes">Planes</a>
+      <button class="icon langb" id="lang" aria-label="Idioma / Language">EN</button>
+      <button class="icon" id="theme" aria-label="Cambiar tema"></button>
+    </div>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Secciones"></nav>
+</header>
+<div class="wrap" id="live" aria-live="off"></div>
+<main class="wrap" id="app" aria-live="polite"><p class="muted pad">Cargando datos…</p></main>
+<div id="drawer"></div>
+<footer class="wrap foot">
+  <p><b>Aviso legal.</b> Radar ofrece información técnica y estadística de carácter general sobre mercados (indicadores, niveles, datos macro y probabilidades medidas en el pasado). No es asesoramiento en materia de inversión ni una recomendación personalizada de comprar, vender o mantener ningún activo, y no tiene en cuenta tu situación, tus objetivos ni tu tolerancia al riesgo. Los resultados pasados no garantizan resultados futuros y operar en mercados conlleva riesgo de pérdida. Las decisiones de inversión son exclusivamente tuyas. Posibles conflictos de interés: el autor puede tener posiciones en los activos mostrados.</p>
+  <p id="stamp"></p>
+</footer>
+<script src="i18n-en.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

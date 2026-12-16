@@ -294,7 +294,7 @@ def check(st, assets):
                 continue
             ok, why = _state(al, d)
             if ok and al.get("armada", True):
-                link = f"{SITE}/#a={al['c']}|{al['s']}"
+                link = f"{SITE}/app#a={al['c']}|{al['s']}"
                 if send(chat, f"🔔 <b>{html.escape(al['s'])}</b> · {html.escape(why)}\n<a href=\"{link}\">Ver en el Radar</a>\n"
                               f"<i>Información técnica, no una recomendación de inversión.</i>"):
                     sent += 1

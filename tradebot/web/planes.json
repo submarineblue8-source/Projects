@@ -1,0 +1,7 @@
+{
+  "_ayuda": "Pega aquí los enlaces de pago de Stripe (Payment Links). Mientras estén vacíos, el botón dice «Muy pronto».",
+  "moneda": "EUR",
+  "pro": {"mensual": "", "anual": ""},
+  "elite": {"mensual": "", "anual": ""},
+  "portal_clientes": ""
+}

@@ -12,3 +12,9 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Página principal (planes) en / y la aplicación en /app
+[[redirects]]
+  from = "/app"
+  to = "/app.html"
+  status = 200

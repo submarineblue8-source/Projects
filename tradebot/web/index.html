@@ -3,39 +3,308 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radar · Probabilidades de mercado</title>
-<meta name="description" content="Probabilidades medidas en las 100 acciones y 100 criptomonedas más valiosas.">
-<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D0E0F" media="(prefers-color-scheme: dark)">
+<title>Radar · Todos los indicadores de 2.000 activos en una pantalla</title>
+<meta name="description" content="RSI, tendencias, divergencias, soportes, macro y señales con ventaja estadística de las 1.000 acciones y 1.000 criptomonedas más grandes, actualizados cada 15 minutos.">
+<meta name="theme-color" content="#F3F5F2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>try{const t=localStorage.getItem('radar-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<script>if(location.hash.startsWith('#a='))location.replace('/app'+location.hash)</script>
+<style>
+:root{--bg:#F3F5F2;--paper:#FFFFFF;--ink:#15201B;--muted:#5C6B64;--line:#D6DED9;--up:#0F7A53;--dn:#BF3A2D;--blue:#2350E6;--soft:#E7ECE8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.w{max-width:1120px;margin:0 auto;padding:0 22px}
+.d{font-family:Archivo,Geist,sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+/* cabecera */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:18px;text-decoration:none}
+.nav nav{display:flex;gap:22px;margin-left:12px;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--ink)}
+.nav .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn[aria-disabled=true]{background:var(--soft);color:var(--muted);border-color:var(--line);cursor:default}
+.lang{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;font:600 13px Geist,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+@media(max-width:760px){.nav nav{display:none}.nav .btn{height:38px;padding:0 13px;font-size:14px}}
+/* portada */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:64px}
+.hero h1{font-size:clamp(40px,6.4vw,76px);margin:0 0 22px}
+.hero p.lead{font-size:19px;max-width:30em;color:var(--muted);margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13.5px;color:var(--muted);margin-top:16px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:40px;padding-bottom:48px}}
+/* tablero en directo */
+.board{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 24px 48px -32px rgba(21,32,27,.35)}
+.bh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.live{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(15,122,83,.5);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px rgba(15,122,83,0)}100%{box-shadow:0 0 0 0 rgba(15,122,83,0)}}
+.bt{width:100%;border-collapse:collapse;font-size:15px}
+.bt th{font-weight:500;color:var(--muted);font-size:12.5px;text-align:right;padding:9px 18px 7px}
+.bt th:first-child,.bt td:first-child{text-align:left}
+.bt td{padding:11px 18px;border-top:1px solid var(--soft);text-align:right;white-space:nowrap}
+.bt td b{font-weight:600}
+.bt .n{display:block;font-size:12.5px;color:var(--muted);font-weight:400;max-width:12ch;overflow:hidden;text-overflow:ellipsis}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.u{background:#DDF1E7;color:var(--up)}.pill.d{background:#F8E1DD;color:var(--dn)}.pill.n{background:var(--soft);color:var(--muted)}
+.bf{padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+@media(max-width:400px){.pill .tx{display:none}}
+@media(max-width:520px){.bt .hm{display:none}.board{overflow-x:auto}.pill{font-size:12px;padding:3px 8px}.bt .n{max-width:9ch}.bt td,.bt th{padding-left:12px;padding-right:12px}}
+/* secciones */
+section{padding:84px 0;border-top:1px solid var(--line)}
+h2.d{font-size:clamp(30px,4.2vw,48px);margin:0 0 14px;max-width:18em}
+.sub{color:var(--muted);font-size:18px;max-width:36em;margin:0 0 44px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
+.f{padding:24px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr;gap:6px}
+.f h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.f p{margin:0;color:var(--muted)}
+.f .eg{margin-top:8px;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}
+@media(max-width:760px){.feat{grid-template-columns:1fr}section{padding:60px 0}}
+.proof{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start}
+.proof ol{margin:0;padding-left:20px;display:grid;gap:14px}
+.proof li{padding-left:4px}
+.proof li b{display:block}
+@media(max-width:860px){.proof{grid-template-columns:1fr}}
+/* planes */
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--paper);margin-bottom:28px}
+.tog button{border:0;background:transparent;font:600 14px Geist,system-ui,sans-serif;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--muted)}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:16px}
+.plan.hi{border:2px solid var(--ink)}
+.plan h3{margin:0;font-size:20px}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:800;font-size:44px;letter-spacing:-.02em}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;flex:1}
+.plan li{padding-left:24px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.55em;width:10px;height:6px;border-left:2px solid var(--up);border-bottom:2px solid var(--up);transform:rotate(-45deg)}
+.plan .who{color:var(--muted);font-size:14.5px;margin:-6px 0 0}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+/* preguntas */
+.faq>div{max-width:780px}
+.faq details{border-top:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font-weight:400;font-size:22px;line-height:1;color:var(--muted)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:13.5px;color:var(--muted)}
+footer .legal{max-width:62em}
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="#" data-tab="market" aria-label="Radar, inicio">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
-      Radar
-    </a>
-    <div class="right">
-      <div class="seg" role="group" aria-label="Mercado" id="cls"></div>
-      <button class="icon langb" id="lang" aria-label="Idioma / Language">EN</button>
-      <button class="icon" id="theme" aria-label="Cambiar tema"></button>
+<header>
+  <div class="w nav">
+    <a class="brand" href="/" aria-label="Radar, inicio"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>Radar</a>
+    <nav aria-label="Secciones"><a href="#funciones" data-t="Funciones">Funciones</a><a href="#transparencia" data-t="Transparencia">Transparencia</a><a href="#planes" data-t="Planes">Planes</a><a href="#preguntas" data-t="Preguntas">Preguntas</a></nav>
+    <span class="sp"></span>
+    <button class="lang" id="lang" aria-label="Idioma / Language">EN</button>
+    <a class="btn" href="/app" data-t="Abrir Radar">Abrir Radar</a>
+  </div>
+</header>
+
+<main>
+<div class="w hero">
+  <div>
+    <h1 class="d" data-t="h1">2.000 activos. Todos sus indicadores. Una pantalla.</h1>
+    <p class="lead" data-t="lead">RSI, tendencias, divergencias, soportes, macro y señales con ventaja estadística de las 1.000 acciones y las 1.000 criptomonedas más grandes. Se actualiza cada 15 minutos para que no tengas que ir gráfica por gráfica.</p>
+    <div class="cta"><a class="btn" href="/app" data-t="Probar gratis">Probar gratis</a><a class="btn ghost" href="#planes" data-t="Ver planes">Ver planes</a></div>
+    <p class="note" data-t="note">Sin tarjeta para el plan gratuito. Información técnica, no recomendaciones de inversión.</p>
+  </div>
+  <div class="board" aria-label="Datos reales del Radar">
+    <div class="bh"><span class="live"><i></i><span data-t="Ahora mismo en el Radar">Ahora mismo en el Radar</span></span><span class="muted num" id="bt-time"></span></div>
+    <table class="bt num"><thead><tr><th data-t="Activo">Activo</th><th data-t="Precio">Precio</th><th class="hm" data-t="5 días">5 días</th><th data-t="RSI">RSI</th><th data-t="Tendencia">Tendencia</th></tr></thead><tbody id="bt"><tr><td colspan="5" class="muted" data-t="Cargando datos…">Cargando datos…</td></tr></tbody></table>
+    <div class="bf"><span data-t="Datos reales, no una demo.">Datos reales, no una demo.</span><a href="/app" data-t="Ver los 2.000">Ver los 2.000</a></div>
+  </div>
+</div>
+
+<section id="funciones">
+  <div class="w">
+    <h2 class="d" data-t="h2a">Lo que revisarías a mano cada mañana, ya revisado.</h2>
+    <p class="sub" data-t="sub-a">Cada activo tiene su ficha con todo lo que un trader mira antes de abrir una posición, calculado con los mismos criterios para los 2.000.</p>
+    <div class="feat">
+      <div class="f"><h3 data-t="fa1">De un vistazo</h3><p data-t="fa2">RSI diario y de 1 hora, MACD, ADX, medias de 50 y 200, Bollinger, volumen, volatilidad y divergencias en una cuadrícula de colores.</p><div class="eg" data-t="fa3">BTC · RSI 23, sobreventa · bajo la media de 200 · soporte a −2,3 %</div></div>
+      <div class="f"><h3 data-t="fb1">Señales con ventaja estadística</h3><p data-t="fb2">76 reglas de análisis técnico y macro medidas en 10 años de historia. Solo se muestran las que acertaron en datos que el modelo no usó para aprender y superan una prueba de estrés en mercados bajistas.</p></div>
+      <div class="f"><h3 data-t="fc1">Gráfica con capas</h3><p data-t="fc2">Velas de 15 minutos a mensuales, hasta 5 años, con medias de 20 y 50, soportes y resistencias y panel de RSI, en tiempo real.</p></div>
+      <div class="f"><h3 data-t="fd1">Antes de la apertura</h3><p data-t="fd2">Gaps de los futuros, agenda macro y de resultados, niveles clave de SPY, QQQ y BTC, movimiento implícito de las opciones y tu lista.</p></div>
+      <div class="f"><h3 data-t="fe1">Alertas en Telegram</h3><p data-t="fe2">Precio, RSI, soportes, resistencias, divergencias o una señal nueva. Te avisa una vez, cuando ocurre.</p><div class="eg" data-t="fe3">🔔 NVDA · RSI(14) diario 28 (por debajo de 30)</div></div>
+      <div class="f"><h3 data-t="ff1">Macro y sentimiento</h3><p data-t="ff2">Liquidez de la Fed, probabilidad de subidas o bajadas de tipos, curva de tipos, inflación, miedo y codicia y régimen de BTC, con su efecto medido.</p></div>
     </div>
   </div>
-  <nav class="wrap tabs" id="tabs" aria-label="Secciones"></nav>
-</header>
-<div class="wrap" id="live" aria-live="off"></div>
-<main class="wrap" id="app" aria-live="polite"><p class="muted pad">Cargando datos…</p></main>
-<div id="drawer"></div>
-<footer class="wrap foot">
-  <p><b>Aviso legal.</b> Radar ofrece información técnica y estadística de carácter general sobre mercados (indicadores, niveles, datos macro y probabilidades medidas en el pasado). No es asesoramiento en materia de inversión ni una recomendación personalizada de comprar, vender o mantener ningún activo, y no tiene en cuenta tu situación, tus objetivos ni tu tolerancia al riesgo. Los resultados pasados no garantizan resultados futuros y operar en mercados conlleva riesgo de pérdida. Las decisiones de inversión son exclusivamente tuyas. Posibles conflictos de interés: el autor puede tener posiciones en los activos mostrados.</p>
-  <p id="stamp"></p>
+</section>
+
+<section id="transparencia">
+  <div class="w proof">
+    <div>
+      <h2 class="d" data-t="h2b">Medimos en público si acierta.</h2>
+      <p class="sub" data-t="sub-b">Casi ningún servicio de señales enseña sus resultados. Radar guarda una foto de cada lectura y comprueba al vencer el plazo si el precio fue en esa dirección, después de costes. Lo bueno y lo malo.</p>
+      <a class="btn ghost" href="/app#track" data-t="Ver el seguimiento en directo">Ver el seguimiento en directo</a>
+    </div>
+    <ol>
+      <li><b data-t="p1a">Validación fuera de muestra</b><span class="muted" data-t="p1b">Cada regla se mide en el 70 % del historial y se comprueba en el 30 % restante.</span></li>
+      <li><b data-t="p2a">Corrección por pruebas múltiples</b><span class="muted" data-t="p2b">Con tantas reglas, alguna acertaría por suerte: se corrige con Benjamini-Hochberg.</span></li>
+      <li><b data-t="p3a">Prueba de estrés</b><span class="muted" data-t="p3b">Una señal que pierde en mercados bajistas no se valida, aunque gane de media.</span></li>
+      <li><b data-t="p4a">Seguimiento con costes</b><span class="muted" data-t="p4b">Cada predicción se cierra con su resultado real y queda en una base de datos que puedes descargar.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="planes">
+  <div class="w">
+    <h2 class="d" data-t="h2c">Planes</h2>
+    <p class="sub" data-t="sub-c">Empieza gratis con el top 100. Pasa a Pro cuando quieras los 2.000 activos, el corto plazo y las alertas sin límite.</p>
+    <div class="tog" role="group" aria-label="Facturación"><button data-bill="m" aria-pressed="true" data-t="Mensual">Mensual</button><button data-bill="a" aria-pressed="false" data-t="Anual · 2 meses gratis">Anual · 2 meses gratis</button></div>
+    <div class="plans">
+      <div class="plan">
+        <h3 data-t="Gratis">Gratis</h3>
+        <p class="who" data-t="who0">Para conocer el Radar.</p>
+        <div class="price"><b class="num">0 €</b></div>
+        <ul>
+          <li data-t="g1">Top 100 acciones y top 100 cripto</li>
+          <li data-t="g2">Ficha completa con indicadores y gráfica</li>
+          <li data-t="g3">Señales con ventaja en velas diarias</li>
+          <li data-t="g4">Macro y sentimiento</li>
+          <li data-t="g5">3 alertas en Telegram</li>
+        </ul>
+        <a class="btn ghost" href="/app" data-t="Empezar gratis">Empezar gratis</a>
+      </div>
+      <div class="plan hi">
+        <h3>Pro</h3>
+        <p class="who" data-t="who1">Para quien opera cada semana.</p>
+        <div class="price"><b class="num" data-p="pro">14,99 €</b><span class="muted" data-per>/mes</span></div>
+        <ul>
+          <li data-t="p1">Top 1.000 acciones y top 1.000 cripto</li>
+          <li data-t="p2">Corto plazo: velas de 1 hora, 4 h y 12 h</li>
+          <li data-t="p3">Antes de la apertura completo</li>
+          <li data-t="p4">Filtros rápidos: sobreventa, soportes, divergencias…</li>
+          <li data-t="p5">25 alertas en Telegram</li>
+          <li data-t="p6">Tu lista y tus posiciones</li>
+        </ul>
+        <a class="btn" data-buy="pro" href="#" data-t="Elegir Pro">Elegir Pro</a>
+      </div>
+      <div class="plan">
+        <h3>Elite</h3>
+        <p class="who" data-t="who2">Para quien quiere los datos en bruto.</p>
+        <div class="price"><b class="num" data-p="elite">29,99 €</b><span class="muted" data-per>/mes</span></div>
+        <ul>
+          <li data-t="e1">Todo lo de Pro</li>
+          <li data-t="e2">Descarga de la base de datos y CSV</li>
+          <li data-t="e3">Estudios especiales: capitulación y rebotes de BTC</li>
+          <li data-t="e4">100 alertas en Telegram</li>
+          <li data-t="e5">Acceso anticipado a funciones nuevas</li>
+          <li data-t="e6">Soporte prioritario</li>
+        </ul>
+        <a class="btn ghost" data-buy="elite" href="#" data-t="Elegir Elite">Elegir Elite</a>
+      </div>
+    </div>
+    <p class="note" data-t="pay-note">Pago seguro con Stripe. Puedes cancelar cuando quieras desde tu portal de cliente. Precios con IVA incluido.</p>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="w faq"><div>
+    <h2 class="d" data-t="h2d">Preguntas</h2>
+    <details><summary data-t="q1">¿Radar me dice qué comprar?</summary><p data-t="a1">No. Muestra indicadores, niveles y estadísticas de lo que pasó en el pasado tras cada señal. No es asesoramiento ni una recomendación personalizada; las decisiones son tuyas.</p></details>
+    <details><summary data-t="q2">¿De dónde salen los datos?</summary><p data-t="a2">Acciones de Nasdaq; cripto de Binance, Coinbase, Kraken, OKX y otros exchanges, con el precio comprobado contra CoinGecko; macro de la Reserva Federal, el Tesoro, el BLS y el BCE.</p></details>
+    <details><summary data-t="q3">¿Cada cuánto se actualiza?</summary><p data-t="a3">Los precios, cada minuto. Los indicadores y las señales, cada 15 minutos. La validación estadística, cada día en velas diarias y cada 2 horas en velas de 1 hora.</p></details>
+    <details><summary data-t="q4">¿Puedo cancelar?</summary><p data-t="a4">Sí, en cualquier momento y sin permanencia. Sigues teniendo acceso hasta el final del periodo pagado.</p></details>
+    <details><summary data-t="q5">¿Funciona en el móvil?</summary><p data-t="a5">Sí. Está pensado primero para el móvil, y las alertas llegan por Telegram.</p></details>
+  </div></div>
+</section>
+</main>
+
+<footer>
+  <div class="w legal">
+    <p data-t="legal"><b>Aviso legal.</b> Radar ofrece información técnica y estadística de carácter general sobre mercados. No es asesoramiento en materia de inversión ni una recomendación personalizada de comprar, vender o mantener ningún activo, y no tiene en cuenta tu situación, tus objetivos ni tu tolerancia al riesgo. Los resultados pasados no garantizan resultados futuros y operar en mercados conlleva riesgo de pérdida. Posibles conflictos de interés: el autor puede tener posiciones en los activos mostrados.</p>
+    <p>© Radar</p>
+  </div>
 </footer>
-<script src="i18n-en.js"></script>
-<script src="app.js"></script>
+
+<script>
+(() => {
+const VIVO = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/';
+const EN = {"Funciones":"Features","Transparencia":"Transparency","Planes":"Plans","Preguntas":"FAQ","Abrir Radar":"Open Radar",
+"h1":"2,000 assets. All their indicators. One screen.",
+"lead":"RSI, trends, divergences, supports, macro and statistically proven signals for the 1,000 largest stocks and 1,000 largest cryptocurrencies. Updated every 15 minutes, so you don't have to go chart by chart.",
+"Probar gratis":"Try it free","Ver planes":"See plans","note":"No card needed for the free plan. Technical information, not investment advice.",
+"Ahora mismo en el Radar":"Live on Radar right now","Activo":"Asset","Precio":"Price","5 días":"5 days","RSI":"RSI","Tendencia":"Trend","Cargando datos…":"Loading data…",
+"Datos reales, no una demo.":"Real data, not a demo.","Ver los 2.000":"See all 2,000",
+"h2a":"What you'd check by hand every morning, already checked.","sub-a":"Every asset has its own page with everything a trader looks at before opening a position, calculated the same way for all 2,000.",
+"fa1":"At a glance","fa2":"Daily and 1-hour RSI, MACD, ADX, 50 and 200 averages, Bollinger, volume, volatility and divergences in one colour grid.","fa3":"BTC · RSI 23, oversold · below the 200 average · support at −2.3%",
+"fb1":"Signals with a statistical edge","fb2":"76 technical and macro rules measured over 10 years of history. Only those that worked on data the model didn't learn from, and pass a bear-market stress test, are shown.",
+"fc1":"Chart with layers","fc2":"15-minute to monthly candles, up to 5 years, with 20 and 50 averages, supports and resistances and an RSI panel, in real time.",
+"fd1":"Before the open","fd2":"Futures gaps, macro and earnings calendar, key levels for SPY, QQQ and BTC, options-implied moves and your watchlist.",
+"fe1":"Telegram alerts","fe2":"Price, RSI, supports, resistances, divergences or a new signal. It notifies you once, when it happens.","fe3":"🔔 NVDA · daily RSI(14) 28 (below 30)",
+"ff1":"Macro and sentiment","ff2":"Fed liquidity, odds of rate hikes or cuts, yield curve, inflation, fear & greed and BTC regime, with their measured effect.",
+"h2b":"We measure in public whether it works.","sub-b":"Almost no signal service shows its results. Radar saves a snapshot of every reading and checks, when the horizon ends, whether price moved that way after costs. The good and the bad.",
+"Ver el seguimiento en directo":"See the live track record",
+"p1a":"Out-of-sample validation","p1b":"Each rule is measured on 70% of the history and checked on the remaining 30%.",
+"p2a":"Multiple-testing correction","p2b":"With so many rules, some would win by luck: corrected with Benjamini-Hochberg.",
+"p3a":"Stress test","p3b":"A signal that loses in bear markets is not validated, even if it wins on average.",
+"p4a":"Tracking after costs","p4b":"Every prediction is closed with its real outcome and stored in a database you can download.",
+"h2c":"Plans","sub-c":"Start free with the top 100. Move to Pro when you want all 2,000 assets, short term and unlimited alerts.",
+"Mensual":"Monthly","Anual · 2 meses gratis":"Yearly · 2 months free","Gratis":"Free","who0":"To get to know Radar.","who1":"For people who trade every week.","who2":"For people who want the raw data.",
+"g1":"Top 100 stocks and top 100 crypto","g2":"Full asset page with indicators and chart","g3":"Signals with an edge on daily candles","g4":"Macro and sentiment","g5":"3 Telegram alerts",
+"p1":"Top 1,000 stocks and top 1,000 crypto","p2":"Short term: 1-hour, 4-hour and 12-hour candles","p3":"Complete before-the-open view","p4":"Quick filters: oversold, supports, divergences…","p5":"25 Telegram alerts","p6":"Your watchlist and positions",
+"e1":"Everything in Pro","e2":"Database and CSV download","e3":"Special studies: BTC capitulation and bounces","e4":"100 Telegram alerts","e5":"Early access to new features","e6":"Priority support",
+"Empezar gratis":"Start free","Elegir Pro":"Choose Pro","Elegir Elite":"Choose Elite","Muy pronto":"Coming soon",
+"pay-note":"Secure payment with Stripe. Cancel anytime from your customer portal. Prices include VAT.",
+"h2d":"FAQ","q1":"Does Radar tell me what to buy?","a1":"No. It shows indicators, levels and statistics of what happened in the past after each signal. It is not investment advice or a personalised recommendation; the decisions are yours.",
+"q2":"Where does the data come from?","a2":"Stocks from Nasdaq; crypto from Binance, Coinbase, Kraken, OKX and other exchanges, with the price checked against CoinGecko; macro from the Federal Reserve, the Treasury, the BLS and the ECB.",
+"q3":"How often is it updated?","a3":"Prices every minute. Indicators and signals every 15 minutes. The statistical validation daily for daily candles and every 2 hours for 1-hour candles.",
+"q4":"Can I cancel?","a4":"Yes, anytime, with no commitment. You keep access until the end of the paid period.","q5":"Does it work on mobile?","a5":"Yes. It's designed mobile-first, and alerts arrive on Telegram.",
+"legal":"<b>Legal notice.</b> Radar provides general technical and statistical market information. It is not investment advice or a personalised recommendation to buy, sell or hold any asset, and it does not take into account your situation, goals or risk tolerance. Past results do not guarantee future results and trading involves risk of loss. Possible conflicts of interest: the author may hold positions in the assets shown."};
+let LANG = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'; try { LANG = localStorage.getItem('radar-lang') || LANG; } catch (e) {}
+const ES = {}; document.querySelectorAll('[data-t]').forEach(el => ES[el.dataset.t] = el.innerHTML);
+const PR = {m: {pro: 14.99, elite: 29.99}, a: {pro: 149, elite: 299}};
+let BILL = 'm', PLANS = null;
+const fmt = (v, d = 2) => v == null ? '–' : v.toLocaleString(LANG === 'en' ? 'en-US' : 'es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+function prices() {
+  document.querySelectorAll('[data-p]').forEach(el => { const v = PR[BILL][el.dataset.p]; el.textContent = (LANG === 'en' ? '€' + fmt(v, v % 1 ? 2 : 0) : fmt(v, v % 1 ? 2 : 0) + ' €'); });
+  document.querySelectorAll('[data-per]').forEach(el => el.textContent = BILL === 'm' ? (LANG === 'en' ? '/month' : '/mes') : (LANG === 'en' ? '/year' : '/año'));
+  document.querySelectorAll('[data-buy]').forEach(a => {
+    const url = PLANS && PLANS[a.dataset.buy] && PLANS[a.dataset.buy][BILL === 'm' ? 'mensual' : 'anual'];
+    if (url) { a.href = url; a.removeAttribute('aria-disabled'); a.textContent = LANG === 'en' ? EN[a.dataset.t] : ES[a.dataset.t]; }
+    else { a.href = '#planes'; a.setAttribute('aria-disabled', 'true'); a.textContent = LANG === 'en' ? 'Coming soon' : 'Muy pronto'; }
+  });
+}
+function lang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = LANG === 'en' ? EN[el.dataset.t] : ES[el.dataset.t]; if (v != null) el.innerHTML = v; });
+  document.getElementById('lang').textContent = LANG === 'en' ? 'ES' : 'EN';
+  prices(); board();
+}
+document.getElementById('lang').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; try { localStorage.setItem('radar-lang', LANG); } catch (e) {} lang(); };
+document.querySelectorAll('[data-bill]').forEach(b => b.onclick = () => { BILL = b.dataset.bill; document.querySelectorAll('[data-bill]').forEach(x => x.setAttribute('aria-pressed', x === b)); prices(); });
+document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('aria-disabled') === 'true') e.preventDefault(); }));
+fetch('planes.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { PLANS = j; prices(); }).catch(() => {});
+let DATA = null;
+const PICK = [['cripto', 'BTC'], ['cripto', 'ETH'], ['acciones', 'NVDA'], ['cripto', 'SOL'], ['acciones', 'AAPL'], ['acciones', 'MSFT'], ['acciones', 'TSLA']];
+function board() {
+  if (!DATA) return;
+  const rows = PICK.map(([c, s]) => DATA.assets.find(a => a.clase === c && a.symbol === s)).filter(Boolean);
+  const tl = t => { const sc = t && t.score || 0, L = t && t.label || '';
+    const en = {'Alcista fuerte': 'Strong bull', 'Alcista': 'Bullish', 'Neutral': 'Neutral', 'Bajista': 'Bearish', 'Bajista fuerte': 'Strong bear'};
+    return `<span class="pill ${sc > 0 ? 'u' : sc < 0 ? 'd' : 'n'}" title="${LANG === 'en' ? (en[L] || L) : L}">${sc > 0 ? '↑' : sc < 0 ? '↓' : '→'}<span class="tx"> ${LANG === 'en' ? (en[L] || L) : L}</span></span>`; };
+  document.getElementById('bt').innerHTML = rows.map(a => `<tr><td><b>${a.symbol}</b><span class="n">${a.name || ''}</span></td><td>${fmt(a.price, a.price >= 1000 ? 0 : 2)}</td><td class="hm ${a.r5 > 0 ? 'up' : a.r5 < 0 ? 'dn' : ''}">${a.r5 == null ? '–' : (a.r5 > 0 ? '+' : '') + fmt(a.r5 * 100, 1) + ' %'}</td><td class="${a.rsi < 30 ? 'up' : a.rsi > 70 ? 'dn' : ''}">${a.rsi == null ? '–' : Math.round(a.rsi)}</td><td>${tl(a.trend)}</td></tr>`).join('');
+  const t = new Date(DATA.meta.generated);
+  document.getElementById('bt-time').textContent = (LANG === 'en' ? 'updated ' : 'actualizado ') + t.toLocaleTimeString(LANG === 'en' ? 'en-US' : 'es-ES', {hour: '2-digit', minute: '2-digit'});
+}
+fetch(VIVO + 'latest.json', {cache: 'no-store'}).then(r => r.json()).then(j => { DATA = j; board(); }).catch(() => {
+  document.getElementById('bt').innerHTML = `<tr><td colspan="5" class="muted">${LANG === 'en' ? 'Data unavailable right now.' : 'Los datos no están disponibles ahora mismo.'}</td></tr>`;
+});
+lang();
+})();
+</script>
 </body>
 </html>
