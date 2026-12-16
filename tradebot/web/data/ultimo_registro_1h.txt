@@ -1,26 +1,32 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 60 de 180 con historial propio
+  CoinGecko: 10 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
 acciones: descargando velas de 1h…
   Sin datos válidos para ANT
   acciones: 20 revisados, 18 válidos · fuentes {'Yahoo (respaldo)': 18}
   acciones: 40 revisados, 38 válidos · fuentes {'Yahoo (respaldo)': 38}
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1797378800. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1797385586. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1797378800. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1797385586. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
   acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
 acciones: 100 activos · fuentes: {'Yahoo (respaldo)': 100}
 cripto: descargando velas de 1h…
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
+$FIGR_HELOC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para FIGR_HELOC
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 15, 'OKX': 1, 'Kraken': 2}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
-  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'OKX': 2, 'Kraken': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -29,7 +35,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 2}
+  cripto: 40 revisados, 38 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 1, 'KuCoin': 2}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -39,7 +45,7 @@ $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 40, 'OKX': 4, 'Kraken': 6, 'Gate': 3, 'Coinbase': 3, 'KuCoin': 2}
+  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'OKX': 4, 'Kraken': 5, 'Gate': 3, 'Coinbase': 3, 'KuCoin': 2}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -49,7 +55,7 @@ $HASH-USD: No data found, symbol may be delisted
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-  cripto: 80 revisados, 77 válidos · fuentes {'Binance': 52, 'OKX': 5, 'Kraken': 8, 'Gate': 3, 'Coinbase': 5, 'KuCoin': 4}
+  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 52, 'OKX': 5, 'Kraken': 8, 'Gate': 3, 'Coinbase': 4, 'KuCoin': 4}
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -58,21 +64,21 @@ $ADI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['ADI-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 97 válidos · fuentes {'Binance': 62, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 9, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+  cripto: 100 revisados, 96 válidos · fuentes {'Binance': 62, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 cripto: 100 activos · fuentes: {'Binance': 65, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 9, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3237 días, último 2026-12-16 = 6
   Sentimiento · miedo y codicia acciones (CNN): 262 días, último 2026-12-15 = 22
   Sentimiento · VIX: 9337 días, último 2026-12-14 = 25
-Foto del día guardada: 2026-12-16T00.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 184 guardada (200 activos, 6 oportunidades) · 3450 predicciones al día
+Foto del día guardada: 2026-12-16T01.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 185 guardada (200 activos, 6 oportunidades) · 3591 predicciones al día
 ¿Rentable? Sin evidencia · 85 operaciones en 21 fotos · media -2.24 % tras costes
 
 Reglas con ventaja validada: 8
 Señales activas hoy: 6
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   BTSE             Movimiento de más de 3 ATR en una vela Validada   más movimiento          1          NaN          NaN
-  cripto    OHM             Movimiento de más de 3 ATR en una vela Validada   más movimiento          1          NaN          NaN
+  cripto      M             Movimiento de más de 3 ATR en una vela Validada   más movimiento          1          NaN          NaN
+  cripto   币安人生 Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 acciones   SPCX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    UNH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
