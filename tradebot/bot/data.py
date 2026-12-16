@@ -199,3 +199,45 @@ def synthetic(n_assets=30, bars=2500, seed=7):
             data[cls][sym] = pd.DataFrame({"open": op, "high": hi, "low": lo, "close": close, "volume": vol}, index=idx)
             uni[cls].append({"symbol": sym, "ticker": sym, "name": sym, "market_cap": 0})
     return uni, data
+
+
+def download_ext(ext, years=2):
+    import json
+    import time
+    from . import sources
+    """Velas diarias de los activos ampliados (2 años bastan para todos los indicadores, incluida la media de 200).
+    Acciones: Nasdaq (+ días recientes de Yahoo). Cripto: Binance, Coinbase y los demás exchanges,
+    comprobando el precio con CoinGecko. Los que no tienen datos fiables se quitan de la lista."""
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time()
+
+    def one(job):
+        cls, x = job
+        try:
+            if cls == "cripto":
+                df, src = sources.crypto(x["symbol"], "1d", x.get("ref_price"), days=int(years * 365), min_rows=60)
+            else:
+                df, src = sources.nasdaq_daily(x["ticker"], years=years), "Nasdaq"
+            if df is None or len(df) < 60:
+                return cls, x, None
+            df = df.copy()
+            df.index = pd.to_datetime(df.index, utc=True).tz_convert(None)
+            if cls == "cripto" and x.get("ref_price"):
+                df = _with_cg_price(df, x["ref_price"])
+            p = _path(cls, x["ticker"], "1d")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            df[["open", "high", "low", "close", "volume"]].to_csv(p)
+            return cls, x, src
+        except Exception:
+            return cls, x, None
+
+    jobs = [(c, x) for c, items in ext.items() for x in items]
+    keep = {c: [] for c in ext}
+    with ThreadPoolExecutor(8) as ex:
+        for cls, x, src in ex.map(one, jobs):
+            if src:
+                x["fuente"] = src
+                keep[cls].append(x)
+    (config.DATA_DIR / "universo_ext.json").write_text(json.dumps(keep, ensure_ascii=False))
+    print(f"Ampliado: {len(keep.get('acciones', []))} acciones y {len(keep.get('cripto', []))} cripto con datos · {time.time() - t0:.0f} s", flush=True)
+    return keep

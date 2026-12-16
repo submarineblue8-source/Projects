@@ -25,6 +25,7 @@ jobs:
             tradebot/data/1d
             tradebot/data/1h
             tradebot/data/universo.json
+            tradebot/data/universo_ext.json
             tradebot/data/graded_*.pkl
             tradebot/data/fuentes_*.json
             tradebot/data/implicito.json

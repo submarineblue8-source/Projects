@@ -177,3 +177,64 @@ def build(save=True):
 def load():
     p = config.DATA_DIR / "universo.json"
     return json.loads(p.read_text()) if p.exists() else None
+
+
+# ---------------------------------------------------------------- universo ampliado (top 1000)
+N_EXT = 1000
+
+
+def build_ext(core, n=N_EXT, save=True):
+    """Del puesto 101 al 1000 de acciones (screener de Nasdaq) y de cripto (CoinGecko, 4 páginas de 250).
+
+    Estos activos reciben los mismos indicadores, niveles y señales que el top 100, pero las reglas se
+    validan solo con el top 100: así la estadística no se mezcla con activos pequeños y poco líquidos."""
+    import requests
+    core_s = {c: {x["symbol"] for x in items} for c, items in core.items()}
+    ext = {"acciones": [], "cripto": []}
+    try:
+        st = _nasdaq_top(n + 40)
+        ext["acciones"] = [x for x in st if x["symbol"] not in core_s.get("acciones", set())][: n - len(core_s.get("acciones", ()))]
+    except Exception as e:
+        print(f"Universo ampliado: Nasdaq no respondió ({e})")
+    out = []
+    key = os.environ.get("COINGECKO_API_KEY")
+    for page in range(1, 6):
+        for intento in range(5):
+            try:
+                r = requests.get("https://api.coingecko.com/api/v3/coins/markets",
+                                 params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": page}, timeout=30,
+                                 headers={"accept": "application/json", **({"x-cg-demo-api-key": key} if key else {})})
+            except Exception:
+                time.sleep(10)
+                continue
+            if r.status_code != 429:
+                break
+            time.sleep(20 * (intento + 1))
+        if r.status_code != 200:
+            break
+        for c in r.json():
+            sym = (c.get("symbol") or "").lower()
+            if sym in SKIP_CRYPTO or "usd" in sym or _is_stable(c) or not c.get("market_cap"):
+                continue
+            out.append({"symbol": sym.upper(), "ticker": f"{sym.upper()}-USD", "name": c.get("name"), "cg_id": c.get("id"),
+                        "market_cap": c.get("market_cap") or 0, "ref_price": c.get("current_price"), "volume_24h": c.get("total_volume")})
+        if len(out) >= n + 150:
+            break
+        time.sleep(2.5 if key else 7)
+    seen = set(core_s.get("cripto", set()))
+    for x in out:
+        if x["symbol"] not in seen and len(ext["cripto"]) < n - len(core_s.get("cripto", ())):
+            seen.add(x["symbol"])
+            ext["cripto"].append(x)
+    for cls, items in ext.items():
+        for i, x in enumerate(items):
+            x["rank"] = len(core_s.get(cls, ())) + i + 1
+    if save:
+        (config.DATA_DIR / "universo_ext.json").write_text(json.dumps(ext, ensure_ascii=False))
+    print(f"Universo ampliado: {len(ext['acciones'])} acciones y {len(ext['cripto'])} cripto más", flush=True)
+    return ext
+
+
+def load_ext():
+    p = config.DATA_DIR / "universo_ext.json"
+    return json.loads(p.read_text()) if p.exists() else None

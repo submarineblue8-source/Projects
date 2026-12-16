@@ -31,6 +31,9 @@ def analyze(uni, dat, interval, demo=False):
     path = report.build(graded, opps, meta)
     web = export.build(prep, graded, opps, uni, interval, demo=demo)
     if interval == "1d" and not demo:
+        from bot.ampliado import run_ext
+        run_ext(graded)
+    if interval == "1d" and not demo:
         try:
             from bot import macro
             r = macro.build()
@@ -119,6 +122,11 @@ def main():
         from bot import coingecko
         coingecko.backfill(uni["cripto"])  # caché de CoinGecko, unas cuantas monedas por pasada
         print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.", flush=True)
+        if a.intervalo == "1d":
+            try:
+                data.download_ext(universe.build_ext(uni))
+            except Exception as e:
+                print(f"Ampliado: no se pudo descargar ({type(e).__name__}: {e})", flush=True)
         from bot import sentiment
         sentiment.update()
         if a.intervalo == "1d":

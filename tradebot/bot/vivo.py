@@ -170,6 +170,17 @@ def run(interval):
     opps = scanner.scan(prep, graded, interval)
     p = export.build(prep, graded, opps, uni, interval, live=saved.get("fecha") or True)
     if interval == "1d":
+        # Top 1000: velas recientes una vez por hora (son 1.800 activos) y recálculo de indicadores y señales
+        ext = universe.load_ext()
+        out = config.ROOT / "web" / "data" / "ampliado.json"
+        if ext and (dt.datetime.utcnow().minute < 15 or not out.exists()):
+            try:
+                _HOURLY.clear()
+                refresh(ext, "1d")
+                from .ampliado import run_ext
+                run_ext(graded, live=saved.get("fecha") or True)
+            except Exception as e:
+                print(f"Ampliado: no se pudo actualizar ({type(e).__name__}: {e})")
         try:
             from . import apertura
             apertura.build(uni)

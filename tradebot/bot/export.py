@@ -159,7 +159,7 @@ def _levels(d):
         return None
 
 
-def build(prep, graded, opps, universe, interval, demo=False, live=False):
+def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=False):
     from .stats import asset_stats
     best = {}
     order = {"Validada": 0, "Prometedora": 1, "Sin evidencia": 2, "Pocos datos": 3}
@@ -175,6 +175,7 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
         srcs = json.loads((config.DATA_DIR / f"fuentes_{interval}.json").read_text()) | {}
     except Exception:
         pass
+    ranks = {cls: {x["symbol"]: x.get("rank") for x in items} for cls, items in universe.items()}
     ids = {cls: {x["symbol"]: (x.get("cg_id") if cls == "cripto" else x.get("ticker")) for x in items}
            for cls, items in universe.items()}
     assets = []
@@ -194,8 +195,9 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
                 "ind": {k: _sig(last.get(k)) for k in IND} | {"hh_hl": bool(last.get("hh_hl", False)), "lh_ll": bool(last.get("lh_ll", False))},
                 "trend": trend_score(last),
                 **({"lv": _levels(d)} if interval == "1d" and not d.attrs.get("bad") else {}),
-                "rs": {r.id: (lambda st: [st["n"], round(st["win"], 3), round(st["mean"], 4)] if st else None)(
-                    asset_stats(d, r.id, best.get((cls, r.id), 5), r.metric)) for r in RULES},
+                **({"ext": True, "rank": ranks.get(cls, {}).get(sym)} if ext else {}),
+                **({} if ext else {"rs": {r.id: (lambda st: [st["n"], round(st["win"], 3), round(st["mean"], 4)] if st else None)(
+                    asset_stats(d, r.id, best.get((cls, r.id), 5), r.metric)) for r in RULES}}),
             })
     rules = []
     meta_rules = {r.id: r for r in RULES}
@@ -234,8 +236,11 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False):
             return bool(o)
         return o
 
+    if ext:  # archivo aparte, sin reglas (son las del top 100) ni rachas
+        payload = {"meta": {"generated": payload["meta"]["generated"], "interval": interval, "counts": payload["meta"]["counts"], "vivo": live},
+                   "opportunities": op, "assets": assets}
     payload = clean(payload)
     WEB_DATA.mkdir(parents=True, exist_ok=True)
-    p = WEB_DATA / ("latest.json" if interval == "1d" else f"latest_{interval}.json")
+    p = WEB_DATA / ("ampliado.json" if ext else "latest.json" if interval == "1d" else f"latest_{interval}.json")
     p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return p

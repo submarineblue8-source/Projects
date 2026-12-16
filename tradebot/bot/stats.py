@@ -70,7 +70,10 @@ def quality_bad(d):
     return bool((c.diff().iloc[1:] == 0).mean() > 0.25)
 
 
-def prepare(data, interval=config.INTERVAL, sent=None):
+LAST_CTX = {}
+
+
+def prepare(data, interval=config.INTERVAL, sent=None, ctx=None):
     """Añade indicadores, sentimiento, amplitud de mercado, rendimientos futuros y señales de cada regla."""
     from . import sentiment, macro
     if sent is None:
@@ -98,6 +101,10 @@ def prepare(data, interval=config.INTERVAL, sent=None):
                                 "btc_r20": bc / bc.shift(20 * n) - 1})
         else:
             reg = None
+        if ctx and cls in ctx:  # activos ampliados: la amplitud y el régimen de BTC son los del top 100
+            breadth, reg = ctx[cls]["breadth"], ctx[cls]["reg"]
+        else:
+            LAST_CTX[cls] = {"breadth": breadth, "reg": reg}
         out[cls] = {}
         for sym, d in base.items():
             d["breadth"] = breadth.reindex(d.index).to_numpy()
