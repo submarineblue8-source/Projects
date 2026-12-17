@@ -104,7 +104,7 @@ def save(st):
 # ---------------------------------------------------------------- Telegram
 def _api(method, **params):
     import requests
-    r = requests.post(f"https://api.telegram.org/bot{TOKEN}/{method}", json=params, timeout=30)
+    r = requests.post(f"https://api.telegram.org/bot{TOKEN}/{method}", json=params, timeout=(params.get("timeout") or 0) + 30)
     js = r.json()
     if not js.get("ok"):
         raise RuntimeError(js.get("description", "error de Telegram"))
@@ -215,12 +215,16 @@ def _cmd(low, *names):
     return w in tuple("/" + n for n in names)
 
 
-def handle_updates(st, assets):
+def handle_updates(st, assets, wait=0):
+    """Lee y responde los mensajes pendientes. wait > 0: espera hasta wait segundos a que llegue alguno.
+    Devuelve cuántos mensajes se procesaron."""
     try:
-        ups = _api("getUpdates", offset=st.get("offset", 0) + 1 if st.get("offset") else 0, timeout=0, allowed_updates=["message"])
+        ups = _api("getUpdates", offset=st.get("offset", 0) + 1 if st.get("offset") else 0, timeout=wait, allowed_updates=["message"])
     except Exception as e:
         print(f"  Telegram: no se pudieron leer mensajes ({e})")
-        return
+        if wait:
+            time.sleep(min(wait, 10))
+        return 0
     for u in ups:
         st["offset"] = max(st.get("offset", 0), u["update_id"])
         msg = u.get("message") or {}
@@ -273,6 +277,7 @@ def handle_updates(st, assets):
             send(chat, L(lg, "Has dejado de recibir alertas. Vuelve cuando quieras con /start.", "You've stopped receiving alerts. Come back anytime with /start."))
         else:
             send(chat, L(lg, AYUDA, HELP))
+    return len(ups)
 
 
 def _add(chat, mine, al):
@@ -384,3 +389,21 @@ def run():
     save(st)
     tot = sum(len(c["alertas"]) for c in st["chats"].values())
     print(f"Alertas: {len(st['chats'])} usuarios, {tot} alertas, {n} avisos enviados · {time.time() - t0:.0f} s", flush=True)
+
+
+def listen(seconds):
+    """Entre dos actualizaciones, responde al momento: espera mensajes con long polling hasta agotar el tiempo.
+    Devuelve True si cambió algo (hay que publicar el estado)."""
+    end = time.time() + seconds
+    if not TOKEN:
+        time.sleep(max(0, seconds))
+        return False
+    st, assets, n = load(), _assets(), 0
+    while (left := end - time.time()) > 3:
+        got = handle_updates(st, assets, wait=int(min(25, left - 2)))
+        if got:
+            n += got
+            save(st)
+    if n:
+        print(f"Alertas: {n} mensajes respondidos al momento", flush=True)
+    return n > 0
