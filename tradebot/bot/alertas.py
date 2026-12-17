@@ -351,22 +351,25 @@ def _live(st, assets):
     los ficheros de datos pueden llevar minutos u horas de retraso en los activos menos líquidos."""
     import requests
     keys = {(al["c"], al["s"]) for m in st["chats"].values() for al in m["alertas"] if al["t"] in LIVE_T}
-    c, s, back = set(), set(), {}
+    c, s, b, back = set(), set(), set(), {}
     for k in keys:
         a = (assets.get(k) or {}).get("a")
         if not a or not a.get("live"):
             continue
         (c if k[0] == "cripto" else s).add(a["live"])
         back[(k[0], a["live"])] = k
+        if k[0] == "cripto" and "Binance" in (a.get("fuente") or ""):
+            b.add(a["symbol"])
+            back[("binance", a["symbol"])] = k
     if not back:
         return 0
     try:
-        js = requests.get(f"{SITE}/api/precios", params={"c": ",".join(sorted(c)), "s": ",".join(sorted(s))}, timeout=20).json()
+        js = requests.get(f"{SITE}/api/precios", params={"c": ",".join(sorted(c)), "b": ",".join(sorted(b)), "s": ",".join(sorted(s)), "f": "0"}, timeout=20).json()
     except Exception as e:
         print(f"  Alertas: sin precio en directo ({type(e).__name__})")
         return 0
     n = 0
-    for cls, part in (("cripto", js.get("cripto") or {}), ("acciones", js.get("acciones") or {})):
+    for cls, part in (("cripto", js.get("cripto") or {}), ("acciones", js.get("acciones") or {}), ("binance", js.get("binance") or {})):
         for lid, v in part.items():
             k = back.get((cls, lid))
             if k and v and v.get("p"):

@@ -433,7 +433,15 @@ function sentCard() {
 // Los sirve la función de Netlify /api/precios; donde no existe (copia sin servidor), no se muestra.
 let LIVE = null, LIVE_ERR = 0;
 const lvKey = a => a.clase + '|' + a.symbol;
-const lv = a => !LIVE || !a.live ? null : (a.clase === 'cripto' ? (LIVE.cripto || {})[a.live] : (LIVE.acciones || {})[a.live]) || null;
+const onBinance = a => a.clase === 'cripto' && /Binance/.test(a.fuente || '');
+// Cripto: el dato más reciente entre Binance y CoinGecko (si una fuente falla, sigue la otra).
+const lv = a => {
+  if (!LIVE) return null;
+  if (a.clase !== 'cripto') return a.live ? (LIVE.acciones || {})[a.live] || null : null;
+  const g = a.live ? (LIVE.cripto || {})[a.live] : null, b = onBinance(a) ? (LIVE.binance || {})[a.symbol] : null;
+  if (g && b) return (b.t || 0) >= (g.t || 0) ? b : g;
+  return b || g || null;
+};
 const WSP = {};  // precio al segundo desde Binance (activo abierto y lista de seguimiento)
 const curPrice = a => { const w = WSP[a.clase + '|' + a.symbol]; if (w && Date.now() - w.t < 30000) return w.p; const l = lv(a); return l && l.p != null ? l.p : a.price; };
 // RSI(14) en directo: estado de Wilder al cierre de la última vela terminada (rw = [subida media, bajada media, cierre]) + precio actual.
@@ -496,18 +504,22 @@ async function pollLive() {
   const want = new Set([S.asset, ...WL, ...POS.map(x => x.k)].filter(Boolean));
   const vis = D.assets.filter(a => a.live && (!a.ext || want.has(a.clase + '|' + a.symbol) || (S.tab === 'market' && S.top === '1000' && a.rank <= 300)));
   const c = [...new Set(vis.filter(a => a.clase === 'cripto').map(a => a.live))];
+  const bn = [...new Set(vis.filter(onBinance).map(a => a.symbol))];
   const stk = vis.filter(a => a.clase === 'acciones');
   // Prioridad: el activo abierto, tu lista y tus posiciones van en su propia petición pequeña (rápida, cada 30 s).
   const prio = [...new Set(stk.filter(a => want.has(a.clase + '|' + a.symbol)).map(a => a.live))].concat(S.tab === 'pre' ? ['SPY', 'QQQ', 'DIA', 'IWM'] : []);
   const rest = [...new Set(stk.map(a => a.live))].filter(x => !prio.includes(x));
-  const get = q => fetch('/api/precios?' + q, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
-  const calls = [get(`c=${encodeURIComponent(c.join(','))}&s=${encodeURIComponent(prio.join(','))}`)];
+  const get = q => fetch('/api/precios?' + q, {cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const calls = [get(`c=${encodeURIComponent(c.join(','))}&b=${encodeURIComponent(bn.join(','))}&s=${encodeURIComponent(prio.join(','))}`)];
   // El resto de acciones, en grupos de 25 y cada 60 s: una fuente lenta ya no bloquea las demás.
   if (POLLN++ % 2 === 0) for (let k = 0; k < rest.length; k += 25) calls.push(get(`f=0&s=${encodeURIComponent(rest.slice(k, k + 25).join(','))}`));
   const res = await Promise.all(calls), main = res[0];
   if (main && main.t) {
     const acc = Object.assign({}, LIVE && LIVE.acciones, ...res.slice(1).map(x => (x && x.acciones) || {}), main.acciones || {});
-    LIVE = {...main, acciones: acc, cripto: main.cripto || (LIVE && LIVE.cripto) || {}, futuros: (main.futuros && main.futuros.length) ? main.futuros : (LIVE && LIVE.futuros) || []};
+    // Lo que no llega en esta vuelta conserva el último valor: nunca se vacía un precio por un fallo puntual.
+    LIVE = {...main, acciones: acc, cripto: Object.assign({}, LIVE && LIVE.cripto, main.cripto || {}),
+      binance: Object.assign({}, LIVE && LIVE.binance, main.binance || {}),
+      futuros: (main.futuros && main.futuros.length) ? main.futuros : (LIVE && LIVE.futuros) || []};
     LIVE_ERR = 0;
   } else if (LIVE) LIVE_ERR = 1;
   patchLive();

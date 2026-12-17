@@ -22,6 +22,21 @@ async function crypto(ids) {
   return out;
 }
 
+// Binance: precio y variación 24 h de muchas monedas en una sola petición. Respaldo de CoinGecko,
+// que sin clave limita mucho las peticiones desde servidores compartidos.
+async function binance(syms) {
+  if (!syms.length) return {};
+  const pairs = JSON.stringify(syms.map(x => x + 'USDT'));
+  const r = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI&symbols=' + encodeURIComponent(pairs), {signal: AbortSignal.timeout(4000)});
+  if (!r.ok) throw new Error('Binance ' + r.status);
+  const out = {};
+  for (const x of await r.json()) {
+    const p = +x.lastPrice, o = +x.openPrice;
+    if (p > 0) out[x.symbol.replace(/USDT$/, '')] = {p, ch: o > 0 ? p / o - 1 : null, t: +x.closeTime || Date.now()};
+  }
+  return out;
+}
+
 function session(meta, nowS) {
   const p = meta.currentTradingPeriod || {};
   const inP = x => x && nowS >= x.start && nowS < x.end;
@@ -86,15 +101,17 @@ export default async (req) => {
   const u = new URL(req.url);
   const ids = clean(u.searchParams.get('c'), 260, /^[a-z0-9-]{1,80}$/);
   const syms = clean(u.searchParams.get('s'), 160, /^[A-Z0-9.^=-]{1,15}$/);
+  const bsyms = clean(u.searchParams.get('b'), 200, /^[A-Z0-9]{1,15}$/);
   const sOut = {}, fOut = {};
-  const [c] = await Promise.all([
+  const [c, b] = await Promise.all([
     deadline(crypto(ids).catch(() => null), 7000, null),
+    deadline(binance(bsyms).catch(() => null), 6000, null),
     deadline(pool(syms, 10, stock, sOut), 8000, null),
     u.searchParams.get('f') === '0' ? null : deadline(pool(FUT.map(x => x[0]), 4, yahoo, fOut), 8000, null),
   ]);
   const s = sOut, f = fOut;
   const fut = FUT.filter(([k]) => f[k]).map(([k, name]) => ({k, name, ...f[k]}));
-  const body = {t: Date.now(), cripto: c, acciones: s, futuros: fut,
+  const body = {t: Date.now(), cripto: c, binance: b, acciones: s, futuros: fut,
     estado: Object.values(s)[0]?.st || fut[0]?.st || null};
   return new Response(JSON.stringify(body), {headers: {
     'content-type': 'application/json; charset=utf-8',
