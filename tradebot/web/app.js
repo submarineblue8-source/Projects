@@ -1219,7 +1219,14 @@ function vDrawer() {
 
 /* ---------- alertas por Telegram ---------- */
 let BOT;
-async function loadBot() { BOT = 'loading'; BOT = await fetch(VIVO + 'bot.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null); render(); }
+// Si bot.json no llega (p. ej. mientras se reinicia la actualización), se usa el último conocido y, si no, el bot oficial.
+const BOT_FALLBACK = 'Radartikbot';
+async function loadBot() {
+  BOT = 'loading';
+  let b = await fetch(VIVO + 'bot.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  try { if (b && b.username) localStorage.setItem('qg-bot', b.username); else b = {username: localStorage.getItem('qg-bot') || BOT_FALLBACK}; } catch (e) { b = b && b.username ? b : {username: BOT_FALLBACK}; }
+  BOT = b; render();
+}
 const ALT = [['pb', 'El precio baja de…', 'p'], ['pa', 'El precio sube de…', 'p'], ['rb', 'El RSI diario baja de…', 'r'], ['ra', 'El RSI diario sube de…', 'r'],
   ['so', 'Llega a un soporte', ''], ['re', 'Llega a una resistencia', ''], ['dv', 'Aparece una divergencia alcista', ''], ['db', 'Aparece una divergencia bajista', ''], ['se', 'Aparece una señal con ventaja estadística', '']];
 function alertForm(a) {
@@ -1231,7 +1238,7 @@ function alertForm(a) {
   <label class="sm">${esc(a.symbol)}<select name="t">${ALT.map(([k, n]) => `<option value="${k}"${k === t ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   ${kind ? `<label class="sm">${kind === 'p' ? 'Precio' : 'RSI'}<input name="v" inputmode="decimal" value="${String(def).replace('.', LANG === 'en' ? '.' : ',')}" required></label>` : ''}
   <button class="chip" type="submit" aria-pressed="true">Crear alerta en Telegram</button>
-  <p class="xs muted">Se abre Telegram con el bot @${esc(BOT.username)}: pulsa <b>Iniciar</b> y la alerta queda creada. Se comprueba cada 15 minutos y te avisa una vez cada vez que se cumple. En el chat puedes ver y borrar tus alertas con /alertas.</p></form>`;
+  <p class="xs muted">Telegram opens with our bot @${esc(BOT.username)}: tap <b>Start</b> and you'll get a “✅ Alert created” message. Price alerts are checked every 2 minutes, indicators every 15, and you're notified once each time it triggers. In the chat, /alerts lists them and /delete removes one.</p></form>`;
 }
 /* ---------- de un vistazo: lo que un trader mira primero ---------- */
 function glanceCard(a) {
@@ -1486,7 +1493,8 @@ document.addEventListener('submit', e => {
     let v = String(f.get('v') || '').trim().replace(/\s/g, '');
     if (v) { v = LANG === 'en' ? v.replace(/,/g, '') : v.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!(+v > 0)) return; v = String(+v).replace('.', 'p'); }
     const code = `${c === 'cripto' ? 'c' : 's'}_${sym.replace(/[^A-Za-z0-9-]/g, '-')}__${t}${v ? '_' + v : ''}`;
-    window.open(`https://t.me/${BOT.username}?start=${code}`, '_blank');
+    const url = `https://t.me/${BOT.username}?start=${code}`, w = window.open(url, '_blank');
+    if (!w) location.href = url;  // si el navegador bloquea la ventana nueva, abrimos Telegram en esta
     return;
   }
   if (e.target.id !== 'posf') return;
@@ -1510,7 +1518,9 @@ document.addEventListener('click', e => {
   const wlb = e.target.closest('[data-wl]'); if (wlb) { e.preventDefault(); return toggleWL(wlb.dataset.wl); }
   const nb = e.target.closest('[data-news]'); if (nb) { e.preventDefault(); return loadNews(nb.dataset.news); }
   const dp = e.target.closest('[data-delpos]'); if (dp) { e.preventDefault(); POS.splice(+dp.dataset.delpos, 1); save('radar-pos', POS); return render(); }
-  if (e.target.closest('[data-bell]')) { e.preventDefault(); S.alertOpen = !S.alertOpen; return render(); }
+  if (e.target.closest('[data-bell]')) { e.preventDefault(); S.alertOpen = !S.alertOpen; render();
+    if (S.alertOpen) setTimeout(() => { const f = document.getElementById('alertf') || document.querySelector('.panel .card'); if (f) { f.scrollIntoView({behavior: 'smooth', block: 'center'}); const s = f.querySelector('select'); if (s) s.focus({preventScroll: true}); } }, 60);
+    return; }
   if (e.target.closest('[data-welcome]')) { try { localStorage.setItem('qg-welcome', '1'); } catch (x) {} return render(); }
   if (e.target.closest('[data-more]')) { S.mlim = (S.mlim || 250) + 250; return render(); }
   const tb = e.target.closest('[data-top]'); if (tb && tb.dataset.top === '1000' && !canF('top1000')) return window.RadarCuenta.upsell('top1000');
