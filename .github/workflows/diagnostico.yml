@@ -37,6 +37,18 @@ jobs:
           cache: pip
           cache-dependency-path: tradebot/requirements.txt
       - run: pip install -r requirements.txt
+      - name: Telegram (solo comprueba; nunca imprime el token)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python -c "
+          import os, requests
+          t = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
+          print('TELEGRAM token presente:', bool(t), 'longitud', len(t))
+          if t:
+              r = requests.get(f'https://api.telegram.org/bot{t}/getMe', timeout=20).json()
+              print('TELEGRAM getMe ok:', r.get('ok'), (r.get('result') or {}).get('username'), r.get('description', ''))
+          "
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
