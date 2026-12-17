@@ -11,8 +11,8 @@ const NQ = {'user-agent': UA, accept: 'application/json, text/plain, */*', origi
 const LIMIT = {'15m': 1000, '1h': 1500, '1d': 1830, '1w': 270, '1M': 72};
 const num = x => x == null ? NaN : +String(x).replace(/[$,]/g, '');
 
-async function j(url, opt = {}) {
-  const r = await fetch(url, {headers: {'user-agent': UA, accept: 'application/json'}, ...opt});
+async function j(url, opt = {}, ms = 8000) {
+  const r = await fetch(url, {headers: {'user-agent': UA, accept: 'application/json'}, signal: AbortSignal.timeout(ms), ...opt});
   if (!r.ok) throw new Error(url.split('?')[0] + ' ' + r.status);
   return r.json();
 }
@@ -48,16 +48,16 @@ async function coinbase(sym, tf, n) {
   return tf === '1w' || tf === '1M' ? aggregate(out, tf) : out;
 }
 
-async function nasdaqDaily(sym) {
+async function nasdaqDaily(sym, noYahoo = false) {
   const to = new Date(), from = new Date(Date.now() - 5.05 * 365 * 864e5);
-  const js = await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/historical?assetclass=stocks&fromdate=${from.toISOString().slice(0, 10)}&todate=${to.toISOString().slice(0, 10)}&limit=9999`, {headers: NQ});
+  const js = await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/historical?assetclass=stocks&fromdate=${from.toISOString().slice(0, 10)}&todate=${to.toISOString().slice(0, 10)}&limit=9999`, {headers: NQ}, 17000);
   const rows = js?.data?.tradesTable?.rows || [];
   if (!rows.length) throw new Error('Nasdaq sin datos');
   const bars = rows.map(r => { const [m, d, y] = r.date.split('/'); return [Date.UTC(+y, +m - 1, +d), num(r.open), num(r.high), num(r.low), num(r.close), num(r.volume)]; })
     .filter(b => b.slice(1, 5).every(x => x > 0)).sort((a, b) => a[0] - b[0]);
   // el historial de Nasdaq va unos días por detrás: los días que faltan (y la vela de hoy, con su apertura,
   // máximo y mínimo reales) se completan con el diario reciente de Yahoo; si no, con el último precio de Nasdaq
-  try {
+  if (!noYahoo) try {
     let js;
     for (const host of ['query1', 'query2']) {
       try { js = await j(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=1mo`); break; } catch (e) { /* siguiente */ }
@@ -72,7 +72,7 @@ async function nasdaqDaily(sym) {
     }
   } catch (e) { /* sin Yahoo */ }
   try {
-    const q = (await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=stocks`, {headers: NQ}))?.data || {};
+    const q = (await j(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=stocks`, {headers: NQ}, 4000))?.data || {};
     for (const x of [q.secondaryData, q.primaryData]) {
       const m = String(x?.lastTradeTimestamp || '').match(/([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/);
       if (!m || /after|pre/i.test(x.lastTradeTimestamp)) continue;
@@ -81,6 +81,25 @@ async function nasdaqDaily(sym) {
       break;
     }
   } catch (e) { /* sin último cierre */ }
+  return bars;
+}
+
+// Diario, semanal y mensual de acciones: Yahoo responde en ~1 s; el historial de Nasdaq tarda 20–30 s
+// (y a veces más de los 30 s que permite Netlify), así que solo se usa si Yahoo falla.
+async function yahooDaily(sym, tf, n) {
+  const iv = tf === '1w' ? '1wk' : tf === '1M' ? '1mo' : '1d';
+  const range = n ? (tf === '1d' ? '5d' : tf === '1w' ? '1mo' : '6mo') : tf === '1M' ? 'max' : tf === '1w' ? '10y' : '5y';
+  let js, err;
+  for (const host of ['query1', 'query2']) {
+    try { js = await j(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=${iv}&range=${range}`, {}, 4000); break; } catch (e) { err = e; }
+  }
+  const r = js?.chart?.result?.[0], q = r?.indicators?.quote?.[0];
+  if (!r || !q || !r.timestamp) throw err || new Error('Yahoo sin datos');
+  const off = (r.meta?.gmtoffset || 0) * 1000;
+  const day = t => { const d = new Date(t * 1000 + off); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+  const bars = dedupe(r.timestamp.map((t, i) => [day(t), q.open[i], q.high[i], q.low[i], q.close[i], q.volume[i] || 0])
+    .filter(b => b.slice(1, 5).every(x => x > 0)));
+  if (bars.length < (n ? 1 : 20)) throw new Error('Yahoo sin datos');
   return bars;
 }
 
@@ -201,8 +220,11 @@ export default async (req) => {
       bars = await yahooIntraday(s, tf); src = 'Yahoo';
       if (n) bars = bars.slice(-n);
     } else {
-      bars = await nasdaqDaily(s); src = 'Nasdaq';
-      if (tf !== '1d') bars = aggregate(bars, tf);
+      try { bars = await yahooDaily(s, tf, n); src = 'Yahoo'; }
+      catch (e) {
+        bars = await nasdaqDaily(s, true); src = 'Nasdaq';
+        if (tf !== '1d') bars = aggregate(bars, tf);
+      }
       if (n) bars = bars.slice(-n);
     }
   } catch (e) {
