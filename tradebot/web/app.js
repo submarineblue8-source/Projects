@@ -434,7 +434,35 @@ function sentCard() {
 let LIVE = null, LIVE_ERR = 0;
 const lvKey = a => a.clase + '|' + a.symbol;
 const lv = a => !LIVE || !a.live ? null : (a.clase === 'cripto' ? (LIVE.cripto || {})[a.live] : (LIVE.acciones || {})[a.live]) || null;
-const curPrice = a => { const l = lv(a); return l && l.p != null ? l.p : a.price; };
+const WSP = {};  // precio al segundo desde Binance (activo abierto y lista de seguimiento)
+const curPrice = a => { const w = WSP[a.clase + '|' + a.symbol]; if (w && Date.now() - w.t < 30000) return w.p; const l = lv(a); return l && l.p != null ? l.p : a.price; };
+// RSI(14) en directo: estado de Wilder al cierre de la última vela terminada (rw = [subida media, bajada media, cierre]) + precio actual.
+function liveRsi(x, live) {
+  if (!x) return null;
+  const base = x.ind && x.ind.rsi14 != null ? x.ind.rsi14 : x.rsi;
+  const rw = x.rw, p = curPrice(live || x);
+  if (!rw || rw[0] == null || rw[1] == null || rw[2] == null || p == null) return base;
+  const ch = p - rw[2], ag = (rw[0] * 13 + Math.max(ch, 0)) / 14, al = (rw[1] * 13 + Math.max(-ch, 0)) / 14;
+  return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+}
+const lr = (x, itv, live) => { const v = liveRsi(x, live); return `<span data-lr="${esc(x.clase + '|' + x.symbol + '|' + itv)}">${v == null ? '–' : Math.round(v)}</span>`; };
+let WS = null, WSK = '', WST = 0;
+function wsSync() {
+  if (!D || document.hidden) { if (WS) { WS.close(); WS = null; WSK = ''; } return; }
+  const keys = [...new Set([S.asset, ...WL].filter(Boolean))].map(k => assetIn(D, ...k.split('|')) || assetIn(CACHE['1d'], ...k.split('|')))
+    .filter(a => a && a.clase === 'cripto' && /Binance/.test(a.fuente || '')).slice(0, 40);
+  const want = keys.map(a => a.symbol.toLowerCase() + 'usdt@miniTicker').sort().join('/');
+  if (want === WSK) return;
+  if (WS) { WS.onclose = null; WS.close(); WS = null; }
+  WSK = want; if (!want) return;
+  try {
+    const map = Object.fromEntries(keys.map(a => [a.symbol.toUpperCase() + 'USDT', 'cripto|' + a.symbol]));
+    WS = new WebSocket('wss://data-stream.binance.vision/stream?streams=' + want);
+    WS.onmessage = ev => { try { const m = JSON.parse(ev.data).data; const k = map[m.s]; if (k) { WSP[k] = {p: +m.c, t: Date.now()}; if (Date.now() - WST > 1000) { WST = Date.now(); patchLive(); } } } catch (e) {} };
+    WS.onclose = () => { WS = null; const k = WSK; WSK = ''; setTimeout(() => { if (!WSK && k) wsSync(); }, 5000); };
+  } catch (e) { WS = null; }
+}
+document.addEventListener('visibilitychange', () => wsSync());
 const ST = {abierto: 'en directo', pre: 'preapertura', post: 'after-hours', cerrado: 'mercado cerrado'};
 const lp = a => `<span data-lp="${esc(lvKey(a))}">${price(curPrice(a))}</span>`;
 function lcTxt(a, long) {
@@ -458,6 +486,8 @@ function patchLive() {
   if (!document.querySelectorAll) return;
   const byKey = new Map(D.assets.map(a => [lvKey(a), a]));
   document.querySelectorAll('[data-lp]').forEach(n => { const a = byKey.get(n.dataset.lp); if (a) n.textContent = price(curPrice(a)); });
+  document.querySelectorAll('[data-wsb]').forEach(n => { const w = WSP[n.dataset.wsb]; n.hidden = !(w && Date.now() - w.t < 15000); });
+  document.querySelectorAll('[data-lr]').forEach(n => { const [c, s, itv] = n.dataset.lr.split('|'), x = assetIn(itv === '1h' ? CACHE['1h'] : (CACHE['1d'] || D), c, s), v = liveRsi(x, byKey.get(c + '|' + s)); if (v != null) n.textContent = Math.round(v); });
   document.querySelectorAll('[data-lc]').forEach(n => { const a = byKey.get(n.dataset.lc); if (!a) return; const x = lcTxt(a, n.dataset.long === '1'); n.textContent = x.t; n.className = x.c; });
 }
 async function pollLive() {
@@ -1127,7 +1157,7 @@ function welcome() {
 function vMarket() {
   const q = S.q.trim().toLowerCase();
   const SC = {
-    rsiLow: a => a.rsi != null && a.rsi < 30, rsiHigh: a => a.rsi != null && a.rsi > 70,
+    rsiLow: a => { const r = liveRsi(a); return r != null && r < 30; }, rsiHigh: a => { const r = liveRsi(a); return r != null && r > 70; },
     atS: a => { const n = nearLv(a); return n && n.atS; }, atR: a => { const n = nearLv(a); return n && n.atR; },
     divU: a => DIVTF.bull.some(([lab, itv, ids]) => { const X = assetIn(CACHE[itv], a.clase, a.symbol); return X && ids.some(id => X.signals.includes(id)); }),
     hi52: a => a.ind && a.ind.hi_52 && curPrice(a) >= a.ind.hi_52 * .97, vol: a => a.ind && a.ind.vol_z > 2,
@@ -1200,11 +1230,11 @@ function vDrawer() {
   return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}">
   <div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name !== a.symbol ? a.name + ' · ' : '')}${CLS[c]} · ${esc(a.date)}</div><div class="xs muted mono" style="margin-top:2px">Nº ${a.rank} de ${D.assets.filter(x => x.clase === c).length} por capitalización${a.cap ? ' (' + fcap(a.cap) + ')' : ''}</div></div><div class="row" style="gap:8px"><button class="icon bell${S.alertOpen ? ' on' : ''}" data-bell aria-label="Crear alerta" title="Crear alerta">🔔</button><button class="icon star${inWL(c + '|' + s) ? ' on' : ''}" data-wl="${esc(c + '|' + s)}" aria-label="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}" title="${inWL(c + '|' + s) ? 'Quitar de tu lista' : 'Añadir a tu lista'}">${inWL(c + '|' + s) ? '★' : '☆'}</button><button class="icon" data-close aria-label="Cerrar">${I.x}</button></div></div>
   ${(() => { const e = earnOf(s); return e && c === 'acciones' ? `<div class="warnbox">📅 <b>Presenta resultados el ${fday(e.fecha)}</b>${e.cuando ? (e.cuando === 'antes' ? ', antes de la apertura' : ', tras el cierre') : ''}${e.eps ? ` · BPA previsto ${esc(e.eps)}` : ''}${ivOf(s) ? ` · las opciones descuentan ±${pct(ivOf(s).mov, false, 1)} hasta el ${fday(ivOf(s).vence)}` : ''}. El precio puede abrir con un hueco grande.</div>` : ''; })()}
-  <div><div class="big">${lp(a)}</div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
+  <div><div class="big">${lp(a)}<span class="wsb" data-wsb="${esc(lvKey(a))}" hidden>● live</span></div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
   ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : (S.alertOpen ? alertForm(a) : '') + glanceCard(a) + hzCard(c, s) + verdictCard(a) + planCard(a)}
   ${chartShell(c, s, a)}
   <details class="sect"><summary><b>Tendencia e indicadores</b><span class="chev">›</span></summary><div class="sectb">
-  <div class="kv"><div><span>RSI (14)</span><b>${a.rsi == null ? '–' : Math.round(a.rsi)}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
+  <div class="kv"><div><span>RSI (14)</span><b>${lr(a, '1d')}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
   ${trendCard(a.trend, a.bad ? null : verdict(a))}
   <div style="display:flex;flex-direction:column;gap:10px"><h2>Indicadores clave</h2><p class="sm muted">Dónde está cada indicador ahora mismo y qué significa.</p><div class="meters">${keyMeters(a)}</div></div>
   </div></details>
@@ -1247,7 +1277,8 @@ function glanceCard(a) {
   const i = a1.ind || {}, p = curPrice(a1) || i.close;
   const cell = (lab, val, sub, tone) => `<div class="gl ${tone || ''}"><span class="xs muted">${lab}</span><b class="num">${val}</b>${sub ? `<span class="xs">${sub}</span>` : ''}</div>`;
   const rsiS = v => v == null ? ['–', '', ''] : v < 30 ? [Math.round(v), 'sobreventa', 'up'] : v > 70 ? [Math.round(v), 'sobrecompra', 'dn'] : [Math.round(v), v < 45 ? 'débil' : v > 55 ? 'fuerte' : 'neutral', ''];
-  const r1 = rsiS(i.rsi14), rh = rsiS(ah && ah.ind ? ah.ind.rsi14 : null);
+  const r1 = rsiS(liveRsi(a1, a)), rh = rsiS(ah ? liveRsi(ah, a) : null);
+  const lrs = (itv, v) => v === '–' ? v : `<span data-lr="${esc(a.clase + '|' + a.symbol + '|' + itv)}">${v}</span>`;
   const macdUp = i.macd != null && i.macd_sig != null ? i.macd > i.macd_sig : null;
   const adx = i.adx, adxS = adx == null ? '' : adx < 20 ? 'sin tendencia' : `${adx < 25 ? 'tendencia débil' : 'tendencia fuerte'} ${i.pdi > i.mdi ? '↑' : '↓'}`;
   const d200 = i.sma200 ? p / i.sma200 - 1 : null, d50 = i.sma50 ? p / i.sma50 - 1 : null, dHi = i.hi_52 ? p / i.hi_52 - 1 : null;
@@ -1256,7 +1287,7 @@ function glanceCard(a) {
   const divs = side => DIVTF[side].filter(([lab, itv, ids]) => { const X = itv === '1h' ? ah : a1; return X && ids.some(id => (X.signals || []).includes(id)); }).map(t => t[0]);
   const dU = divs('bull'), dD = divs('bear'), e = a1.clase === 'acciones' ? earnOf(a1.symbol) : null, iv = ivOf(a1.symbol);
   return `<div class="card" style="gap:10px"><div class="row between"><b>De un vistazo</b><span class="xs muted">indicadores clave</span></div><div class="glg">
-  ${cell('RSI 14 · diario', r1[0], r1[1], r1[2])}${cell('RSI 14 · 1 hora', rh[0], rh[1], rh[2])}
+  ${cell('RSI 14 · diario', lrs('1d', r1[0]), r1[1], r1[2])}${cell('RSI 14 · 1 hora', lrs('1h', rh[0]), rh[1], rh[2])}
   ${cell('MACD', macdUp == null ? '–' : macdUp ? '↑' : '↓', macdUp == null ? '' : macdUp ? 'sobre su señal' : 'bajo su señal', macdUp == null ? '' : macdUp ? 'up' : 'dn')}
   ${cell('ADX', adx == null ? '–' : Math.round(adx), adxS, adx >= 25 ? (i.pdi > i.mdi ? 'up' : 'dn') : '')}
   ${cell('Media de 50', pct(d50, true, 1), d50 == null ? '' : d50 >= 0 ? 'por encima' : 'por debajo', d50 == null ? '' : d50 >= 0 ? 'up' : 'dn')}
@@ -1483,6 +1514,7 @@ function render() {
   document.body.style.overflow = S.asset ? 'hidden' : '';
   const g = new Date(D.meta.generated);
   $('#stamp').textContent = `Actualizado el ${g.toLocaleString(LOC(), {dateStyle: 'long', timeStyle: 'short'})} · velas ${D.meta.interval === '1h' ? 'de 1 hora' : 'diarias'} · validación con el ${Math.round(D.meta.oos * 100)} % final del historial · costes incluidos` + (D.meta.vivo ? ` · indicadores y señales recalculados cada 15 minutos` + (typeof D.meta.vivo === 'string' ? `; reglas validadas el ${new Date(D.meta.vivo).toLocaleString(LOC(), {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'})}` : '') : '');
+  try { wsSync(); } catch (e) {}
 }
 
 document.addEventListener('change', e => { if (e.target.closest('#alertf') && e.target.name === 't') { S.alType = e.target.value; render(); } });

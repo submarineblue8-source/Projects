@@ -58,6 +58,25 @@ IND = ["close", "rsi2", "rsi14", "sma50", "sma200", "ema20", "ema50", "ema200", 
        "atr_pct", "atr_pct_rank", "ret5", "ret20", "gap", "move_atr", "obv", "obv_ma", "fng", "vix", "breadth"]
 
 
+def _rsi_state(d, interval):
+    """Estado de Wilder del RSI(14) al cierre de la última vela TERMINADA: [media de subidas, media de bajadas, cierre].
+    Con esto la web recalcula el RSI en directo con cada precio nuevo, sin pedir nada al servidor."""
+    try:
+        import pandas as pd
+        c = d["close"].astype(float)
+        if len(c) < 30:
+            return None
+        bar = pd.Timedelta(days=1) if interval == "1d" else pd.Timedelta(hours=1)
+        now = pd.Timestamp.now(tz=d.index.tz) if d.index.tz is not None else pd.Timestamp.utcnow().tz_localize(None)
+        k = -2 if d.index[-1] + bar > now else -1  # la última vela aún no ha cerrado
+        delta = c.diff()
+        up = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
+        dn = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+        return [_sig(up.iloc[k]), _sig(dn.iloc[k]), _sig(c.iloc[k])]
+    except Exception:
+        return None
+
+
 def _sig(x):
     try:
         x = float(x)
@@ -191,6 +210,7 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=Fa
                 "price": _sig(last.close), **({"r1": None, "r5": None, "r20": None} if d.attrs.get("bad") else
                                                {"r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20)}),
                 "rsi": _f(last.rsi14, 1),
+                "rw": _rsi_state(d, interval),
                 "vs200": _f(last.close / last.sma200 - 1) if last.sma200 and not math.isnan(last.sma200) else None,
                 "bad": bool(d.attrs.get("bad", False)),
                 "nearHi": _f(last.near_hi), "atr": _f(last.atr_pct), "signals": sigs, "spark": _spark(d["close"]),
