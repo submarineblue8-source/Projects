@@ -496,6 +496,7 @@ window.EN = {
 "Ver {n} más de {n}": "Show {n0} more of {n1}",
 "Tamaño de la lista": "List size",
 "Planes": "Plans",
+"Planes y precios": "Plans and pricing",
 "Actualizado el {n} de {m} de {n} a las {n}:{n}": "Updated {m} {n0}, {n1} at {n2}:{n3}",
 "velas diarias": "daily candles",
 "velas de {n} hora": "{n0}-hour candles",
