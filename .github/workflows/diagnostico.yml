@@ -48,6 +48,10 @@ jobs:
           if t:
               r = requests.get(f'https://api.telegram.org/bot{t}/getMe', timeout=20).json()
               print('TELEGRAM getMe ok:', r.get('ok'), (r.get('result') or {}).get('username'), r.get('description', ''))
+              w = requests.get(f'https://api.telegram.org/bot{t}/getWebhookInfo', timeout=20).json().get('result') or {}
+              print('TELEGRAM webhook:', bool(w.get('url')), 'pendientes', w.get('pending_update_count'), w.get('last_error_message'))
+              u = requests.get(f'https://api.telegram.org/bot{t}/getUpdates', params={'timeout': 0}, timeout=20).json()
+              print('TELEGRAM getUpdates ok:', u.get('ok'), 'n', len(u.get('result') or []), u.get('description', ''), [x.get('update_id') for x in (u.get('result') or [])][:5])
           "
       - uses: actions/setup-node@v4
         with:
