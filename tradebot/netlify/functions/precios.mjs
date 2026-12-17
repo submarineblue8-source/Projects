@@ -15,7 +15,7 @@ async function crypto(ids) {
   if (!ids.length) return {};
   const key = (globalThis.Netlify?.env?.get?.('COINGECKO_API_KEY')) || process.env.COINGECKO_API_KEY || '';
   const url = 'https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true&precision=full&ids=' + encodeURIComponent(ids.join(','));
-  const r = await fetch(url, {headers: {accept: 'application/json', ...(key ? {'x-cg-demo-api-key': key} : {})}});
+  const r = await fetch(url, {headers: {accept: 'application/json', ...(key ? {'x-cg-demo-api-key': key} : {})}, signal: AbortSignal.timeout(5000)});
   if (!r.ok) throw new Error('CoinGecko ' + r.status);
   const js = await r.json(), out = {};
   for (const [id, v] of Object.entries(js)) if (v && v.usd != null) out[id] = {p: v.usd, ch: v.usd_24h_change != null ? v.usd_24h_change / 100 : null, t: (v.last_updated_at || 0) * 1000};
@@ -32,7 +32,7 @@ async function yahoo(sym) {
   const path = `/v8/finance/chart/${encodeURIComponent(sym)}?interval=1m&range=1d&includePrePost=true`;
   let r;
   for (const host of ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']) {
-    r = await fetch(host + path, {headers: {'user-agent': UA, accept: 'application/json'}});
+    r = await fetch(host + path, {headers: {'user-agent': UA, accept: 'application/json'}, signal: AbortSignal.timeout(2500)});
     if (r.ok) break;
   }
   if (!r.ok) throw new Error('Yahoo ' + r.status);
@@ -52,7 +52,7 @@ const NQ = {'user-agent': UA, accept: 'application/json, text/plain, */*', origi
 const num = x => x == null ? null : +String(x).replace(/[$,%+]/g, '').trim();
 const ST = s => { s = (s || '').toLowerCase(); return s.includes('pre') ? 'pre' : s.includes('after') ? 'post' : s.includes('open') && !s.includes('closed') ? 'abierto' : 'cerrado'; };
 async function nasdaq(sym) {
-  const r = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=${['SPY', 'QQQ', 'DIA', 'IWM'].includes(sym) ? 'etf' : 'stocks'}`, {headers: NQ});
+  const r = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(sym.replace('-', '.'))}/info?assetclass=${['SPY', 'QQQ', 'DIA', 'IWM'].includes(sym) ? 'etf' : 'stocks'}`, {headers: NQ, signal: AbortSignal.timeout(3000)});
   if (!r.ok) throw new Error('Nasdaq ' + r.status);
   const d = (await r.json())?.data;
   const p1 = d?.primaryData, p2 = d?.secondaryData;
@@ -65,10 +65,13 @@ async function nasdaq(sym) {
   return {p: last, reg: regClose, prev: prevClose, ch: prevClose ? last / prevClose - 1 : null, chReg: prevClose ? regClose / prevClose - 1 : null,
     ext: regClose ? last / regClose - 1 : 0, st, t: Date.now(), src: 'Nasdaq'};
 }
-const stock = sym => nasdaq(sym).catch(() => yahoo(sym).then(x => ({...x, src: 'Yahoo'})));
+// Nasdaq y Yahoo a la vez: gana el primero que responda (Nasdaq a veces se cuelga desde los servidores de Netlify).
+const stock = sym => Promise.any([nasdaq(sym), yahoo(sym).then(x => ({...x, src: 'Yahoo'}))]);
 
-async function pool(items, n, fn) {
-  const out = {};
+// Nunca dejamos que una fuente lenta tumbe toda la respuesta: a los 8 s se devuelve lo que haya.
+const deadline = (p, ms, fallback) => Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
+
+async function pool(items, n, fn, out = {}) {
   let k = 0;
   await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => {
     while (k < items.length) {
@@ -83,11 +86,13 @@ export default async (req) => {
   const u = new URL(req.url);
   const ids = clean(u.searchParams.get('c'), 260, /^[a-z0-9-]{1,80}$/);
   const syms = clean(u.searchParams.get('s'), 160, /^[A-Z0-9.^=-]{1,15}$/);
-  const [c, s, f] = await Promise.all([
-    crypto(ids).catch(() => null),
-    pool(syms, 10, stock),
-    pool(FUT.map(x => x[0]), 4, yahoo),
+  const sOut = {}, fOut = {};
+  const [c] = await Promise.all([
+    deadline(crypto(ids).catch(() => null), 7000, null),
+    deadline(pool(syms, 10, stock, sOut), 8000, null),
+    u.searchParams.get('f') === '0' ? null : deadline(pool(FUT.map(x => x[0]), 4, yahoo, fOut), 8000, null),
   ]);
+  const s = sOut, f = fOut;
   const fut = FUT.filter(([k]) => f[k]).map(([k, name]) => ({k, name, ...f[k]}));
   const body = {t: Date.now(), cripto: c, acciones: s, futuros: fut,
     estado: Object.values(s)[0]?.st || fut[0]?.st || null};
