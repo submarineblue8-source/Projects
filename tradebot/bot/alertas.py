@@ -427,24 +427,24 @@ def run():
 
 
 def listen(seconds):
-    """Entre dos actualizaciones, responde al momento: espera mensajes con long polling hasta agotar el tiempo.
-    Devuelve True si cambió algo (hay que publicar el estado)."""
+    """Entre dos actualizaciones, responde al momento: espera mensajes con long polling.
+    En cuanto cambia algo (mensaje atendido o aviso enviado) guarda y sale con True para que el
+    flujo publique el estado enseguida: así un reinicio del proceso no pierde alertas recién creadas."""
     end = time.time() + seconds
     if not TOKEN:
         time.sleep(max(0, seconds))
         return False
-    st, assets, n = load(), _assets(), 0
+    st, assets = load(), _assets()
     last_px = 0
     while (left := end - time.time()) > 3:
         got = handle_updates(st, assets, wait=int(min(25, left - 2)))
-        if got:
-            n += got
-            save(st)
+        sent = 0
         if time.time() - last_px > 120:  # alertas de precio con el precio en directo cada 2 minutos
             last_px = time.time()
-            if _live(st, assets) and check(st, assets, only=LIVE_T):
-                n += 1
-                save(st)
-    if n:
-        print(f"Alertas: {n} mensajes respondidos al momento", flush=True)
-    return n > 0
+            if _live(st, assets):
+                sent = check(st, assets, only=LIVE_T)
+        if got or sent:
+            save(st)
+            print(f"Alertas: {got} mensajes respondidos al momento, {sent} avisos", flush=True)
+            return True
+    return False

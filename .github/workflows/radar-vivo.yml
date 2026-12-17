@@ -77,7 +77,9 @@ jobs:
             espera=$(( 900 - $(date +%s) % 900 + 60 ))   # a los minutos :01, :16, :31 y :46
             echo "Siguiente actualización en $((espera / 60)) min (mientras, el bot de Telegram responde al momento)"
             [ $((SECONDS + espera)) -ge $((fin + 600)) ] && espera=$(( fin + 600 - SECONDS ))
-            rc=0; python main.py escuchar $espera || rc=$?
-            [ $rc -eq 10 ] && publicar
-            [ $rc -ne 0 ] && [ $rc -ne 10 ] && sleep 5
+            hasta=$((SECONDS + espera))
+            while [ $((hasta - SECONDS)) -gt 5 ]; do
+              rc=0; python main.py escuchar $((hasta - SECONDS)) || rc=$?
+              if [ $rc -eq 10 ]; then publicar; elif [ $rc -ne 0 ]; then sleep 5; else break; fi
+            done
           done
