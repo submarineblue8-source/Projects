@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 3 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 59 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -13,11 +13,11 @@ acciones: descargando velas de 1d…
   acciones: 100 revisados, 96 válidos · fuentes {'Nasdaq': 96}
 acciones: 100 activos · fuentes: {'Nasdaq': 100}
 cripto: descargando velas de 1d…
-  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'CoinGecko': 1, 'OKX': 1, 'Kraken': 2}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CC-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'OKX': 2, 'Kraken': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -26,12 +26,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 26, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2}
-$USTB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['USTB-USD']: No data found, symbol may be delisted
-  Sin datos válidos para USTB
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Gate': 1, 'Coinbase': 2, 'KuCoin': 2, 'HTX': 1}
 $PEARL-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -41,11 +36,11 @@ $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 39, 'CoinGecko': 1, 'OKX': 4, 'Kraken': 5, 'Gate': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
+  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 40, 'OKX': 5, 'Kraken': 6, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 2, 'HTX': 1}
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -60,7 +55,7 @@ $DRV-USD: No data found, symbol may be delisted
 1 Failed download:
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
-  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 50, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 4}
+  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 52, 'OKX': 5, 'Kraken': 8, 'Gate': 3, 'Coinbase': 3, 'KuCoin': 4, 'HTX': 1}
 $ADI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -70,53 +65,11 @@ $GRASS-USD: No data found, symbol may be delisted
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-  cripto: 100 revisados, 94 válidos · fuentes {'Binance': 63, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Yahoo (respaldo)': 3, 'Coinbase': 4, 'KuCoin': 5}
-cripto: 100 activos · fuentes: {'Binance': 66, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Yahoo (respaldo)': 4, 'Coinbase': 5, 'KuCoin': 5, 'MEXC': 1}
-Descargados 200 activos.
-Universo ampliado: 900 acciones y 837 cripto más
-Ampliado: 893 acciones y 602 cripto con datos · 2184 s
-  Sentimiento · miedo y codicia cripto: 3238 días, último 2026-12-17 = 8
-  Sentimiento · miedo y codicia acciones (CNN): 264 días, último 2026-12-17 = 25
-  Sentimiento · VIX: 9339 días, último 2026-12-16 = 24
-  Macro · FRED WALCL: no disponible (ReadTimeout)
-  Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
-  Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
-  Macro · treasury: DGS3MO, DGS6MO, DGS1, DGS2, DGS10, T10Y2Y, T10Y3M, DFII10, T5YIE
-  Macro · tga: WTREGEN
-  Macro · bls: CPIAUCSL, CPILFESL, UNRATE, PAYEMS, SAHMREALTIME
-  Macro · chicago_nfci: NFCI
-  Macro · cboe_vix: VIXCLS
-  Macro · ecb_dollar: no disponible (ReadTimeout)
-  Macro · spy: SP500
-$ZQH28.CBT: No data found, symbol may be delisted
+  cripto: 100 revisados, 95 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 9, 'Gate': 3, 'Coinbase': 4, 'KuCoin': 5, 'HTX': 1, 'Yahoo (respaldo)': 3}
+$UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
-['ZQH28.CBT']: No data found, symbol may be delisted
-  Macro: 22 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
-Ampliado: 1494 activos y 673 señales → ampliado.json
-Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-17.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 206 guardada (200 activos, 65 oportunidades) · 3606 predicciones al día
-¿Rentable? Sin evidencia · 91 operaciones en 25 fotos · media -1.97 % tras costes
-
-Reglas con ventaja validada: 6
-Señales activas hoy: 65
-   clase activo                                       senal        nota direccion  horizonte  prob_subida  prob_normal
-  cripto  APEPE                    RSI(14) por encima de 70    Validada   alcista          1     0.475264     0.469500
-acciones   SHEL            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.623140     0.551827
-acciones   SHEL                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-  cripto   BTSE                    RSI(14) por encima de 70    Validada   alcista          1     0.475264     0.469500
-  cripto  APEPE Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.482456     0.469500
-acciones    AXP                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-acciones   HSBC                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-acciones    TTE                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-acciones   MSFT           Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.607898     0.539959
-acciones    XOM            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.623140     0.551827
-acciones   MSFT                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-acciones    XOM                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-acciones     RY                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-acciones   NVDA           Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.607898     0.539959
-acciones   MUFG                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
-
-Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
-Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
+['UB-USD']: No data found, symbol may be delisted
+cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Gate': 3, 'Coinbase': 5, 'KuCoin': 6, 'HTX': 1, 'Yahoo (respaldo)': 3, 'MEXC': 1}
+Descargados 200 activos.
+Universo ampliado: 900 acciones y 824 cripto más
