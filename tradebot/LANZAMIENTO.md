@@ -9,6 +9,13 @@ Nada de esto es opcional. Revisar punto por punto antes de abrir al público o d
   - el panel de administración (Seguimiento, Rachas) debe leer los datos desde ese sitio privado y comprobar el rol en el servidor, no solo en el navegador.
 - [ ] Datos de pago (top 1000, corto plazo) servidos solo a usuarios Pro y Elite, comprobado en el servidor.
 
+- [ ] **Todo privado, incluido el código** (decisión del 17/12/2026: nada público en el lanzamiento).
+  - Repositorio privado. Ojo: en un repositorio privado GitHub Actions solo da 2.000 minutos gratis al mes y el bot en vivo
+    usa unos 43.000 (unos 300 $/mes). Solución prevista: un **runner propio** (servidor pequeño tipo Hetzner/DigitalOcean,
+    ~5 €/mes) registrado en GitHub como self-hosted runner: los flujos siguen igual y no gastan minutos de GitHub.
+  - Los datos en vivo dejan de leerse de raw.githubusercontent.com (no funciona con repositorio privado): la web los pide a
+    Supabase Storage o a una función de Netlify que comprueba la sesión y el plan.
+
 ## Claves que han pasado por el chat (renovar todas)
 - [ ] Supabase: crear una clave secreta nueva, ponerla en Netlify (`SUPABASE_SECRET_KEY`) y borrar la antigua.
 - [ ] Telegram: `/revoke` en BotFather y actualizar el secreto `TELEGRAM_BOT_TOKEN` en GitHub.
