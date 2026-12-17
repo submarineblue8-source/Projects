@@ -5,7 +5,7 @@ const VIVO = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/v
 const SOURCES = itv => [VIVO + FILE(itv), RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
 const CACHE = {};
 /* ---------- idioma (es / en) ---------- */
-let LANG = (() => { try { const v = localStorage.getItem('radar-lang'); if (v) return v; } catch (e) {} return /^es\b/i.test(navigator.language || 'es') ? 'es' : 'en'; })();
+let LANG = 'en';  // la web es solo en inglés (el texto fuente sigue en español y se traduce con i18n-en.js)
 const LOC = () => 'es-ES';  // la página se genera en español; el traductor convierte números y fechas
 // Traducción: el texto se escribe en español y, en inglés, cada texto visible se traduce con EN (i18n-en.js).
 // Las frases se reconocen aunque cambien los números, los símbolos o los nombres de los activos.
@@ -97,7 +97,7 @@ const trObs = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms 
 function setLang(l) {
   LANG = l; try { localStorage.setItem('radar-lang', l); } catch (e) {}
   document.documentElement.lang = l;
-  document.title = l === 'en' ? 'Radar · Market probabilities' : 'Radar · Probabilidades de mercado';
+  document.title = 'Quantignus · Market indicators';
   render();
   const lb = document.getElementById('lang'); if (lb) lb.textContent = l === 'en' ? 'ES' : 'EN';
   if (window.RadarCuenta) window.RadarCuenta.paint();
@@ -133,8 +133,8 @@ const H0 = decodeURIComponent(location.hash.slice(1));
 const S = {tab: (H0 && !H0.startsWith('a=') ? H0 : 'market'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', mh: '6 meses', grade: 'all', asset: H0.startsWith('a=') ? H0.slice(2) : null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
-const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
-const themeBtn = () => { $('#theme').innerHTML = dark() ? I.sun : I.moon; $('#theme').setAttribute('aria-label', dark() ? 'Modo día' : 'Modo noche'); };
+const dark = () => true;
+const themeBtn = () => { if (!$('#theme')) return; $('#theme').innerHTML = dark() ? I.sun : I.moon; $('#theme').setAttribute('aria-label', dark() ? 'Modo día' : 'Modo noche'); };
 
 // Top 1000: se carga después del top 100 (archivo aparte) y se une a la lista de velas diarias
 let EXT;
@@ -709,12 +709,12 @@ function capBanner() {
   if (!B || B.r20 == null || B.r20 > -0.25 || S.cls === 'acciones') return '';
   const R = (D.rules || []).filter(r => r.clase === 'cripto' && r.regla === 'btc_capitulacion' && r.win_OOS != null).sort((x, y) => y.h - x.h);
   const r = R.find(x => x.nef_ALL >= 8) || R[0];
-  return `<div class="card" style="gap:6px;border-color:var(--amber)"><b>👁 En observación: capitulación de BTC</b><p class="sm">BTC lleva ${pct(B.r20, true, 0)} en 20 ${S.itv === '1h' ? 'días' : 'días'}. En el pasado, tras caídas de más del 25 % de BTC, las criptos ${r ? `subieron el <b>${pct(r.win_OOS, false, 0)}</b> de las veces en ${HL('cripto', r.h)} (normal ${pct(r.base_win_OOS, false, 0)})` : 'tendieron a rebotar'}.</p><p class="xs muted">Solo ${r ? Math.round(r.nef_ALL) : 'unos pocos'} episodios independientes: no es suficiente para considerarlo una señal demostrada, así que no cuenta para el sesgo. Se muestra para que lo tengas en cuenta.</p></div>`;
+  return `<details class="card ctx" style="gap:6px;border-color:rgba(245,185,70,.45)"><summary><b>👁 Watching: BTC capitulation</b> <span class="sm muted">· tap for details</span></summary><p class="sm">BTC is ${pct(B.r20, true, 0)} over 20 days. In the past, after BTC fell more than 25 %, crypto ${r ? `rose <b>${pct(r.win_OOS, false, 0)}</b> of the time over ${tr(HL('cripto', r.h))} (normal ${pct(r.base_win_OOS, false, 0)})` : 'tended to rebound'}.</p><p class="xs muted">Only ${r ? Math.round(r.nef_ALL) : 'a few'} independent episodes: not enough to count as a proven signal, so it doesn't count toward the bias. Shown so you can keep it in mind.</p></details>`;
 }
 function btcBanner() {
   const B = D && D.meta && D.meta.btc;
   if (!B || !B.bajista || S.cls === 'acciones') return '';
-  return `<div class="warnbox">↓ <b>BTC en tendencia bajista</b>${B.r20 != null ? ` (${pct(B.r20, true, 0)} en 20 ${S.itv === '1h' ? 'días' : 'días'})` : ''}. En este régimen, las señales de rebote en cripto (sobreventa, caídas fuertes, miedo extremo) históricamente fallan más, así que no cuentan para el sesgo, y cualquier sesgo alcista se limita a ${S.itv === '1h' ? '4 horas' : '1 día'}.</div>`;
+  return `<div class="warnbox">↓ <b>BTC in a downtrend</b>${B.r20 != null ? ` (${pct(B.r20, true, 0)} over 20 days)` : ''}. In this regime, crypto rebound signals (oversold, sharp drops, extreme fear) have historically failed more often, so they don't count toward the bias, and any bullish bias is capped at ${S.itv === '1h' ? '4 hours' : '1 day'}.</div>`;
 }
 function sentLine() {
   const M = D && D.meta.sentimiento; const parts = [];
@@ -1108,6 +1108,16 @@ function vRank() {
       </div></div></button>`;
   }).join('')}</div><p class="sm muted">Cómo se calcula: cada señal activa que ha superado la validación y gana después de costes suma a favor del largo o del corto según lo que hizo el precio históricamente; pesan más las validadas y las de mayor rendimiento. Es una ordenación de probabilidades del pasado, no una recomendación.</p>`;
 }
+function welcome() {
+  let seen = false; try { seen = localStorage.getItem('qg-welcome') === '1'; } catch (e) {}
+  if (seen) return '';
+  return `<div class="welcome" role="note"><button class="x" data-welcome aria-label="Dismiss">×</button><b>Welcome to Quantignus</b>
+  <ol><li><b>Tap any asset</b> to see its indicators, support and resistance levels, and the signals active right now.</li>
+  <li><b>Arrows</b> show the bias over 1–7 days, 7–30 days and 1–6 months. Green ↑ bullish, red ↓ bearish, grey → no clear bias.</li>
+  <li><b>Signals</b> lists only patterns that worked better than chance in data the model never saw, after costs.</li>
+  <li><b>🔔</b> on any asset sends you a Telegram alert when something changes.</li></ol>
+  <span class="xs muted">Technical information, not investment advice.</span></div>`;
+}
 function vMarket() {
   const q = S.q.trim().toLowerCase();
   const SC = {
@@ -1123,7 +1133,7 @@ function vMarket() {
   const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
   const scn = [['all', 'Todos'], ['edge', 'Con señal con ventaja'], ['rsiLow', 'RSI < 30'], ['rsiHigh', 'RSI > 70'], ['atS', 'En soporte'], ['atR', 'En resistencia'], ['divU', '↑ Divergencia alcista'], ['hi52', 'Cerca de máximos'], ['vol', 'Volumen inusual'], ['earn', 'Resultados esta semana']];
-  return `<div class="head"><h1>Mercado</h1><p>Top 100 acciones y top 100 criptomonedas. Las flechas resumen cada activo en tres plazos: 1–7 días, 7–30 días y 1–6 meses.</p></div>
+  return `${welcome()}<div class="head"><h1>Market</h1><p>${top === '1000' ? 'The 1,000 largest US stocks and ~700 cryptocurrencies' : 'Top 100 stocks and top 100 cryptocurrencies'}. Tap any asset for its indicators, levels and signals. The three arrows summarise each asset over 1–7 days, 7–30 days and 1–6 months.</p></div>
   ${sentLine()}${btcBanner()}${capBanner()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
@@ -1489,6 +1499,7 @@ document.addEventListener('click', e => {
   const nb = e.target.closest('[data-news]'); if (nb) { e.preventDefault(); return loadNews(nb.dataset.news); }
   const dp = e.target.closest('[data-delpos]'); if (dp) { e.preventDefault(); POS.splice(+dp.dataset.delpos, 1); save('radar-pos', POS); return render(); }
   if (e.target.closest('[data-bell]')) { e.preventDefault(); S.alertOpen = !S.alertOpen; return render(); }
+  if (e.target.closest('[data-welcome]')) { try { localStorage.setItem('qg-welcome', '1'); } catch (x) {} return render(); }
   if (e.target.closest('[data-more]')) { S.mlim = (S.mlim || 250) + 250; return render(); }
   const tb = e.target.closest('[data-top]'); if (tb && tb.dataset.top === '1000' && !canF('top1000')) return window.RadarCuenta.upsell('top1000');
   if (tb) { S.top = tb.dataset.top; S.mlim = 250; if (S.top === '1000') loadExt(); pollLive(); return render(); }

@@ -1,18 +1,17 @@
-/* Radar: instrumento de precisión. Blanco roto y tinta de día, grafito de noche.
-   Un solo acento: verde para lo que sube, teja para lo que baja. Cifras en Geist Mono. */
-:root{color-scheme:light dark;
---bg:light-dark(#F7F8FA,#0B0D10);--card:light-dark(#FFFFFF,#13161B);--sub:light-dark(#EEF1F5,#1B2027);
---ink:light-dark(#0F1419,#EEF1F5);--muted:light-dark(#5F6B7A,#8C97A5);--line:light-dark(#E3E8EE,#232A33);
---up:light-dark(#12A150,#3DDC84);--upbg:light-dark(#E3F6EA,#0F2A1C);--dn:light-dark(#E5484D,#FF6B6F);--dnbg:light-dark(#FDE8E8,#331617);
---amber:light-dark(#B7770A,#F5B946);--amberbg:light-dark(#FFF4DC,#2E2410);
---blue:light-dark(#2F6BFF,#7AA2FF);--bluebg:light-dark(#E8EFFF,#16213D);--violet:light-dark(#7C4DFF,#A88BFF);--violetbg:light-dark(#F0EAFF,#231A3D);
---orange:light-dark(#E0620A,#FF9A4D);--orangebg:light-dark(#FFEEDF,#33200F);--teal:light-dark(#0E8F8C,#3FD3CF);--tealbg:light-dark(#DFF5F4,#0F2A29);
---pink:light-dark(#D6336C,#FF7AA8);--pinkbg:light-dark(#FCE7EF,#331524);
---shadow:light-dark(0 1px 2px rgba(15,20,25,.04),none)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Quantignus: negro profundo, un acento turquesa y uno violeta, ambos con brillo contenido.
+   Verde y rojo solo para lo que sube y baja. Cifras en Geist Mono. */
+:root{color-scheme:dark;
+--bg:#05070B;--card:#0B0F16;--sub:#121823;--ink:#E6EBF2;--muted:#8691A4;--line:#1B2230;
+--up:#3DDC97;--upbg:#0B2A20;--dn:#FF5C7A;--dnbg:#33121C;
+--amber:#F5B946;--amberbg:#2E2410;
+--blue:#2EE6D6;--bluebg:#0A2A2A;--violet:#A78BFF;--violetbg:#1E1838;
+--orange:#FF9A4D;--orangebg:#33200F;--teal:#2EE6D6;--tealbg:#0A2A2A;
+--pink:#FF7AA8;--pinkbg:#331524;
+--acc:#2EE6D6;--acc2:#A78BFF;--glow:0 0 0 1px rgba(46,230,214,.25),0 0 24px rgba(46,230,214,.12);
+--shadow:none}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:radial-gradient(1200px 500px at 85% -120px,rgba(167,139,255,.10),transparent 60%),radial-gradient(900px 420px at -10% -80px,rgba(46,230,214,.08),transparent 60%) no-repeat,var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(26px,4vw,36px);font-weight:600;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
@@ -23,7 +22,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
 /* header */
 .top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:10px}
-.brand svg{color:var(--blue)}
+.brand svg{flex:none}.brand b{background:linear-gradient(90deg,#E6EBF2 55%,#9fb6c8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:18px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
 .right{display:flex;gap:8px;align-items:center}
 .icon{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -32,7 +31,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .tabs{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--muted);padding:10px 0 12px;border-bottom:2px solid transparent;cursor:pointer}
-.tabs button[aria-current=page]{color:var(--ink);border-color:var(--blue)}
+.tabs button[aria-current=page]{color:var(--ink);border-image:linear-gradient(90deg,var(--acc),var(--acc2)) 1;text-shadow:0 0 18px rgba(46,230,214,.35)}
 @media(max-width:520px){.seg button{padding:0 8px}.brand span{display:none}}
 /* layout */
 main{padding-top:28px;padding-bottom:40px;display:flex;flex-direction:column;gap:28px;min-height:70vh}
@@ -94,7 +93,10 @@ select{height:42px;border:1px solid var(--line);border-radius:10px;background:va
 .mini th{color:var(--muted);font-family:Geist,sans-serif;font-weight:500}.mini td:first-child,.mini th:first-child{text-align:left}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true]{background:rgba(46,230,214,.12);color:var(--acc);border-color:rgba(46,230,214,.55);box-shadow:0 0 14px rgba(46,230,214,.12)}
+.chip:hover{border-color:#2a3446}
+.welcome{position:relative;border:1px solid transparent;border-radius:16px;padding:18px 44px 18px 18px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,rgba(46,230,214,.7),rgba(167,139,255,.7)) border-box;display:flex;flex-direction:column;gap:10px}.welcome ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:var(--muted)}.welcome ol b{color:var(--ink)}.welcome .x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:6px 10px}
+.ctx summary{cursor:pointer;list-style:none}.ctx summary::-webkit-details-marker{display:none}
 /* trend + all signals */
 .tbar{display:flex;gap:3px}.tbar i{flex:1;height:10px;border-radius:3px;background:var(--sub)}.tbar i.up{background:var(--up)}.tbar i.dn{background:var(--dn)}
 .tli{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.tli:first-child{border-top:0}.tli .dot{margin-top:6px;flex:none}

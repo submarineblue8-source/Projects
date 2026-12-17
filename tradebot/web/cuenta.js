@@ -1,4 +1,4 @@
-/* Radar · cuentas de usuario (Supabase Auth) y suscripción (Stripe Payment Links).
+/* Quantignus · cuentas de usuario (Supabase Auth) y suscripción (Stripe Payment Links).
    Sin dependencias: habla directamente con la API REST de Supabase Auth.
    La clave publicable está pensada para ir en la web; el plan del usuario lo escribe
    solo el servidor (función stripe-webhook con la clave secreta) en app_metadata,
@@ -18,7 +18,7 @@
 
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const en = () => (document.documentElement.lang || 'es').startsWith('en');
+  const en = () => true;  // la web es solo en inglés
   const T = (es, e) => en() ? e : es;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   function payload(tok) {
@@ -94,23 +94,22 @@
   }
 
   // ---------- interfaz ----------
-  const CSS = `.rx-ov{position:fixed;inset:0;background:rgba(10,16,14,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
-.rx-box{background:#fff;color:#15201B;border-radius:16px;max-width:400px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;position:relative}
-.rx-box h2{font-size:20px;margin:0 0 6px;font-weight:700}.rx-box p{margin:0 0 14px;color:#4b5752}
-.rx-box input{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #cfd6d2;border-radius:10px;margin:0 0 10px;background:#fff;color:#15201B}
-.rx-box input:focus{outline:2px solid #2350E6;outline-offset:1px}
-.rx-b{display:block;width:100%;box-sizing:border-box;text-align:center;font:600 15px system-ui,sans-serif;padding:12px;border-radius:10px;border:1px solid #15201B;background:#15201B;color:#fff;cursor:pointer;text-decoration:none;margin-top:8px}
-.rx-b.g{background:#fff;color:#15201B;border-color:#cfd6d2}.rx-b:disabled{opacity:.55;cursor:default}
-.rx-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;cursor:pointer;color:#4b5752;padding:6px}
-.rx-pl{display:inline-block;font:600 12px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:#e6f2ec;color:#0F7A53}
-.rx-pl.gratis{background:#eef0ee;color:#4b5752}.rx-pl.elite{background:#e8edfd;color:#2350E6}
-.rx-m{font-size:13px;color:#6b7671;margin-top:12px}.rx-err{color:#BF3A2D;font-size:14px;margin:4px 0 8px}
-.rx-t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15201B;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;font:14px system-ui,sans-serif;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  const CSS = `.rx-ov{position:fixed;inset:0;background:rgba(2,4,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.rx-box{background:#0B0F16;color:#E6EBF2;border:1px solid #1F2838;border-radius:18px;max-width:400px;width:100%;padding:26px 24px 22px;box-shadow:0 0 0 1px rgba(46,230,214,.08),0 24px 80px rgba(0,0,0,.6),0 0 60px rgba(167,139,255,.08);font:15px/1.45 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;position:relative}
+.rx-box h2{font-size:21px;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}.rx-box p{margin:0 0 16px;color:#8F9AAD}.rx-box p b{color:#E6EBF2}
+.rx-box input{width:100%;box-sizing:border-box;font:inherit;padding:13px 14px;border:1px solid #263041;border-radius:12px;margin:0 0 10px;background:#060910;color:#E6EBF2}
+.rx-box input:focus{outline:none;border-color:#2EE6D6;box-shadow:0 0 0 3px rgba(46,230,214,.18)}
+.rx-b{display:block;width:100%;box-sizing:border-box;text-align:center;font:600 15px Geist,system-ui,sans-serif;padding:13px;border-radius:12px;border:0;background:linear-gradient(90deg,#2EE6D6,#8FA8FF 70%,#A78BFF);color:#041014;cursor:pointer;text-decoration:none;margin-top:8px}
+.rx-b:hover{filter:brightness(1.08)}.rx-b:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rx-b.g{background:#111724;color:#E6EBF2;border:1px solid #263041}.rx-b.g:hover{border-color:#3a4760;filter:none}.rx-b:disabled{opacity:.55;cursor:default}
+.rx-box a{color:#2EE6D6}.rx-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;cursor:pointer;color:#8F9AAD;padding:6px}
+.rx-pl{display:inline-block;font:600 12px Geist,system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:rgba(46,230,214,.12);color:#2EE6D6}
+.rx-pl.gratis{background:#161d29;color:#8F9AAD}.rx-pl.elite{background:rgba(167,139,255,.15);color:#C4B2FF}
+.rx-m{font-size:13px;color:#7D889B;margin-top:14px}.rx-err{color:#FF5C7A;font-size:14px;margin:4px 0 8px}
+.rx-t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0F1520;color:#E6EBF2;border:1px solid #263041;padding:12px 18px;border-radius:12px;z-index:10000;font:14px Geist,system-ui,sans-serif;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .rx-o{display:flex;align-items:center;justify-content:center;gap:10px}.rx-o svg{flex:none}
-.rx-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#6b7671;font-size:13px}.rx-or:before,.rx-or:after{content:"";flex:1;height:1px;background:#d9dfdb}
-.rx-acc{font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rx-box{background:#1b2420;color:#e9eeeb}:root:not([data-theme=light]) .rx-box p{color:#a9b4ae}:root:not([data-theme=light]) .rx-box input{background:#121916;color:#e9eeeb;border-color:#34413b}:root:not([data-theme=light]) .rx-b.g{background:#1b2420;color:#e9eeeb;border-color:#34413b}}
-[data-theme=dark] .rx-box{background:#1b2420;color:#e9eeeb}[data-theme=dark] .rx-box p{color:#a9b4ae}[data-theme=dark] .rx-box input{background:#121916;color:#e9eeeb;border-color:#34413b}[data-theme=dark] .rx-b.g{background:#1b2420;color:#e9eeeb;border-color:#34413b}`;
+.rx-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#6F7A8D;font-size:13px}.rx-or:before,.rx-or:after{content:"";flex:1;height:1px;background:#1F2838}
+.rx-acc{font:600 14px Geist,system-ui,sans-serif;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
   function toast(msg, ms = 4500) {

@@ -1,313 +1,345 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Radar · Todos los indicadores de 1.700 activos en una pantalla</title>
-<meta name="description" content="RSI, tendencias, divergencias, soportes, macro y señales con ventaja estadística de las 1.000 acciones y ~700 criptomonedas más grandes, actualizados cada 15 minutos.">
-<meta name="theme-color" content="#F3F5F2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23111' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23111'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Quantignus · Every indicator for 1,700 markets, on one screen</title>
+<meta name="description" content="Quantignus tracks RSI, trends, divergences, support and resistance, macro and statistically tested signals for the 1,000 largest US stocks and ~700 cryptocurrencies. Updated every 15 minutes, with Telegram alerts.">
+<meta name="theme-color" content="#05070B">
+<meta property="og:title" content="Quantignus · Every indicator for 1,700 markets, on one screen">
+<meta property="og:description" content="Indicators, levels and statistically tested signals for 1,000 US stocks and ~700 cryptocurrencies. Updated every 15 minutes.">
+<meta property="og:image" content="/img/market.webp">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <script>if(location.hash.startsWith('#a='))location.replace('/app'+location.hash)</script>
-<style>
-:root{--bg:#F3F5F2;--paper:#FFFFFF;--ink:#15201B;--muted:#5C6B64;--line:#D6DED9;--up:#0F7A53;--dn:#BF3A2D;--blue:#2350E6;--soft:#E7ECE8}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
-.w{max-width:1120px;margin:0 auto;padding:0 22px}
-.d{font-family:Archivo,Geist,sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02}
-.num{font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)}
-/* cabecera */
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:20px;height:62px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:18px;text-decoration:none}
-.nav nav{display:flex;gap:22px;margin-left:12px;font-size:15px}
-.nav nav a{text-decoration:none;color:var(--muted)}
-.nav nav a:hover{color:var(--ink)}
-.nav .sp{flex:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn.ghost:hover{border-color:var(--ink)}
-.btn[aria-disabled=true]{background:var(--soft);color:var(--muted);border-color:var(--line);cursor:default}
-.lang{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;font:600 13px Geist,system-ui,sans-serif;color:var(--ink);cursor:pointer}
-@media(max-width:760px){.nav nav{display:none}.nav .btn{height:38px;padding:0 13px;font-size:14px}}
-/* portada */
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:64px}
-.hero h1{font-size:clamp(40px,6.4vw,76px);margin:0 0 22px}
-.hero p.lead{font-size:19px;max-width:30em;color:var(--muted);margin:0 0 30px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.note{font-size:13.5px;color:var(--muted);margin-top:16px}
-@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:40px;padding-bottom:48px}}
-/* tablero en directo */
-.board{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 24px 48px -32px rgba(21,32,27,.35)}
-.bh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
-.live{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(15,122,83,.5);animation:p 2s infinite}
-@keyframes p{70%{box-shadow:0 0 0 8px rgba(15,122,83,0)}100%{box-shadow:0 0 0 0 rgba(15,122,83,0)}}
-.bt{width:100%;border-collapse:collapse;font-size:15px}
-.bt th{font-weight:500;color:var(--muted);font-size:12.5px;text-align:right;padding:9px 18px 7px}
-.bt th:first-child,.bt td:first-child{text-align:left}
-.bt td{padding:11px 18px;border-top:1px solid var(--soft);text-align:right;white-space:nowrap}
-.bt td b{font-weight:600}
-.bt .n{display:block;font-size:12.5px;color:var(--muted);font-weight:400;max-width:12ch;overflow:hidden;text-overflow:ellipsis}
-.up{color:var(--up)}.dn{color:var(--dn)}
-.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:600}
-.pill.u{background:#DDF1E7;color:var(--up)}.pill.d{background:#F8E1DD;color:var(--dn)}.pill.n{background:var(--soft);color:var(--muted)}
-.bf{padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
-@media(max-width:400px){.pill .tx{display:none}}
-@media(max-width:520px){.bt .hm{display:none}.board{overflow-x:auto}.pill{font-size:12px;padding:3px 8px}.bt .n{max-width:9ch}.bt td,.bt th{padding-left:12px;padding-right:12px}}
-/* secciones */
-section{padding:84px 0;border-top:1px solid var(--line)}
-h2.d{font-size:clamp(30px,4.2vw,48px);margin:0 0 14px;max-width:18em}
-.sub{color:var(--muted);font-size:18px;max-width:36em;margin:0 0 44px}
-.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
-.f{padding:24px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr;gap:6px}
-.f h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
-.f p{margin:0;color:var(--muted)}
-.f .eg{margin-top:8px;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}
-@media(max-width:760px){.feat{grid-template-columns:1fr}section{padding:60px 0}}
-.proof{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start}
-.proof ol{margin:0;padding-left:20px;display:grid;gap:14px}
-.proof li{padding-left:4px}
-.proof li b{display:block}
-@media(max-width:860px){.proof{grid-template-columns:1fr}}
-/* planes */
-.tog{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--paper);margin-bottom:28px}
-.tog button{border:0;background:transparent;font:600 14px Geist,system-ui,sans-serif;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--muted)}
-.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
-.plan{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:16px}
-.plan.hi{border:2px solid var(--ink)}
-.plan h3{margin:0;font-size:20px}
-.price{display:flex;align-items:baseline;gap:6px}
-.price b{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:800;font-size:44px;letter-spacing:-.02em}
-.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;flex:1}
-.plan li{padding-left:24px;position:relative}
-.plan li::before{content:"";position:absolute;left:2px;top:.55em;width:10px;height:6px;border-left:2px solid var(--up);border-bottom:2px solid var(--up);transform:rotate(-45deg)}
-.plan .who{color:var(--muted);font-size:14.5px;margin:-6px 0 0}
-@media(max-width:900px){.plans{grid-template-columns:1fr}}
-/* preguntas */
-.faq>div{max-width:780px}
-.faq details{border-top:1px solid var(--line);padding:18px 0}
-.faq summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
-.faq summary::after{content:"+";font-weight:400;font-size:22px;line-height:1;color:var(--muted)}
-.faq details[open] summary::after{content:"−"}
-.faq p{color:var(--muted);margin:10px 0 0}
-footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:13.5px;color:var(--muted)}
-footer .legal{max-width:62em}
-header .acc{width:auto;padding:0 12px;font-weight:600}
-@media(max-width:560px){header .acc .rx-pl{display:none}}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="/cuenta.js"></script>
+<style>
+:root{--bg:#05070B;--card:#0B0F16;--card2:#0F141D;--line:#1A2130;--ink:#E8EDF4;--muted:#8A95A8;--dim:#5E6878;
+--tq:#2EE6D6;--vi:#A78BFF;--up:#3DDC97;--dn:#FF5C7A;--grad:linear-gradient(95deg,#2EE6D6,#8FA8FF 60%,#A78BFF)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;display:block}
+.w{max-width:1160px;margin:0 auto;padding:0 max(5vw,20px)}
+.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--tq);outline-offset:3px;border-radius:6px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(5,7,11,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(26,33,48,.7)}
+.nav{display:flex;align-items:center;gap:28px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.nav nav{display:flex;gap:24px;font-size:14.5px}
+.nav nav a{text-decoration:none;color:var(--muted)}.nav nav a:hover{color:var(--ink)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;font:600 15px Geist,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:0;background:var(--grad);color:#03110F;white-space:nowrap}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 30px rgba(46,230,214,.25)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #273042}.btn.ghost:hover{border-color:#3a465e;box-shadow:none;filter:none}
+.btn.sm{height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.acc{background:transparent;border:1px solid #273042;color:var(--ink);height:38px;padding:0 12px;border-radius:10px;font:600 14px Geist,system-ui,sans-serif;cursor:pointer}
+@media(max-width:860px){.nav nav{display:none}}
+@media(max-width:520px){.nav{gap:10px}.acc .rx-lbl,.acc .rx-pl{display:none}.nav .btn.sm{padding:0 12px}}
+
+/* hero */
+.hero{position:relative;padding-top:84px;padding-bottom:72px}
+.hero:before{content:"";position:absolute;top:-66px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:
+ radial-gradient(700px 380px at 12% 8%,rgba(46,230,214,.13),transparent 65%),
+ radial-gradient(760px 420px at 92% 0%,rgba(167,139,255,.14),transparent 62%);pointer-events:none;z-index:-1}
+.hero:after{content:"";position:absolute;top:-66px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 30%,transparent 75%);pointer-events:none;z-index:-1}
+.hgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.045em;font-weight:750;margin:0 0 22px;text-wrap:balance}
+.lead{font-size:clamp(17px,1.6vw,19.5px);color:#A9B3C4;max-width:34em;margin:0 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.note{font-size:13.5px;color:var(--dim);margin-top:16px}
+@media(max-width:940px){.hgrid{grid-template-columns:1fr;gap:44px}.hero{padding-top:48px}}
+
+/* live board */
+.board{position:relative;border-radius:20px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(140deg,rgba(46,230,214,.55),rgba(26,33,48,.9) 40%,rgba(167,139,255,.55)) border-box;border:1px solid transparent;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(46,230,214,.06);overflow:hidden}
+.bh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.live{display:flex;align-items:center;gap:10px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px rgba(61,220,151,.15),0 0 12px var(--up);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(61,220,151,.05),0 0 12px var(--up)}}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-weight:500;color:var(--dim);font-size:12.5px;text-align:right;padding:10px 14px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:20px}th:last-child,td:last-child{padding-right:20px}
+td{padding:12px 14px;border-bottom:1px solid rgba(26,33,48,.6);text-align:right;font-family:"Geist Mono",monospace;font-variant-numeric:tabular-nums}
+td:first-child{font-family:Geist,sans-serif}
+td b{display:block;font-size:15px}.n{display:block;color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12ch}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.pill{display:inline-flex;gap:5px;align-items:center;font:600 12.5px Geist,sans-serif;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.u{background:rgba(61,220,151,.12);color:var(--up)}.pill.d{background:rgba(255,92,122,.12);color:var(--dn)}.pill.n{background:#141a25;color:var(--muted)}
+.bf{display:flex;justify-content:space-between;padding:14px 20px;font-size:13.5px;color:var(--dim)}.bf a{color:var(--tq);text-decoration:none}
+@media(max-width:520px){.hm{display:none}th,td{padding:11px 14px}.pill .tx{display:none}}
+
+/* strip */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(11,15,22,.6)}
+.strip .w{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip div>div{padding:22px 20px;border-left:1px solid var(--line)}.strip div>div:first-child{border-left:0}
+.strip b{display:block;font-size:24px;letter-spacing:-.03em;font-family:Geist,sans-serif;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}.strip span{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.strip .w{grid-template-columns:1fr 1fr}.strip div>div:nth-child(3){border-left:0}.strip div>div:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* sections */
+section.w{padding-top:104px}
+.sh{max-width:720px;margin-bottom:48px}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;letter-spacing:-.035em;font-weight:720;margin:0 0 14px;text-wrap:balance}
+.sub{font-size:18px;color:var(--muted);margin:0}
+.feat{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:center;padding:44px 0}
+.feat.r{grid-template-columns:1.15fr 1fr}.feat.r .shot{order:-1}
+.feat h3{font-size:clamp(23px,2.4vw,28px);letter-spacing:-.025em;line-height:1.15;margin:0 0 12px;font-weight:680}
+.feat p{color:#A3AEBF;margin:0 0 16px}
+.feat ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15px;color:#C4CCD8}
+.feat li{display:flex;gap:10px}.feat li:before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:2px;background:var(--tq);box-shadow:0 0 8px var(--tq)}
+.shot{position:relative;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.shot img{border-radius:12px;width:100%;height:auto}
+.shot.glow:before{content:"";position:absolute;inset:-1px;border-radius:19px;padding:1px;background:linear-gradient(140deg,rgba(46,230,214,.5),transparent 40%,transparent 60%,rgba(167,139,255,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.shot.tall{max-width:420px;justify-self:center}
+.shot.tall img{max-height:560px;object-fit:cover;object-position:top}
+@media(max-width:900px){.feat,.feat.r{grid-template-columns:1fr;gap:30px;padding:30px 0}.feat.r .shot{order:0}}
+
+/* telegram mock */
+.tg{border-radius:18px;border:1px solid var(--line);background:#0E1621;padding:18px;display:flex;flex-direction:column;gap:12px;max-width:430px;justify-self:center;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.tgh{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #1b2634;font-size:14px}.tgh i{width:34px;height:34px;border-radius:50%;background:#0B0F16;display:grid;place-items:center;border:1px solid #223042}
+.bub{background:#182533;border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:14.5px;line-height:1.45;max-width:92%}
+.bub.me{background:#2B5278;align-self:flex-end;border-radius:14px 14px 4px 14px}
+.bub a{color:#6AB2F2;text-decoration:none}.bub i{color:#8A9AAD;font-size:12.5px}.bub small{display:block;text-align:right;color:#7d8fa3;font-size:11.5px;margin-top:4px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{border:1px solid var(--line);border-radius:18px;padding:26px;background:linear-gradient(180deg,rgba(15,20,29,.9),rgba(11,15,22,.6))}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font:600 15px "Geist Mono",monospace;color:var(--tq);border:1px solid rgba(46,230,214,.35);background:rgba(46,230,214,.06);margin-bottom:16px}
+.step h3{margin:0 0 8px;font-size:19px;letter-spacing:-.015em}.step p{margin:0;color:var(--muted);font-size:15px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+/* proof */
+.proof{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.proof div{background:var(--bg);padding:26px}.proof b{display:block;font-size:17px;margin-bottom:6px}.proof p{margin:0;color:var(--muted);font-size:15px}
+@media(max-width:700px){.proof{grid-template-columns:1fr}}
+.tlink{display:inline-block;margin-top:22px;color:var(--tq);text-decoration:none;font-weight:600}.tlink:hover{text-decoration:underline}
+
+/* pricing */
+.tog{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:32px}
+.tog button{border:0;background:none;color:var(--muted);font:500 14px Geist,sans-serif;padding:9px 16px;border-radius:9px;cursor:pointer}
+.tog button[aria-pressed=true]{background:#171e2b;color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;background:var(--card)}
+.plan.hi{background:linear-gradient(var(--card2),var(--card2)) padding-box,var(--grad) border-box;border:1px solid transparent;box-shadow:0 0 60px rgba(46,230,214,.08)}
+.plan h3{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}.plan h3 em{font:600 11.5px Geist,sans-serif;font-style:normal;color:#03110F;background:var(--grad);padding:3px 9px;border-radius:999px}
+.who{color:var(--muted);font-size:14.5px;margin:6px 0 20px}
+.price{display:flex;align-items:baseline;gap:6px;margin-bottom:22px}.price b{font-size:42px;letter-spacing:-.04em;font-weight:720}
+.plan ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:11px;font-size:15px;flex:1}
+.plan li{display:flex;gap:10px}.plan li:before{content:"✓";color:var(--tq);font-weight:700}
+.plan .btn{width:100%}.btn[aria-disabled=true]{background:#151b27;color:var(--dim);cursor:default;box-shadow:none;filter:none}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+
+/* faq */
+.faq{max-width:800px}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--tq);font-weight:400;font-size:22px;line-height:1;transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{margin:12px 0 0;color:var(--muted)}
+
+.final{margin-top:104px;border-radius:24px;padding:56px max(5vw,24px);text-align:center;position:relative;overflow:hidden;border:1px solid var(--line);background:radial-gradient(600px 260px at 20% 0%,rgba(46,230,214,.14),transparent 70%),radial-gradient(600px 260px at 80% 100%,rgba(167,139,255,.16),transparent 70%),var(--card)}
+.final h2{margin-bottom:12px}.final p{color:var(--muted);margin:0 auto 26px;max-width:36em}.final .ctas{justify-content:center}
+footer{margin-top:96px;border-top:1px solid var(--line);padding:40px 0 56px;font-size:13.5px;color:var(--dim)}
+footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+footer .row a{color:var(--muted);text-decoration:none;margin-left:18px}footer .row a:first-child{margin-left:0}
+footer p{max-width:64em;margin:0 0 10px}
+</style>
 </head>
 <body>
 <header>
   <div class="w nav">
-    <a class="brand" href="/" aria-label="Radar, inicio"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>Radar</a>
-    <nav aria-label="Secciones"><a href="#funciones" data-t="Funciones">Funciones</a><a href="#transparencia" data-t="Transparencia">Transparencia</a><a href="#planes" data-t="Planes">Planes</a><a href="#preguntas" data-t="Preguntas">Preguntas</a></nav>
+    <a class="brand" href="/" aria-label="Quantignus, home"><img src="/img/logo.svg" width="28" height="28" alt="">Quantignus</a>
+    <nav aria-label="Sections"><a href="#product">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
     <span class="sp"></span>
-    <button class="lang" id="lang" aria-label="Idioma / Language">EN</button>
-    <button class="lang acc" data-cuenta>Entrar</button>
-    <a class="btn" href="/app" data-t="Abrir Radar">Abrir Radar</a>
+    <button class="acc" data-cuenta>Sign in</button>
+    <a class="btn sm" href="/app">Open app</a>
   </div>
 </header>
 
 <main>
 <div class="w hero">
-  <div>
-    <h1 class="d" data-t="h1">1.700 activos. Todos sus indicadores. Una pantalla.</h1>
-    <p class="lead" data-t="lead">RSI, tendencias, divergencias, soportes, macro y señales con ventaja estadística de las 1.000 acciones más grandes de EE. UU. y unas 700 criptomonedas (todas las del top 1000 con historial suficiente). Se actualiza cada 15 minutos para que no tengas que ir gráfica por gráfica.</p>
-    <div class="cta"><a class="btn" href="/app" data-t="Probar gratis">Probar gratis</a><a class="btn ghost" href="#planes" data-t="Ver planes">Ver planes</a></div>
-    <p class="note" data-t="note">Sin tarjeta para el plan gratuito. Información técnica, no recomendaciones de inversión.</p>
-  </div>
-  <div class="board" aria-label="Datos reales del Radar">
-    <div class="bh"><span class="live"><i></i><span data-t="Ahora mismo en el Radar">Ahora mismo en el Radar</span></span><span class="muted num" id="bt-time"></span></div>
-    <table class="bt num"><thead><tr><th data-t="Activo">Activo</th><th data-t="Precio">Precio</th><th class="hm" data-t="5 días">5 días</th><th data-t="RSI">RSI</th><th data-t="Tendencia">Tendencia</th></tr></thead><tbody id="bt"><tr><td colspan="5" class="muted" data-t="Cargando datos…">Cargando datos…</td></tr></tbody></table>
-    <div class="bf"><span data-t="Datos reales, no una demo.">Datos reales, no una demo.</span><a href="/app" data-t="Ver los 1.700">Ver los 1.700</a></div>
+  <div class="hgrid">
+    <div>
+      <h1>Read 1,700 markets in the time it takes to check one.</h1>
+      <p class="lead">Quantignus tracks every indicator a trader checks (RSI, trend, divergences, support and resistance, macro) for the 1,000 largest US stocks and ~700 cryptocurrencies, and shows which signals have actually worked. Updated every 15 minutes.</p>
+      <div class="ctas"><a class="btn" href="/app">Open the app, free</a><a class="btn ghost" href="#product">See what's inside</a></div>
+      <p class="note">No card needed. Technical information, not investment advice.</p>
+    </div>
+    <div class="board" aria-label="Live data">
+      <div class="bh"><span class="live"><span class="dot" aria-hidden="true"></span>Live right now</span><span class="muted" id="bt-time"></span></div>
+      <table><thead><tr><th>Asset</th><th>Price</th><th class="hm">5 days</th><th>RSI</th><th>Trend</th></tr></thead><tbody id="bt"><tr><td colspan="5" class="muted">Loading data…</td></tr></tbody></table>
+      <div class="bf"><span>Real data, not a demo.</span><a href="/app">See all 1,700</a></div>
+    </div>
   </div>
 </div>
 
-<section id="funciones">
-  <div class="w">
-    <h2 class="d" data-t="h2a">Lo que revisarías a mano cada mañana, ya revisado.</h2>
-    <p class="sub" data-t="sub-a">Cada activo tiene su ficha con todo lo que un trader mira antes de abrir una posición, calculado con los mismos criterios para los 1.700.</p>
-    <div class="feat">
-      <div class="f"><h3 data-t="fa1">De un vistazo</h3><p data-t="fa2">RSI diario y de 1 hora, MACD, ADX, medias de 50 y 200, Bollinger, volumen, volatilidad y divergencias en una cuadrícula de colores.</p><div class="eg" data-t="fa3">BTC · RSI 23, sobreventa · bajo la media de 200 · soporte a −2,3 %</div></div>
-      <div class="f"><h3 data-t="fb1">Señales con ventaja estadística</h3><p data-t="fb2">76 reglas de análisis técnico y macro medidas en 10 años de historia. Solo se muestran las que acertaron en datos que el modelo no usó para aprender y superan una prueba de estrés en mercados bajistas.</p></div>
-      <div class="f"><h3 data-t="fc1">Gráfica con capas</h3><p data-t="fc2">Velas de 15 minutos a mensuales, hasta 5 años, con medias de 20 y 50, soportes y resistencias y panel de RSI, en tiempo real.</p></div>
-      <div class="f"><h3 data-t="fd1">Antes de la apertura</h3><p data-t="fd2">Gaps de los futuros, agenda macro y de resultados, niveles clave de SPY, QQQ y BTC, movimiento implícito de las opciones y tu lista.</p></div>
-      <div class="f"><h3 data-t="fe1">Alertas en Telegram</h3><p data-t="fe2">Precio, RSI, soportes, resistencias, divergencias o una señal nueva. Te avisa una vez, cuando ocurre.</p><div class="eg" data-t="fe3">🔔 NVDA · RSI(14) diario 28 (por debajo de 30)</div></div>
-      <div class="f"><h3 data-t="ff1">Macro y sentimiento</h3><p data-t="ff2">Liquidez de la Fed, probabilidad de subidas o bajadas de tipos, curva de tipos, inflación, miedo y codicia y régimen de BTC, con su efecto medido.</p></div>
-    </div>
-  </div>
-</section>
+<div class="strip"><div class="w">
+  <div><b class="num">1,700</b><span>stocks and cryptos covered</span></div>
+  <div><b class="num">15 min</b><span>between indicator updates</span></div>
+  <div><b class="num">76</b><span>signal rules tested on unseen data</span></div>
+  <div><b class="num">24/7</b><span>alerts on Telegram</span></div>
+</div></div>
 
-<section id="transparencia">
-  <div class="w proof">
+<section id="product" class="w">
+  <div class="sh"><h2>Everything you'd check by hand each morning, already checked.</h2><p class="sub">Every asset gets the same complete analysis, so you can compare Apple with Solana on equal terms and spend your time deciding instead of scrolling charts.</p></div>
+
+  <div class="feat">
     <div>
-      <h2 class="d" data-t="h2b">Medimos en público si acierta.</h2>
-      <p class="sub" data-t="sub-b">Casi ningún servicio de señales enseña sus resultados. Radar guarda una foto de cada lectura y comprueba al vencer el plazo si el precio fue en esa dirección, después de costes. Lo bueno y lo malo.</p>
-      <a class="btn ghost" href="/app#track" data-t="Ver el seguimiento en directo">Ver el seguimiento en directo</a>
+      <h3>Scan the whole market in one list</h3>
+      <p>Each row shows price, 90-day path, RSI and a bias for three horizons: days, weeks and months. Filter in one tap.</p>
+      <ul><li>Oversold, overbought, at support, at resistance</li><li>Bullish divergences across 1h, 4h, 12h and daily</li><li>Near 52-week highs, unusual volume, earnings this week</li></ul>
     </div>
-    <ol>
-      <li><b data-t="p1a">Validación fuera de muestra</b><span class="muted" data-t="p1b">Cada regla se mide en el 70 % del historial y se comprueba en el 30 % restante.</span></li>
-      <li><b data-t="p2a">Corrección por pruebas múltiples</b><span class="muted" data-t="p2b">Con tantas reglas, alguna acertaría por suerte: se corrige con Benjamini-Hochberg.</span></li>
-      <li><b data-t="p3a">Prueba de estrés</b><span class="muted" data-t="p3b">Una señal que pierde en mercados bajistas no se valida, aunque gane de media.</span></li>
-      <li><b data-t="p4a">Seguimiento con costes</b><span class="muted" data-t="p4b">Cada predicción se cierra con su resultado real y queda en una base de datos que puedes descargar.</span></li>
-    </ol>
+    <div class="shot glow"><img src="/img/market.webp" width="1025" height="520" alt="Quantignus market list with prices, 90-day sparklines, RSI and trend arrows for Apple, Alphabet, Microsoft, Nvidia and Amazon"></div>
+  </div>
+
+  <div class="feat r">
+    <div>
+      <h3>Every indicator on one card</h3>
+      <p>Open any asset and the important things come first: momentum, trend strength, distance to its averages, the nearest support and resistance, volatility and sentiment, colour-coded so you don't have to interpret them.</p>
+      <ul><li>Live chart from 15 minutes to monthly, with averages, levels and RSI</li><li>Reference levels with ATR distances</li><li>News and earnings dates</li></ul>
+    </div>
+    <div class="shot tall glow"><img src="/img/glance.webp" width="376" height="763" alt="At a glance card for Bitcoin showing RSI, MACD, ADX, moving averages, Bollinger position, support, resistance and fear and greed"></div>
+  </div>
+
+  <div class="feat">
+    <div>
+      <h3>Signals that had to prove themselves first</h3>
+      <p>Most signal services show you patterns. We show you only the ones that beat chance on years of data the model never trained on, after trading costs, and survived a bear-market stress test.</p>
+      <ul><li>How often price moved that way, versus normal</li><li>The typical range of outcomes, not just the average</li><li>Evidence level: validated, promising or experimental</li></ul>
+    </div>
+    <div class="shot tall glow"><img src="/img/signal.webp" width="333" height="602" alt="A signal card showing a bullish validated signal, its hit rate versus normal, average move after costs and the middle 50 percent range of outcomes"></div>
+  </div>
+
+  <div class="feat r">
+    <div>
+      <h3>Alerts that reach you, not the other way round</h3>
+      <p>Tap the bell on any asset and pick what matters: a price, an RSI level, a support or resistance touch, a divergence or a new proven signal. Quantignus checks every 15 minutes and messages you on Telegram once, when it happens.</p>
+      <ul><li>Works in English and Spanish</li><li>Manage everything from the chat: /alerts, /delete</li><li>Each alert links straight to the asset</li></ul>
+    </div>
+    <div class="tg" aria-label="Example Telegram conversation">
+      <div class="tgh"><i><img src="/img/logo.svg" width="20" height="20" alt=""></i><div><b>Quantignus Alerts</b><div class="muted" style="font-size:12.5px">bot</div></div></div>
+      <div class="bub me">/alert NVDA rsi &lt; 30<small>09:12</small></div>
+      <div class="bub">✅ Alert created: <b>NVDA</b>: daily RSI(14) falls below 30.<br>I'll notify you here when it happens.<small>09:12</small></div>
+      <div class="bub">🔔 <b>NVDA</b> · daily RSI(14) 28 (below 30)<br><a href="/app">View on Quantignus</a><br><i>Technical information, not investment advice.</i><small>15:46</small></div>
+    </div>
   </div>
 </section>
 
-<section id="planes">
-  <div class="w">
-    <h2 class="d" data-t="h2c">Planes</h2>
-    <p class="sub" data-t="sub-c">Empieza gratis con el top 100. Pasa a Pro cuando quieras los 1.700 activos, el corto plazo y las alertas sin límite.</p>
-    <div class="tog" role="group" aria-label="Facturación"><button data-bill="m" aria-pressed="true" data-t="Mensual">Mensual</button><button data-bill="a" aria-pressed="false" data-t="Anual · 2 meses gratis">Anual · 2 meses gratis</button></div>
-    <div class="plans">
-      <div class="plan">
-        <h3 data-t="Gratis">Gratis</h3>
-        <p class="who" data-t="who0">Para conocer el Radar.</p>
-        <div class="price"><b class="num">0 €</b></div>
-        <ul>
-          <li data-t="g1">Top 100 acciones y top 100 cripto</li>
-          <li data-t="g2">Ficha completa con indicadores y gráfica</li>
-          <li data-t="g3">Señales con ventaja en velas diarias</li>
-          <li data-t="g4">Macro y sentimiento</li>
-          <li data-t="g5">3 alertas en Telegram</li>
-        </ul>
-        <a class="btn ghost" href="/app" data-t="Empezar gratis">Empezar gratis</a>
-      </div>
-      <div class="plan hi">
-        <h3>Pro</h3>
-        <p class="who" data-t="who1">Para quien opera cada semana.</p>
-        <div class="price"><b class="num" data-p="pro">14,99 €</b><span class="muted" data-per>/mes</span></div>
-        <ul>
-          <li data-t="p1">Top 1.000 acciones y top 1.000 cripto</li>
-          <li data-t="p2">Corto plazo: velas de 1 hora, 4 h y 12 h</li>
-          <li data-t="p3">Antes de la apertura completo</li>
-          <li data-t="p4">Filtros rápidos: sobreventa, soportes, divergencias…</li>
-          <li data-t="p5">25 alertas en Telegram</li>
-          <li data-t="p6">Tu lista y tus posiciones</li>
-        </ul>
-        <a class="btn" data-buy="pro" href="#" data-t="Elegir Pro">Elegir Pro</a>
-      </div>
-      <div class="plan">
-        <h3>Elite</h3>
-        <p class="who" data-t="who2">Para quien quiere los datos en bruto.</p>
-        <div class="price"><b class="num" data-p="elite">29,99 €</b><span class="muted" data-per>/mes</span></div>
-        <ul>
-          <li data-t="e1">Todo lo de Pro</li>
-          <li data-t="e2">Descarga de la base de datos y CSV</li>
-          <li data-t="e3">Estudios especiales: capitulación y rebotes de BTC</li>
-          <li data-t="e4">100 alertas en Telegram</li>
-          <li data-t="e5">Acceso anticipado a funciones nuevas</li>
-          <li data-t="e6">Soporte prioritario</li>
-        </ul>
-        <a class="btn ghost" data-buy="elite" href="#" data-t="Elegir Elite">Elegir Elite</a>
-      </div>
-    </div>
-    <p class="note" data-t="pay-note">Pago seguro con Stripe. Puedes cancelar cuando quieras desde tu portal de cliente. Precios con IVA incluido.</p>
+<section id="how" class="w">
+  <div class="sh"><h2>How it works</h2><p class="sub">Three stages, run automatically every 15 minutes.</p></div>
+  <div class="steps">
+    <div class="step"><h3>Collect</h3><p>Prices from Nasdaq and major exchanges (Binance, Coinbase, Kraken, OKX and more), checked against CoinGecko, plus macro data from the Fed, Treasury and ECB.</p></div>
+    <div class="step"><h3>Test</h3><p>76 technical and macro rules are measured on 70 % of the history and verified on the other 30 %, corrected for multiple testing and trading costs.</p></div>
+    <div class="step"><h3>Show</h3><p>You see the indicators, the levels and only the signals that passed, with how often they worked and the range of outcomes. You make the call.</p></div>
   </div>
 </section>
 
-<section id="preguntas">
-  <div class="w faq"><div>
-    <h2 class="d" data-t="h2d">Preguntas</h2>
-    <details><summary data-t="q1">¿Radar me dice qué comprar?</summary><p data-t="a1">No. Muestra indicadores, niveles y estadísticas de lo que pasó en el pasado tras cada señal. No es asesoramiento ni una recomendación personalizada; las decisiones son tuyas.</p></details>
-    <details><summary data-t="q2">¿De dónde salen los datos?</summary><p data-t="a2">Acciones de Nasdaq; cripto de Binance, Coinbase, Kraken, OKX y otros exchanges, con el precio comprobado contra CoinGecko; macro de la Reserva Federal, el Tesoro, el BLS y el BCE.</p></details>
-    <details><summary data-t="q3">¿Cada cuánto se actualiza?</summary><p data-t="a3">Los precios, cada minuto. Los indicadores y las señales, cada 15 minutos. La validación estadística, cada día en velas diarias y cada 2 horas en velas de 1 hora.</p></details>
-    <details><summary data-t="q4">¿Puedo cancelar?</summary><p data-t="a4">Sí, en cualquier momento y sin permanencia. Sigues teniendo acceso hasta el final del periodo pagado.</p></details>
-    <details><summary data-t="q5">¿Funciona en el móvil?</summary><p data-t="a5">Sí. Está pensado primero para el móvil, y las alertas llegan por Telegram.</p></details>
-  </div></div>
+<section class="w">
+  <div class="sh"><h2>We publish whether it works.</h2><p class="sub">Every reading is stored when it's shown and graded when its horizon ends, after costs. The wins and the losses stay on the record.</p></div>
+  <div class="proof">
+    <div><b>Out-of-sample validation</b><p>Rules are learned on 70 % of the history and judged on the 30 % they never saw.</p></div>
+    <div><b>Multiple-testing correction</b><p>With dozens of rules, some would win by luck. Benjamini-Hochberg removes them.</p></div>
+    <div><b>Bear-market stress test</b><p>A signal that loses money in falling markets isn't validated, even if it wins on average.</p></div>
+    <div><b>Public track record</b><p>Every prediction is closed against what really happened, and the full database is downloadable.</p></div>
+  </div>
+  <a class="tlink" href="/app#track">See the live track record →</a>
 </section>
+
+<section id="pricing" class="w">
+  <div class="sh"><h2>Pricing</h2><p class="sub">Start free with the top 100. Upgrade when you want the full market, short-term signals and more alerts. Cancel anytime.</p></div>
+  <div class="tog" role="group" aria-label="Billing period"><button data-bill="m" aria-pressed="true">Monthly</button><button data-bill="a" aria-pressed="false">Yearly · 2 months free</button></div>
+  <div class="plans">
+    <div class="plan">
+      <h3>Free</h3><p class="who">To get to know Quantignus.</p>
+      <div class="price"><b>€0</b></div>
+      <ul><li>Top 100 stocks and top 100 crypto</li><li>Full asset page with indicators and live chart</li><li>Proven signals on daily candles</li><li>Macro and sentiment</li><li>3 Telegram alerts</li></ul>
+      <a class="btn ghost" href="/app">Start free</a>
+    </div>
+    <div class="plan hi">
+      <h3>Pro <em>Most popular</em></h3><p class="who">For people who trade every week.</p>
+      <div class="price"><b data-p="pro">€14.99</b><span class="muted" data-per>/month</span></div>
+      <ul><li>All 1,000 stocks and ~700 cryptos</li><li>Short term: 1-hour, 4-hour and 12-hour signals</li><li>Complete pre-market view</li><li>Quick filters: oversold, supports, divergences…</li><li>25 Telegram alerts</li><li>Your watchlist and positions</li></ul>
+      <a class="btn" data-buy="pro" href="#pricing">Choose Pro</a>
+    </div>
+    <div class="plan">
+      <h3>Elite</h3><p class="who">For people who want the raw data.</p>
+      <div class="price"><b data-p="elite">€29.99</b><span class="muted" data-per>/month</span></div>
+      <ul><li>Everything in Pro</li><li>Database and CSV downloads</li><li>Special studies: BTC capitulations and rebounds</li><li>100 Telegram alerts</li><li>Early access to new features</li><li>Priority support</li></ul>
+      <a class="btn ghost" data-buy="elite" href="#pricing">Choose Elite</a>
+    </div>
+  </div>
+  <p class="note">Prices include VAT where applicable. Payments are processed by Stripe; we never see your card.</p>
+</section>
+
+<section id="faq" class="w">
+  <div class="sh"><h2>Questions</h2></div>
+  <div class="faq">
+    <details><summary>Does Quantignus tell me what to buy?</summary><p>No. It shows indicators, levels and statistics of what happened in the past after each signal. It is not investment advice or a personalised recommendation; the decisions are yours.</p></details>
+    <details><summary>Where does the data come from?</summary><p>Stocks from Nasdaq; crypto from Binance, Coinbase, Kraken, OKX and other exchanges, with prices checked against CoinGecko; macro from the Federal Reserve, the US Treasury, the BLS and the ECB.</p></details>
+    <details><summary>How often is it updated?</summary><p>Live prices every minute. Indicators and signals every 15 minutes. The statistical validation runs daily for daily candles and every 2 hours for 1-hour candles.</p></details>
+    <details><summary>What does "a signal that worked" mean?</summary><p>That after the pattern appeared, price moved in that direction more often than it normally does, on data the model hadn't seen, after trading costs. We show how much more often and the range of outcomes, because no signal works every time.</p></details>
+    <details><summary>How do I sign in?</summary><p>With your email: we send you a 6-digit code, no password to remember. Google sign-in is coming.</p></details>
+    <details><summary>Can I cancel?</summary><p>Yes, anytime, from your account. You keep access until the end of the period you paid for.</p></details>
+    <details><summary>Does it work on mobile?</summary><p>Yes. It's designed for phones first, and alerts arrive on Telegram.</p></details>
+  </div>
+</section>
+
+<div class="w"><div class="final">
+  <h2>See the market the way it actually behaves.</h2>
+  <p>Open Quantignus free. No card, no setup: the top 100 stocks and cryptos are waiting.</p>
+  <div class="ctas"><a class="btn" href="/app">Open the app</a><a class="btn ghost" href="#pricing">Compare plans</a></div>
+</div></div>
 </main>
 
 <footer>
-  <div class="w legal">
-    <p data-t="legal"><b>Aviso legal.</b> Radar ofrece información técnica y estadística de carácter general sobre mercados. No es asesoramiento en materia de inversión ni una recomendación personalizada de comprar, vender o mantener ningún activo, y no tiene en cuenta tu situación, tus objetivos ni tu tolerancia al riesgo. Los resultados pasados no garantizan resultados futuros y operar en mercados conlleva riesgo de pérdida. Posibles conflictos de interés: el autor puede tener posiciones en los activos mostrados.</p>
-    <p>© Radar</p>
+  <div class="w">
+    <div class="row"><span><b style="color:var(--ink)">Quantignus</b> · Market indicators for 1,700 assets</span><span><a href="/app">App</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></span></div>
+    <p><b>Legal notice.</b> Quantignus provides general technical and statistical market information. It is not investment advice or a personalised recommendation to buy, sell or hold any asset, and it does not take into account your situation, goals or risk tolerance. Past results do not guarantee future results and trading involves risk of loss. Possible conflicts of interest: the author may hold positions in the assets shown.</p>
+    <p>© Quantignus</p>
   </div>
 </footer>
 
 <script>
 (() => {
 const VIVO = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/';
-const EN = {"Funciones":"Features","Transparencia":"Transparency","Planes":"Plans","Preguntas":"FAQ","Abrir Radar":"Open Radar",
-"h1":"1,700 assets. All their indicators. One screen.",
-"lead":"RSI, trends, divergences, supports, macro and statistically proven signals for the 1,000 largest US stocks and about 700 cryptocurrencies (every top-1000 coin with enough history). Updated every 15 minutes, so you don't have to go chart by chart.",
-"Probar gratis":"Try it free","Ver planes":"See plans","note":"No card needed for the free plan. Technical information, not investment advice.",
-"Ahora mismo en el Radar":"Live on Radar right now","Activo":"Asset","Precio":"Price","5 días":"5 days","RSI":"RSI","Tendencia":"Trend","Cargando datos…":"Loading data…",
-"Datos reales, no una demo.":"Real data, not a demo.","Ver los 1.700":"See all 1,700",
-"h2a":"What you'd check by hand every morning, already checked.","sub-a":"Every asset has its own page with everything a trader looks at before opening a position, calculated the same way for all 1,700.",
-"fa1":"At a glance","fa2":"Daily and 1-hour RSI, MACD, ADX, 50 and 200 averages, Bollinger, volume, volatility and divergences in one colour grid.","fa3":"BTC · RSI 23, oversold · below the 200 average · support at −2.3%",
-"fb1":"Signals with a statistical edge","fb2":"76 technical and macro rules measured over 10 years of history. Only those that worked on data the model didn't learn from, and pass a bear-market stress test, are shown.",
-"fc1":"Chart with layers","fc2":"15-minute to monthly candles, up to 5 years, with 20 and 50 averages, supports and resistances and an RSI panel, in real time.",
-"fd1":"Before the open","fd2":"Futures gaps, macro and earnings calendar, key levels for SPY, QQQ and BTC, options-implied moves and your watchlist.",
-"fe1":"Telegram alerts","fe2":"Price, RSI, supports, resistances, divergences or a new signal. It notifies you once, when it happens.","fe3":"🔔 NVDA · daily RSI(14) 28 (below 30)",
-"ff1":"Macro and sentiment","ff2":"Fed liquidity, odds of rate hikes or cuts, yield curve, inflation, fear & greed and BTC regime, with their measured effect.",
-"h2b":"We measure in public whether it works.","sub-b":"Almost no signal service shows its results. Radar saves a snapshot of every reading and checks, when the horizon ends, whether price moved that way after costs. The good and the bad.",
-"Ver el seguimiento en directo":"See the live track record",
-"p1a":"Out-of-sample validation","p1b":"Each rule is measured on 70% of the history and checked on the remaining 30%.",
-"p2a":"Multiple-testing correction","p2b":"With so many rules, some would win by luck: corrected with Benjamini-Hochberg.",
-"p3a":"Stress test","p3b":"A signal that loses in bear markets is not validated, even if it wins on average.",
-"p4a":"Tracking after costs","p4b":"Every prediction is closed with its real outcome and stored in a database you can download.",
-"h2c":"Plans","sub-c":"Start free with the top 100. Move to Pro when you want all 1,700 assets, short term and unlimited alerts.",
-"Mensual":"Monthly","Anual · 2 meses gratis":"Yearly · 2 months free","Gratis":"Free","who0":"To get to know Radar.","who1":"For people who trade every week.","who2":"For people who want the raw data.",
-"g1":"Top 100 stocks and top 100 crypto","g2":"Full asset page with indicators and chart","g3":"Signals with an edge on daily candles","g4":"Macro and sentiment","g5":"3 Telegram alerts",
-"p1":"Top 1,000 stocks and top 1,000 crypto","p2":"Short term: 1-hour, 4-hour and 12-hour candles","p3":"Complete before-the-open view","p4":"Quick filters: oversold, supports, divergences…","p5":"25 Telegram alerts","p6":"Your watchlist and positions",
-"e1":"Everything in Pro","e2":"Database and CSV download","e3":"Special studies: BTC capitulation and bounces","e4":"100 Telegram alerts","e5":"Early access to new features","e6":"Priority support",
-"Empezar gratis":"Start free","Elegir Pro":"Choose Pro","Elegir Elite":"Choose Elite","Muy pronto":"Coming soon",
-"pay-note":"Secure payment with Stripe. Cancel anytime from your customer portal. Prices include VAT.",
-"h2d":"FAQ","q1":"Does Radar tell me what to buy?","a1":"No. It shows indicators, levels and statistics of what happened in the past after each signal. It is not investment advice or a personalised recommendation; the decisions are yours.",
-"q2":"Where does the data come from?","a2":"Stocks from Nasdaq; crypto from Binance, Coinbase, Kraken, OKX and other exchanges, with the price checked against CoinGecko; macro from the Federal Reserve, the Treasury, the BLS and the ECB.",
-"q3":"How often is it updated?","a3":"Prices every minute. Indicators and signals every 15 minutes. The statistical validation daily for daily candles and every 2 hours for 1-hour candles.",
-"q4":"Can I cancel?","a4":"Yes, anytime, with no commitment. You keep access until the end of the paid period.","q5":"Does it work on mobile?","a5":"Yes. It's designed mobile-first, and alerts arrive on Telegram.",
-"legal":"<b>Legal notice.</b> Radar provides general technical and statistical market information. It is not investment advice or a personalised recommendation to buy, sell or hold any asset, and it does not take into account your situation, goals or risk tolerance. Past results do not guarantee future results and trading involves risk of loss. Possible conflicts of interest: the author may hold positions in the assets shown."};
-let LANG = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'; try { LANG = localStorage.getItem('radar-lang') || LANG; } catch (e) {}
-const ES = {}; document.querySelectorAll('[data-t]').forEach(el => ES[el.dataset.t] = el.innerHTML);
 const PR = {m: {pro: 14.99, elite: 29.99}, a: {pro: 149, elite: 299}};
-let BILL = 'm', PLANS = null;
-const fmt = (v, d = 2) => v == null ? '–' : v.toLocaleString(LANG === 'en' ? 'en-US' : 'es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+let BILL = 'm', PLANS = null, DATA = null;
+const fmt = (v, d = 2) => v == null ? '–' : v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
 function prices() {
-  document.querySelectorAll('[data-p]').forEach(el => { const v = PR[BILL][el.dataset.p]; el.textContent = (LANG === 'en' ? '€' + fmt(v, v % 1 ? 2 : 0) : fmt(v, v % 1 ? 2 : 0) + ' €'); });
-  document.querySelectorAll('[data-per]').forEach(el => el.textContent = BILL === 'm' ? (LANG === 'en' ? '/month' : '/mes') : (LANG === 'en' ? '/year' : '/año'));
+  document.querySelectorAll('[data-p]').forEach(el => { const v = PR[BILL][el.dataset.p]; el.textContent = '€' + fmt(v, v % 1 ? 2 : 0); });
+  document.querySelectorAll('[data-per]').forEach(el => el.textContent = BILL === 'm' ? '/month' : '/year');
   document.querySelectorAll('[data-buy]').forEach(a => {
     const url = PLANS && PLANS[a.dataset.buy] && PLANS[a.dataset.buy][BILL === 'm' ? 'mensual' : 'anual'];
-    if (url) { a.href = '#planes'; a.removeAttribute('aria-disabled'); a.textContent = LANG === 'en' ? EN[a.dataset.t] : ES[a.dataset.t]; }
-    else { a.href = '#planes'; a.setAttribute('aria-disabled', 'true'); a.textContent = LANG === 'en' ? 'Coming soon' : 'Muy pronto'; }
+    const name = a.dataset.buy === 'pro' ? 'Choose Pro' : 'Choose Elite';
+    if (url) { a.removeAttribute('aria-disabled'); a.textContent = name; }
+    else { a.setAttribute('aria-disabled', 'true'); a.textContent = 'Coming soon'; }
   });
 }
-function lang() {
-  document.documentElement.lang = LANG;
-  document.querySelectorAll('[data-t]').forEach(el => { const v = LANG === 'en' ? EN[el.dataset.t] : ES[el.dataset.t]; if (v != null) el.innerHTML = v; });
-  document.getElementById('lang').textContent = LANG === 'en' ? 'ES' : 'EN';
-  prices(); board(); if (window.RadarCuenta) window.RadarCuenta.paint();
-}
-document.getElementById('lang').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; try { localStorage.setItem('radar-lang', LANG); } catch (e) {} lang(); };
 document.querySelectorAll('[data-bill]').forEach(b => b.onclick = () => { BILL = b.dataset.bill; document.querySelectorAll('[data-bill]').forEach(x => x.setAttribute('aria-pressed', x === b)); prices(); });
 document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (a.getAttribute('aria-disabled') !== 'true') window.RadarCuenta.buy(a.dataset.buy, BILL === 'm' ? 'mensual' : 'anual'); }));
 window.RadarCuenta.ready.then(j => { PLANS = j; prices(); });
-let DATA = null;
+prices();
 const PICK = [['cripto', 'BTC'], ['cripto', 'ETH'], ['acciones', 'NVDA'], ['cripto', 'SOL'], ['acciones', 'AAPL'], ['acciones', 'MSFT'], ['acciones', 'TSLA']];
+const TL = {'Alcista fuerte': ['u', '↑↑', 'Bull'], 'Alcista': ['u', '↑', 'Bull'], 'Neutral': ['n', '→', 'Flat'], 'Bajista': ['d', '↓', 'Bear'], 'Bajista fuerte': ['d', '↓↓', 'Bear']};
+const TN = {'Alcista fuerte': 'Strongly bullish', 'Alcista': 'Bullish', 'Neutral': 'Neutral', 'Bajista': 'Bearish', 'Bajista fuerte': 'Strongly bearish'};
 function board() {
   if (!DATA) return;
   const rows = PICK.map(([c, s]) => DATA.assets.find(a => a.clase === c && a.symbol === s)).filter(Boolean);
-  const tl = t => { const sc = t && t.score || 0, L = t && t.label || '';
-    const en = {'Alcista fuerte': 'Strong bull', 'Alcista': 'Bullish', 'Neutral': 'Neutral', 'Bajista': 'Bearish', 'Bajista fuerte': 'Strong bear'};
-    return `<span class="pill ${sc > 0 ? 'u' : sc < 0 ? 'd' : 'n'}" title="${LANG === 'en' ? (en[L] || L) : L}">${sc > 0 ? '↑' : sc < 0 ? '↓' : '→'}<span class="tx"> ${LANG === 'en' ? (en[L] || L) : L}</span></span>`; };
-  document.getElementById('bt').innerHTML = rows.map(a => `<tr><td><b>${a.symbol}</b><span class="n">${a.name || ''}</span></td><td>${fmt(a.price, a.price >= 1000 ? 0 : 2)}</td><td class="hm ${a.r5 > 0 ? 'up' : a.r5 < 0 ? 'dn' : ''}">${a.r5 == null ? '–' : (a.r5 > 0 ? '+' : '') + fmt(a.r5 * 100, 1) + ' %'}</td><td class="${a.rsi < 30 ? 'up' : a.rsi > 70 ? 'dn' : ''}">${a.rsi == null ? '–' : Math.round(a.rsi)}</td><td>${tl(a.trend)}</td></tr>`).join('');
-  const t = new Date(DATA.meta.generated);
-  document.getElementById('bt-time').textContent = (LANG === 'en' ? 'updated ' : 'actualizado ') + t.toLocaleTimeString(LANG === 'en' ? 'en-US' : 'es-ES', {hour: '2-digit', minute: '2-digit'});
+  const tl = t => { const [c, ar, w] = TL[t && t.label] || ['n', '→', 'Flat'];
+    return `<span class="pill ${c}" title="${TN[t && t.label] || ''}">${ar}<span class="tx"> ${w}</span></span>`; };
+  document.getElementById('bt').innerHTML = rows.map(a => `<tr><td><b>${a.symbol}</b><span class="n">${a.name || ''}</span></td><td>${fmt(a.price, a.price >= 1000 ? 0 : 2)}</td><td class="hm ${a.r5 > 0 ? 'up' : a.r5 < 0 ? 'dn' : ''}">${a.r5 == null ? '–' : (a.r5 > 0 ? '+' : '') + fmt(a.r5 * 100, 1) + '%'}</td><td class="${a.rsi < 30 ? 'up' : a.rsi > 70 ? 'dn' : ''}">${a.rsi == null ? '–' : Math.round(a.rsi)}</td><td>${tl(a.trend)}</td></tr>`).join('');
+  document.getElementById('bt-time').textContent = 'updated ' + new Date(DATA.meta.generated).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
 }
 fetch(VIVO + 'latest.json', {cache: 'no-store'}).then(r => r.json()).then(j => { DATA = j; board(); }).catch(() => {
-  document.getElementById('bt').innerHTML = `<tr><td colspan="5" class="muted">${LANG === 'en' ? 'Data unavailable right now.' : 'Los datos no están disponibles ahora mismo.'}</td></tr>`;
+  document.getElementById('bt').innerHTML = '<tr><td colspan="5" class="muted">Data unavailable right now.</td></tr>';
 });
-lang();
 })();
 </script>
 </body>

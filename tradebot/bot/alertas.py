@@ -56,7 +56,7 @@ CMDS = {
 DIV = {"dv": ["div_alcista_rsi", "div_alcista_macd", "div_alcista_4h", "div_alcista_12h"],
        "db": ["div_bajista_rsi", "div_bajista_macd", "div_bajista_4h", "div_bajista_12h"]}
 AYUDA = (
-    "<b>Radar · alertas</b>\n\n"
+    "<b>Quantignus · alertas</b>\n\n"
     "La forma más fácil: en la web abre un activo y pulsa <b>🔔 Crear alerta</b>.\n\n"
     "También puedes escribir aquí:\n"
     "<code>/alerta BTC precio &lt; 58000</code>\n"
@@ -67,7 +67,7 @@ AYUDA = (
     "Las alertas se comprueban cada 15 minutos. Es información técnica, no una recomendación de inversión."
 )
 HELP = (
-    "<b>Radar · alerts</b>\n\n"
+    "<b>Quantignus · alerts</b>\n\n"
     "The easiest way: on the website open an asset and tap <b>🔔 Create alert</b>.\n\n"
     "You can also type here:\n"
     "<code>/alert BTC price &lt; 58000</code>\n"
@@ -193,7 +193,7 @@ def _parse_text(text, assets, lang="es"):
         return None, L(lang, "Formato: <code>/alerta BTC precio &lt; 58000</code> (escribe /ayuda para ver más).", "Format: <code>/alert BTC price &lt; 58000</code> (type /help for more).")
     k = _find(assets, m.group(1))
     if not k:
-        return None, L(lang, f"No encuentro «{html.escape(m.group(1))}» en el Radar.", f"I can't find “{html.escape(m.group(1))}” on Radar.")
+        return None, L(lang, f"No encuentro «{html.escape(m.group(1))}» en Quantignus.", f"I can't find “{html.escape(m.group(1))}” on Quantignus.")
     rest = m.group(2).lower().strip()
     al = {"c": k[0], "s": k[1]}
     mm = re.match(r"^(precio|price|rsi)\s*([<>])\s*([\d.,]+)$", rest)
@@ -240,7 +240,7 @@ def handle_updates(st, assets):
             if al:
                 _add(chat, mine, al)
             else:
-                send(chat, L(lg, "👋 Bienvenido a las alertas del Radar.\n\n" + AYUDA, "👋 Welcome to Radar alerts.\n\n" + HELP))
+                send(chat, L(lg, "👋 Bienvenido a las alertas de Quantignus.\n\n" + AYUDA, "👋 Welcome to Quantignus alerts.\n\n" + HELP))
         elif _cmd(low, "alertas", "alerts", "list"):
             al = mine["alertas"]
             send(chat, L(lg, "Tus alertas:\n", "Your alerts:\n") + "\n".join(f"{i + 1}. {describe(x, lg)}" for i, x in enumerate(al)) if al
@@ -349,7 +349,7 @@ def check(st, assets):
             ok, why = _state(al, d, lg)
             if ok and al.get("armada", True):
                 link = f"{SITE}/app#a={al['c']}|{al['s']}"
-                if send(chat, f"🔔 <b>{html.escape(al['s'])}</b> · {html.escape(why)}\n<a href=\"{link}\">{L(lg, 'Ver en el Radar', 'View on Radar')}</a>\n"
+                if send(chat, f"🔔 <b>{html.escape(al['s'])}</b> · {html.escape(why)}\n<a href=\"{link}\">{L(lg, 'Ver en Quantignus', 'View on Quantignus')}</a>\n"
                               f"<i>{L(lg, 'Información técnica, no una recomendación de inversión.', 'Technical information, not investment advice.')}</i>"):
                     sent += 1
                     al["armada"] = False
