@@ -1,7 +1,7 @@
 Buscando las acciones y criptomonedas más valiosas…
 Capitalizaciones de Nasdaq: AAPL es la mayor.
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 2 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 61 de 180 con historial propio
 acciones: descargando velas de 1d…
   Sin datos válidos para SPCX
   Sin datos válidos para ANT
@@ -13,7 +13,17 @@ acciones: descargando velas de 1d…
   acciones: 100 revisados, 96 válidos · fuentes {'Nasdaq': 96}
 acciones: 100 activos · fuentes: {'Nasdaq': 100}
 cripto: descargando velas de 1d…
-  cripto: 20 revisados, 19 válidos · fuentes {'Binance': 15, 'CoinGecko': 1, 'OKX': 1, 'Kraken': 2}
+HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: FIGR_HELOC-USD"}}}
+$FIGR_HELOC-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['FIGR_HELOC-USD']: No data found, symbol may be delisted
+  Sin datos válidos para FIGR_HELOC
+$HYPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['HYPE-USD']: No data found, symbol may be delisted
+  cripto: 20 revisados, 18 válidos · fuentes {'Binance': 14, 'Yahoo (respaldo)': 1, 'OKX': 1, 'Kraken': 2}
 $CC-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -22,16 +32,16 @@ $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
-$EURSAFO-USD: No data found, symbol may be delisted
+$BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
-['EURSAFO-USD']: No data found, symbol may be delisted
-  Sin datos válidos para EURSAFO
+['BTW-USD']: No data found, symbol may be delisted
+  Sin datos válidos para BTW
 $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 1}
+  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 25, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 3, 'Coinbase': 2, 'Gate': 1, 'KuCoin': 1}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -42,7 +52,7 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-  cripto: 60 revisados, 57 válidos · fuentes {'Binance': 40, 'CoinGecko': 1, 'OKX': 3, 'Kraken': 6, 'Gate': 3, 'Coinbase': 2, 'KuCoin': 2}
+  cripto: 60 revisados, 55 válidos · fuentes {'Binance': 38, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 2}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -60,7 +70,7 @@ $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 51, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 3, 'KuCoin': 4}
+  cripto: 80 revisados, 74 válidos · fuentes {'Binance': 49, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 8, 'Coinbase': 3, 'Gate': 3, 'KuCoin': 4}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -75,20 +85,23 @@ $GRASS-USD: No data found, symbol may be delisted
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-  cripto: 100 revisados, 94 válidos · fuentes {'Binance': 62, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
-  Sin datos válidos para O
+  cripto: 100 revisados, 92 válidos · fuentes {'Binance': 60, 'Yahoo (respaldo)': 4, 'OKX': 5, 'Kraken': 9, 'Coinbase': 5, 'Gate': 3, 'KuCoin': 5, 'MEXC': 1}
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
 $CAP-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['CAP-USD']: No data found, symbol may be delisted
   Sin datos válidos para CAP
-cripto: 100 activos · fuentes: {'Binance': 66, 'CoinGecko': 1, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 6, 'KuCoin': 5, 'Yahoo (respaldo)': 3, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 65, 'Yahoo (respaldo)': 5, 'OKX': 5, 'Kraken': 9, 'Coinbase': 6, 'Gate': 3, 'KuCoin': 6, 'MEXC': 1}
 Descargados 200 activos.
 Universo ampliado: 900 acciones y 838 cripto más
-Ampliado: 893 acciones y 598 cripto con datos · 1364 s
-  Sentimiento · miedo y codicia cripto: 3237 días, último 2026-12-16 = 6
+Ampliado: 893 acciones y 596 cripto con datos · 2163 s
+  Sentimiento · miedo y codicia cripto: 3238 días, último 2026-12-17 = 8
   Sentimiento · miedo y codicia acciones (CNN): 263 días, último 2026-12-16 = 23
-  Sentimiento · VIX: 9338 días, último 2026-12-15 = 25
+  Sentimiento · VIX: 9339 días, último 2026-12-16 = 24
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
@@ -104,30 +117,30 @@ $ZQH28.CBT: No data found, symbol may be delisted
 1 Failed download:
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
-Ampliado: 1491 activos y 456 señales → ampliado.json
+Ampliado: 1488 activos y 560 señales → ampliado.json
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-16.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 197 guardada (200 activos, 47 oportunidades) · 2935 predicciones al día
-¿Rentable? Sin evidencia · 87 operaciones en 23 fotos · media -2.19 % tras costes
+Foto del día guardada: 2026-12-17.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 199 guardada (200 activos, 68 oportunidades) · 3067 predicciones al día
+¿Rentable? Sin evidencia · 89 operaciones en 24 fotos · media -2.12 % tras costes
 
-Reglas con ventaja validada: 6
-Señales activas hoy: 47
-   clase activo                                               senal        nota direccion  horizonte  prob_subida  prob_normal
-  cripto   BTSE Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada   alcista          1     0.466633     0.469612
-  cripto   BTSE                            RSI(14) por encima de 70    Validada   alcista          1     0.476110     0.469612
-acciones   SHEL                    Caída de más del 10 % en 5 velas Prometedora   alcista          5     0.606432     0.539595
-acciones    PFE                    Caída de más del 10 % en 5 velas Prometedora   alcista          5     0.606432     0.539595
-  cripto  APEPE                            RSI(14) por encima de 70    Validada   alcista          1     0.476110     0.469612
-acciones    XOM                    Caída de más del 10 % en 5 velas Prometedora   alcista          5     0.606432     0.539595
-acciones   SHEL                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones    PFE                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   MSFT                   Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.605882     0.539595
-acciones    AXP                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   MSFT                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones    XOM                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones    TTE                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   HSBC                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   NVDA                   Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.605882     0.539595
+Reglas con ventaja validada: 5
+Señales activas hoy: 68
+   clase activo                                       senal        nota direccion  horizonte  prob_subida  prob_normal
+  cripto   BTSE                    RSI(14) por encima de 70    Validada   alcista          1     0.475420     0.469609
+  cripto  APEPE                    RSI(14) por encima de 70    Validada   alcista          1     0.475420     0.469609
+acciones   SHEL            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.627787     0.551013
+acciones   SHEL                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+acciones   MSFT           Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.605882     0.539595
+acciones    PFE            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.627787     0.551013
+  cripto  APEPE Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.482189     0.469609
+  cripto   BTSE Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.482189     0.469609
+acciones    TTE                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+acciones    PFE                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+acciones    AXP                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+acciones   MSFT                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+acciones   HSBC                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+acciones    XOM            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.627787     0.551013
+acciones    XOM                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
