@@ -428,7 +428,7 @@ function sentCard() {
   <p class="xs muted">«Compra cuando hay miedo» es una idea muy popular, pero no siempre se cumple: el miedo puede durar semanas y el precio seguir cayendo antes de girar. Arriba tienes lo que pasó de verdad en el historial, medido con los mismos filtros que el resto de señales.</p></div>`;
 }
 
-/* ---------- precios en directo (cada minuto) ---------- */
+/* ---------- precios en directo (cada 30 segundos) ---------- */
 // Cripto: CoinGecko. Acciones y futuros: Yahoo (incluye preapertura y after-hours).
 // Los sirve la función de Netlify /api/precios; donde no existe (copia sin servidor), no se muestra.
 let LIVE = null, LIVE_ERR = 0;
@@ -474,7 +474,7 @@ async function pollLive() {
   } catch (e) { if (LIVE) LIVE_ERR = 1; }
   patchLive();
 }
-setInterval(pollLive, 60000);
+setInterval(pollLive, 30000);  // precios en directo cada 30 s
 setInterval(() => { if (LIVE) { const el = $('#live'); if (el) el.innerHTML = liveStrip(); } }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLive(); });
 

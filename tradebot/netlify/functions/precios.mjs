@@ -3,8 +3,8 @@
 // - Acciones: Nasdaq (precio con preapertura y after-hours); Yahoo solo si Nasdaq falla para un valor.
 // - Futuros de índices (S&P 500, Nasdaq 100, Dow Jones, Russell 2000): cotizan casi 24 horas,
 //   así que dan el pulso del mercado cuando la bolsa está cerrada.
-// La CDN de Netlify guarda la respuesta 60 s: aunque haya muchas personas mirando, se consulta
-// a las fuentes como mucho una vez por minuto.
+// La CDN de Netlify guarda la respuesta 25 s: aunque haya muchas personas mirando, cada combinación
+// de activos se consulta a las fuentes como mucho unas dos veces por minuto.
 
 const FUT = [['ES=F', 'S&P 500'], ['NQ=F', 'Nasdaq 100'], ['YM=F', 'Dow Jones'], ['RTY=F', 'Russell 2000']];
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -93,8 +93,8 @@ export default async (req) => {
     estado: Object.values(s)[0]?.st || fut[0]?.st || null};
   return new Response(JSON.stringify(body), {headers: {
     'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'public, max-age=30',
-    'netlify-cdn-cache-control': 'public, max-age=60, stale-while-revalidate=60',
+    'cache-control': 'public, max-age=20',
+    'netlify-cdn-cache-control': 'public, max-age=25, stale-while-revalidate=30',
   }});
 };
 
