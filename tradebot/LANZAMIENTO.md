@@ -16,6 +16,11 @@ Nada de esto es opcional. Revisar punto por punto antes de abrir al público o d
   - Los datos en vivo dejan de leerse de raw.githubusercontent.com (no funciona con repositorio privado): la web los pide a
     Supabase Storage o a una función de Netlify que comprueba la sesión y el plan.
 
+- [ ] **Datos de acciones con licencia.** Hoy salen de las API internas de nasdaq.com y Yahoo Finance, cuyas condiciones no
+  permiten un uso comercial ni redistribuirlos. Contratar un proveedor con licencia de visualización (p. ej. Polygon/Massive,
+  Twelve Data, FMP; con 15 min de retraso desde ~30–100 $/mes). Tiempo real de acciones = proveedor + licencias de las bolsas
+  (cientos de $/mes): decidir según suscriptores. Revisar también las condiciones de uso de cada exchange de cripto.
+
 ## Claves que han pasado por el chat (renovar todas)
 - [ ] Supabase: crear una clave secreta nueva, ponerla en Netlify (`SUPABASE_SECRET_KEY`) y borrar la antigua.
 - [ ] Telegram: `/revoke` en BotFather y actualizar el secreto `TELEGRAM_BOT_TOKEN` en GitHub.
