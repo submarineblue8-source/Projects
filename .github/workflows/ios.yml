@@ -48,15 +48,18 @@ jobs:
           shot() {
             xcrun simctl terminate "$DEV" com.quantignus.app 2>/dev/null || true
             SIMCTL_CHILD_QG_TAB="$2" SIMCTL_CHILD_QG_OPEN="$3" xcrun simctl launch "$DEV" com.quantignus.app
-            sleep "${4:-14}"
+            sleep "${4:-30}"
             xcrun simctl io "$DEV" screenshot "shots/$1.png"
           }
-          shot 1-market market "" 16
-          shot 2-asset market "acciones|NVDA" 16
-          shot 3-crypto market "cripto|BTC" 16
+          shot 1-market market "" 40
+          shot 2-asset market "acciones|NVDA"
+          shot 3-crypto market "cripto|BTC"
           shot 4-signals signals ""
           shot 5-macro macro ""
-          shot 6-account account "" 6
+          shot 6-account account ""
+          echo "--- informes de cierre inesperado ---"
+          ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i quantignus || echo "ninguno"
+          for f in ~/Library/Logs/DiagnosticReports/Quantignus*; do [ -f "$f" ] && head -c 6000 "$f"; done || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

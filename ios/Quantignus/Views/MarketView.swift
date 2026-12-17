@@ -60,10 +60,10 @@ struct MarketView: View {
             .navigationDestination(for: String.self) { id in AssetView(id: id) }
             .task(id: account.limits.top) { if account.limits.top >= 1000 { await store.loadExt() } }
             .onAppear {
-                if let s = ProcessInfo.processInfo.environment["QG_OPEN"], path.isEmpty, store.asset(s) != nil { path = [s] }
+                if let s = ProcessInfo.processInfo.environment["QG_OPEN"], !s.isEmpty, path.isEmpty, store.asset(s) != nil { path = [s] }
             }
             .onChange(of: store.daily?.meta.generated) { _, _ in
-                if let s = ProcessInfo.processInfo.environment["QG_OPEN"], path.isEmpty { path = [s] }
+                if let s = ProcessInfo.processInfo.environment["QG_OPEN"], !s.isEmpty, path.isEmpty { path = [s] }
             }
         }
     }

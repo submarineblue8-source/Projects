@@ -206,12 +206,28 @@ final class Store: ObservableObject {
 
     // ---------- gráficas ----------
     func candles(_ a: Asset, tf: String) async -> [[Double]] {
-        var q = "c=\(a.clase)&s=\(enc(a.symbol))&tf=\(tf)"
-        if a.isCrypto, let p = a.price { q += "&p=\(p)" }
+        if tf == "4h" {   // como en la web: velas de 4 h construidas con las de 1 h (UTC 0, 4, 8…)
+            let h = await candles(a, tf: "1h")
+            var out: [[Double]] = []
+            for b in h {
+                let k = b[0] - b[0].truncatingRemainder(dividingBy: 4 * 3_600_000)
+                if var l = out.last, l[0] == k {
+                    l[2] = max(l[2], b[2]); l[3] = min(l[3], b[3]); l[4] = b[4]; l[5] += b.count > 5 ? b[5] : 0
+                    out[out.count - 1] = l
+                } else { out.append([k, b[1], b[2], b[3], b[4], b.count > 5 ? b[5] : 0]) }
+            }
+            return out
+        }
+        let sym = a.isCrypto ? a.symbol : (a.live ?? a.symbol)
+        var q = "c=\(a.clase)&s=\(enc(sym))&tf=\(tf)"
+        if a.isCrypto, let p = price(a), p > 0 { q += "&p=" + String(format: "%.3g", p) }
         guard let u = URL(string: Account.site + "/api/velas?" + q),
               let (d, _) = try? await URLSession.shared.data(from: u),
               let c = try? JSONDecoder().decode(Candles.self, from: d) else { return [] }
-        return c.bars.compactMap { b in b.count >= 5 && b[0] != nil && b[4] != nil ? b.map { $0 ?? 0 } : nil }
+        return c.bars.compactMap { b -> [Double]? in
+            guard b.count >= 5, let t = b[0], let o = b[1], let h = b[2], let l = b[3], let cl = b[4] else { return nil }
+            return [t, o, h, l, cl, b.count > 5 ? (b[5] ?? 0) : 0]
+        }
     }
 
     func toggleWatch(_ id: String) {

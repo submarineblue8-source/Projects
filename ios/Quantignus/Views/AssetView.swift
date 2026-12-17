@@ -10,6 +10,7 @@ struct AssetView: View {
     @State private var bars: [[Double]] = []
     @State private var loadingBars = false
     @State private var alertOpen = false
+    @State private var opts = ChartOptions()
 
     var body: some View {
         Group {
@@ -56,7 +57,7 @@ struct AssetView: View {
     }
 
     func priceHeader(_ a: Asset) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .center, spacing: 6) {
             HStack(spacing: 8) {
                 Text(a.name ?? a.symbol).font(.subheadline).foregroundStyle(Q.muted).lineLimit(1)
                 Pill(text: "#\(a.rank)")
@@ -68,47 +69,64 @@ struct AssetView: View {
                     .contentTransition(.numericText()).animation(.default, value: store.price(a))
                 Text(Fmt.pct(store.change(a), digits: 2)).font(.headline.monospaced()).foregroundStyle(Q.tone(store.change(a)))
             }
-            if let st = store.live[a.id]?.st, !st.isEmpty { Text(TR.t(st)).font(.caption).foregroundStyle(Q.muted) }
+            if let st = store.live[a.id]?.st, !st.isEmpty { Text(marketState(st)).font(.caption).foregroundStyle(Q.muted) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     func chartCard(_ a: Asset) -> some View {
-        let tfs = a.isCrypto ? ["15m", "1h", "4h", "1d", "1w"] : ["15m", "1h", "1d", "1w"]
-        let pts = bars.suffix(tf == "1d" ? 180 : 120)
-        let lo = pts.map { $0[3] }.min() ?? 0, hi = pts.map { $0[2] }.max() ?? 1
-        let up = (pts.last?[4] ?? 0) >= (pts.first?[4] ?? 0)
+        let tfs = a.isCrypto ? ["15m", "1h", "4h", "1d", "1w", "1M"] : ["15m", "1h", "1d", "1w", "1M"]
         return VStack(spacing: 10) {
             ZStack {
-                if pts.count > 1 {
-                    Chart(Array(pts.enumerated()), id: \.offset) { e in
-                        let i = e.offset, b = e.element
-                        AreaMark(x: .value("t", i), yStart: .value("lo", lo), yEnd: .value("c", b[4]))
-                            .foregroundStyle(LinearGradient(colors: [(up ? Q.up : Q.dn).opacity(0.22), .clear], startPoint: .top, endPoint: .bottom))
-                        LineMark(x: .value("t", i), y: .value("c", b[4])).foregroundStyle(up ? Q.up : Q.dn).lineStyle(StrokeStyle(lineWidth: 1.8))
-                    }
-                    .chartYScale(domain: lo...max(hi, lo + 1e-9))
-                    .chartXAxis(.hidden)
-                    .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
-                        AxisGridLine().foregroundStyle(Q.line)
-                        AxisValueLabel().foregroundStyle(Q.muted)
-                    } }
+                if bars.count > 1 {
+                    ProChart(bars: bars, livePrice: store.price(a), levels: a.lv, tf: tf, opts: opts)
                 } else if !loadingBars {
-                    Sparkline(values: a.spark).padding(.vertical, 20)
+                    VStack(spacing: 6) {
+                        Sparkline(values: a.spark).frame(height: 160)
+                        Text("Couldn't load candles. Showing the last 90 days.").font(.caption2).foregroundStyle(Q.muted)
+                    }
                 }
-                if loadingBars { ProgressView() }
+                if loadingBars && bars.isEmpty { ProgressView() }
             }
-            .frame(height: 210)
-            Picker("", selection: $tf) { ForEach(tfs, id: \.self) { Text($0.uppercased()).tag($0) } }.pickerStyle(.segmented)
+            .frame(height: opts.rsi ? 330 : 260)
+            Picker("", selection: $tf) { ForEach(tfs, id: \.self) { Text($0 == "1M" ? "1MO" : $0.uppercased()).tag($0) } }.pickerStyle(.segmented)
+            HStack(spacing: 8) {
+                toggle("EMA 20/50", $opts.ema, Q.acc)
+                toggle("MA 200", $opts.ma200, Color(hex: 0x7FA8FF))
+                toggle("S/R", $opts.levels, Q.up)
+                toggle("RSI", $opts.rsi, Color(hex: 0xC9A7FF))
+            }
+            .frame(maxWidth: .infinity)
+            Text("Hold and drag to inspect a candle · pinch to zoom").font(.caption2).foregroundStyle(Q.muted)
         }
         .card()
     }
 
+    func toggle(_ t: String, _ on: Binding<Bool>, _ c: Color) -> some View {
+        Button { on.wrappedValue.toggle() } label: {
+            Text(t).font(.caption2.weight(.semibold)).lineLimit(1).padding(.horizontal, 9).padding(.vertical, 6)
+                .foregroundStyle(on.wrappedValue ? c : Q.muted)
+                .background((on.wrappedValue ? c : Q.muted).opacity(on.wrappedValue ? 0.15 : 0.08), in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
     func loadBars(_ a: Asset) async {
         loadingBars = true
-        let b = await store.candles(a, tf: tf)
-        if !b.isEmpty { bars = b } else if bars.isEmpty { bars = [] }
+        bars = []
+        bars = await store.candles(a, tf: tf)
         loadingBars = false
+        // las velas se refrescan solas (cada minuto en intradía, cada 5 en diario)
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(tf == "15m" || tf == "1h" || tf == "4h" ? 60 : 300))
+            if Task.isCancelled { break }
+            let b = await store.candles(a, tf: tf)
+            if !b.isEmpty { bars = b }
+        }
+    }
+
+    func marketState(_ s: String) -> String {
+        switch s.lowercased() { case "post": return "After hours"; case "pre": return "Pre-market"; case "regular", "open": return "Market open"; case "closed": return "Market closed"; default: return TR.t(s) }
     }
 
     func horizonsCard(_ a: Asset) -> some View {
