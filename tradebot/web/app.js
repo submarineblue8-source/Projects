@@ -120,8 +120,10 @@ const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0
 const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
-const TABS_ALL = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Señales'], ['rank', 'Ranking'], ['macro', 'Macro'], ['rules', 'Conocimiento'],
-  ['track', 'Seguimiento', 1], ['streaks', 'Rachas', 1]];
+// [clave, nombre, 1 = solo admin, 2 = no sale en la barra (se entra desde «Extras»)]
+const TABS_ALL = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Señales'], ['rank', 'Ranking'], ['macro', 'Macro'], ['more', 'Extras'],
+  ['rules', 'Signal library', 2], ['track', 'Seguimiento', 1], ['streaks', 'Rachas', 1]];
+const EXTRAS = [['rules', '📚', 'Signal library', 'Every classic trading idea we tested, how often it worked and whether it passed validation. Useful to understand where each signal comes from.']];
 // Pestañas internas (solo cuentas con app_metadata.role = "admin"): datos para aprender, no aportan al usuario.
 const isAdmin = () => { try { return (window.RadarCuenta?.user()?.app_metadata || {}).role === 'admin'; } catch (e) { return false; } };
 const TABS = new Proxy([], {get: (t, k) => { const v = TABS_ALL.filter(x => !x[2] || isAdmin()); const r = v[k]; return typeof r === 'function' ? r.bind(v) : r; }});
@@ -134,7 +136,7 @@ const I = {
 
 let D = null;
 const H0 = decodeURIComponent(location.hash.slice(1));
-const S = {tab: (H0 && !H0.startsWith('a=') ? H0 : 'market'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', mh: '6 meses', grade: 'all', asset: H0.startsWith('a=') ? H0.slice(2) : null};
+const S = {tab: (H0 && !H0.startsWith('a=') ? H0 : 'market'), cls: 'all', q: '', sort: 'cap', rmode: 'best', side: 'both', plazo: 'all', itv: '1d', tm: 'd', mh: '6 meses', grade: 'all', lib: 'ev', asset: H0.startsWith('a=') ? H0.slice(2) : null};
 if (!TABS.some(t => t[0] === S.tab)) S.tab = 'opps';
 
 const dark = () => true;
@@ -1157,6 +1159,10 @@ function vStreaks() {
   <p class="sm muted">Velas ${S.itv === '1h' ? 'de 1 hora: cada vela roja es una hora en negativo (por ejemplo, «1 roja» = los últimos 60 minutos en rojo)' : 'diarias'}. Para velas de 5 minutos usa en tu ordenador: <span class="mono">python main.py rachas BTC-USD --intervalo 5m</span></p>`;
 }
 
+function vMore() {
+  return `<div class="head"><h1>Extras</h1><p>Extra tools and background. Not needed day to day, but there if you want to dig deeper.</p></div>
+  <div class="grid">${EXTRAS.map(([k, ic, n, d]) => `<button class="card extra" data-tab="${k}"><span class="exi" aria-hidden="true">${ic}</span><span><b>${n}</b><span class="sm muted">${d}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;
+}
 function vRules() {
   const groups = {};
   for (const r of D.rules) if (inCls(r.clase)) (groups[r.clase + '|' + r.regla] ||= []).push(r);
@@ -1164,15 +1170,15 @@ function vRules() {
   let items = Object.entries(groups).map(([k, rows]) => {
     rows.sort((a, b) => order[a.nota] - order[b.nota] || Math.abs(b.edge_OOS || 0) - Math.abs(a.edge_OOS || 0));
     return {k, rows, best: rows[0]};
-  }).filter(x => S.grade === 'all' || x.best.nota === S.grade);
+  }).filter(x => S.lib === 'all' || (S.lib === 'ev' ? ['Validada', 'Prometedora'].includes(x.best.nota) : x.best.nota === S.lib));
   items.sort((a, b) => order[a.best.nota] - order[b.best.nota]);
-  return `<div class="head"><h1>Lo que ha aprendido el bot</h1><p>Cada idea clásica de trading puesta a prueba. Solo es «Validada» si gana fuera de muestra, después de costes y tras corregir por haber probado muchas reglas. Si una señal salta a la vez en muchos activos (por ejemplo, en una caída de todo el mercado), cuenta como un solo caso: así no se infla la confianza.</p></div>
-  <div class="chips">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>
+  return `<div class="row" style="gap:10px"><button class="chip" data-tab="more">‹ Extras</button></div><div class="head"><h1>Signal library</h1><p>Every classic trading idea we tested. A signal is «Validated» only if it beat chance on data the model never saw, after costs and after correcting for testing many ideas at once. By default you see only the ones with evidence.</p></div>
+  <div class="chips">${[['ev', 'With evidence'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['all', 'Todas']].map(([k, n]) => `<button class="chip" data-lib="${k}" aria-pressed="${S.lib === k}">${n}</button>`).join('')}</div>
   <div class="grid">${items.map(({rows, best}) => {
     const info = D.info[best.regla], isAbs = info.metric === 'abs';
     return `<div class="card rule"><div class="row between wrapr"><span class="row" style="gap:6px">${famTag(info.family)}<span class="tag">${CLS[best.clase]}</span></span><span class="tag ${esc(best.nota)}">${esc(best.nota)}</span></div>
     <h2>${esc(info.name)}</h2><p class="sm muted">${esc(info.why)}</p>
-    <div class="kv"><div><span>Los datos dicen</span><b style="font-family:Geist,system-ui,sans-serif">${esc(best.direccion)}</b></div><div><span>${isAbs ? 'Movimiento medio' : 'Prob. de subida'}</span><b>${isAbs ? pct(best.mean_OOS) : pct(best.win_OOS, false, 0)}</b></div><div><span>${isAbs ? 'Casos' : 'Normal'}</span><b>${isAbs ? (best.n_ALL || 0).toLocaleString(LOC()) : pct(best.base_win_OOS, false, 0)}</b></div></div>
+    <div class="kv"><div><span>Los datos dicen</span><b style="font-family:Geist,system-ui,sans-serif">${['Validada', 'Prometedora'].includes(best.nota) ? esc(best.direccion) : 'no clear effect'}</b></div><div><span>${isAbs ? 'Movimiento medio' : 'Prob. de subida'}</span><b>${isAbs ? pct(best.mean_OOS) : pct(best.win_OOS, false, 0)}</b></div><div><span>${isAbs ? 'Casos' : 'Normal'}</span><b>${isAbs ? (best.n_ALL || 0).toLocaleString(LOC()) : pct(best.base_win_OOS, false, 0)}</b></div></div>
     <details><summary>Ver por horizonte y fuente ›</summary><table class="mini"><tr><th>Plazo</th><th>Nota</th><th>${isAbs ? 'Mov.' : 'Prob.'}</th><th>Medio</th><th>Neto</th><th>Casos</th><th title="Casos simultáneos en varios activos cuentan como uno">Periodos</th></tr>
     ${rows.slice().sort((a, b) => a.h - b.h).map(r => `<tr><td style="font-family:Geist,sans-serif">${HL(r.clase, r.h)}</td><td style="font-family:Geist,system-ui,sans-serif">${esc(r.nota)}</td><td>${isAbs ? pct(r.mean_OOS) : pct(r.win_OOS, false, 0)}</td><td>${pct(r.mean_OOS, !isAbs)}</td><td>${isAbs ? '–' : pct(r.neto_oos, true)}</td><td>${(r.n_ALL || 0).toLocaleString(LOC())}</td><td>${r.nef_ALL == null ? '–' : Math.round(r.nef_ALL).toLocaleString(LOC())}</td></tr>`).join('')}</table>
     <p class="sm muted" style="margin-top:8px">Fuente: ${esc(info.source)}</p></details></div>`;
@@ -1456,11 +1462,12 @@ function vPre() {
 function render() {
   themeBtn();
   $('#cls').innerHTML = [['all', 'Todo'], ['acciones', 'Acciones'], ['cripto', 'Cripto']].map(([k, n]) => `<button data-cls="${k}" aria-pressed="${S.cls === k}">${n}</button>`).join('');
-  $('#tabs').innerHTML = TABS.map(([k, n, adm]) => `<button data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${n}${adm ? ' <span class="lock">Admin</span>' : ''}</button>`).join('');
+  const curTab = TABS_ALL.find(x => x[0] === S.tab)?.[2] === 2 ? 'more' : S.tab;
+  $('#tabs').innerHTML = TABS.filter(x => x[2] !== 2).map(([k, n, adm]) => `<button data-tab="${k}" ${curTab === k ? 'aria-current="page"' : ''}>${n}${adm ? ' <span class="lock">Admin</span>' : ''}</button>`).join('');
   const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días${lk('corto')}</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
-  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' || S.tab === 'pre' ? '' : bar) + demo + ({pre: vPre, opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab] || vOpps)();
+  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' || S.tab === 'pre' || S.tab === 'more' ? '' : bar) + demo + ({pre: vPre, opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules, more: vMore}[S.tab] || vOpps)();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   if (S.asset) setTimeout(mountChart, 0);
@@ -1515,12 +1522,13 @@ document.addEventListener('click', e => {
   const ovb = e.target.closest('[data-ov]');
   if (ovb) { OV[ovb.dataset.ov] = !OV[ovb.dataset.ov]; try { localStorage.setItem('radar-ov', JSON.stringify(OV)); } catch (x) {} ovb.setAttribute('aria-pressed', !!OV[ovb.dataset.ov]); return drawChart(); }
   if (ctf) { CH.tf = ctf.dataset.ctf; CH.n = startBars(); CH.off = 0; CH.cross = null; document.querySelectorAll('[data-ctf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ctf === CH.tf)); return mountChart(); }
-  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-dv],[data-asset],[data-close],#theme');
+  const t = e.target.closest('[data-tab],[data-cls],[data-grade],[data-lib],[data-rmode],[data-side],[data-plazo],[data-itv],[data-tm],[data-mh],[data-dv],[data-asset],[data-close],#theme');
   if (!t) return;
   if (t.id === 'theme') { const n = dark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar-theme', n) } catch (x) {} return themeBtn(); }
   if (t.dataset.tab) { e.preventDefault(); S.tab = t.dataset.tab; S.asset = null; history.replaceState(null, '', '#' + S.tab); scrollTo(0, 0); }
   else if (t.dataset.cls) S.cls = t.dataset.cls;
   else if (t.dataset.grade) S.grade = t.dataset.grade;
+  else if (t.dataset.lib) S.lib = t.dataset.lib;
   else if (t.dataset.rmode) S.rmode = t.dataset.rmode;
   else if (t.dataset.tm) S.tm = t.dataset.tm;
   else if (t.dataset.mh) S.mh = t.dataset.mh;
