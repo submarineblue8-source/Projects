@@ -100,6 +100,7 @@ function setLang(l) {
   document.title = l === 'en' ? 'Radar · Market probabilities' : 'Radar · Probabilidades de mercado';
   render();
   const lb = document.getElementById('lang'); if (lb) lb.textContent = l === 'en' ? 'ES' : 'EN';
+  if (window.RadarCuenta) window.RadarCuenta.paint();
 }
 if (trObs && typeof document !== 'undefined' && document.body) trObs.observe(document.body, {childList: true, subtree: true, characterData: true});
 
@@ -1126,8 +1127,8 @@ function vMarket() {
   ${sentLine()}${btcBanner()}${capBanner()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top 100</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' ? ' · cargando…' : ''}</button></div>` : ''}
-  <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}</button>`).join('')}</div>
+  ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top 100</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' ? ' · cargando…' : ''}${lk('top1000')}</button></div>` : ''}
+  <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}${k === 'all' ? '' : lk('filtros')}</button>`).join('')}</div>
   ${S.scan && S.scan !== 'all' ? `<p class="xs muted">${list.length} activos cumplen el filtro.</p>` : ''}
   <div class="list" role="list"><div class="li h mkt" aria-hidden="true"><span>Activo</span><span class="hm">Últimos 90</span><span class="num">Precio</span><span class="num">Variación</span><span class="num hm">RSI</span><span class="num"><span class="hzm hzhd" title="1–7 días · 7–30 días · 1–6 meses"><i>7d</i><i>30d</i><i>6m</i></span></span></div>
   ${list.slice(0, S.mlim || 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li mkt" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span class="hm" style="height:26px">${spark(a.spark)}</span><span class="num">${lp(a)}</span><span class="num">${lc(a, false)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${hzMini(a.clase, a.symbol)}</span></button>`).join('')}</div>${list.length > (S.mlim || 250) ? `<button class="chip" data-more style="align-self:center;margin:12px auto;display:block">Ver ${Math.min(250, list.length - (S.mlim || 250))} más de ${list.length}</button>` : ''}`;
@@ -1442,7 +1443,7 @@ function render() {
   themeBtn();
   $('#cls').innerHTML = [['all', 'Todo'], ['acciones', 'Acciones'], ['cripto', 'Cripto']].map(([k, n]) => `<button data-cls="${k}" aria-pressed="${S.cls === k}">${n}</button>`).join('');
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${n}</button>`).join('');
-  const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días</button></div></div>`;
+  const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días${lk('corto')}</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
   $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' || S.tab === 'pre' ? '' : bar) + demo + ({pre: vPre, opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules}[S.tab] || vOpps)();
@@ -1474,6 +1475,14 @@ document.addEventListener('submit', e => {
   if (!x.entry || !x.qty) return;
   POS.push(x); save('radar-pos', POS); render();
 });
+const canF = f => !window.RadarCuenta || window.RadarCuenta.can(f);
+const lk = f => canF(f) ? '' : '<span class="lock">Pro</span>';
+window.addEventListener('radar-cuenta', () => {
+  if (!canF('top1000') && S.top === '1000') S.top = '100';
+  if (!canF('filtros') && S.scan && S.scan !== 'all') S.scan = 'all';
+  if (!canF('corto') && S.itv === '1h') { S.itv = '1d'; D = (CACHE['1d'] && CACHE['1d'] !== 'loading') ? CACHE['1d'] : D; }
+  try { if (D) render(); } catch (e) {}
+});
 document.addEventListener('click', e => {
   if (e.target.closest('#lang')) return setLang(LANG === 'en' ? 'es' : 'en');
   const wlb = e.target.closest('[data-wl]'); if (wlb) { e.preventDefault(); return toggleWL(wlb.dataset.wl); }
@@ -1481,8 +1490,10 @@ document.addEventListener('click', e => {
   const dp = e.target.closest('[data-delpos]'); if (dp) { e.preventDefault(); POS.splice(+dp.dataset.delpos, 1); save('radar-pos', POS); return render(); }
   if (e.target.closest('[data-bell]')) { e.preventDefault(); S.alertOpen = !S.alertOpen; return render(); }
   if (e.target.closest('[data-more]')) { S.mlim = (S.mlim || 250) + 250; return render(); }
-  const tb = e.target.closest('[data-top]'); if (tb) { S.top = tb.dataset.top; S.mlim = 250; if (S.top === '1000') loadExt(); pollLive(); return render(); }
-  const scb = e.target.closest('[data-scan]'); if (scb) { S.scan = scb.dataset.scan; return render(); }
+  const tb = e.target.closest('[data-top]'); if (tb && tb.dataset.top === '1000' && !canF('top1000')) return window.RadarCuenta.upsell('top1000');
+  if (tb) { S.top = tb.dataset.top; S.mlim = 250; if (S.top === '1000') loadExt(); pollLive(); return render(); }
+  const scb = e.target.closest('[data-scan]'); if (scb && scb.dataset.scan !== 'all' && !canF('filtros')) return window.RadarCuenta.upsell('filtros');
+  if (scb) { S.scan = scb.dataset.scan; return render(); }
   const ag = e.target.closest('[data-agall]'); if (ag) { S.agAll = ag.dataset.agall === '1'; return render(); }
   const ctf = e.target.closest('[data-ctf]');
   const ovb = e.target.closest('[data-ov]');
@@ -1500,7 +1511,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.dv) S.dv = t.dataset.dv;
   else if (t.dataset.side) S.side = t.dataset.side;
   else if (t.dataset.plazo) S.plazo = t.dataset.plazo;
-  else if (t.dataset.itv) { if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = (CACHE[S.itv] && CACHE[S.itv] !== 'loading') ? CACHE[S.itv] : null; render(); return load(); } }
+  else if (t.dataset.itv) { if (t.dataset.itv === '1h' && !canF('corto')) return window.RadarCuenta.upsell('corto'); if (S.itv !== t.dataset.itv) { S.itv = t.dataset.itv; S.plazo = 'all'; S.asset = null; D = (CACHE[S.itv] && CACHE[S.itv] !== 'loading') ? CACHE[S.itv] : null; render(); return load(); } }
   else if (t.dataset.asset) { S.asset = t.dataset.asset; S.alertOpen = false; history.replaceState(null, '', '#a=' + encodeURIComponent(S.asset)); }
   else if (t.hasAttribute('data-close')) { S.asset = null; history.replaceState(null, '', '#' + S.tab); }
   render();

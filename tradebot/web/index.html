@@ -100,7 +100,10 @@ h2.d{font-size:clamp(30px,4.2vw,48px);margin:0 0 14px;max-width:18em}
 .faq p{color:var(--muted);margin:10px 0 0}
 footer{border-top:1px solid var(--line);padding:40px 0 56px;font-size:13.5px;color:var(--muted)}
 footer .legal{max-width:62em}
+header .acc{width:auto;padding:0 12px;font-weight:600}
+@media(max-width:560px){header .acc .rx-pl{display:none}}
 </style>
+<script src="/cuenta.js"></script>
 </head>
 <body>
 <header>
@@ -109,6 +112,7 @@ footer .legal{max-width:62em}
     <nav aria-label="Secciones"><a href="#funciones" data-t="Funciones">Funciones</a><a href="#transparencia" data-t="Transparencia">Transparencia</a><a href="#planes" data-t="Planes">Planes</a><a href="#preguntas" data-t="Preguntas">Preguntas</a></nav>
     <span class="sp"></span>
     <button class="lang" id="lang" aria-label="Idioma / Language">EN</button>
+    <button class="lang acc" data-cuenta>Entrar</button>
     <a class="btn" href="/app" data-t="Abrir Radar">Abrir Radar</a>
   </div>
 </header>
@@ -274,7 +278,7 @@ function prices() {
   document.querySelectorAll('[data-per]').forEach(el => el.textContent = BILL === 'm' ? (LANG === 'en' ? '/month' : '/mes') : (LANG === 'en' ? '/year' : '/año'));
   document.querySelectorAll('[data-buy]').forEach(a => {
     const url = PLANS && PLANS[a.dataset.buy] && PLANS[a.dataset.buy][BILL === 'm' ? 'mensual' : 'anual'];
-    if (url) { a.href = url; a.removeAttribute('aria-disabled'); a.textContent = LANG === 'en' ? EN[a.dataset.t] : ES[a.dataset.t]; }
+    if (url) { a.href = '#planes'; a.removeAttribute('aria-disabled'); a.textContent = LANG === 'en' ? EN[a.dataset.t] : ES[a.dataset.t]; }
     else { a.href = '#planes'; a.setAttribute('aria-disabled', 'true'); a.textContent = LANG === 'en' ? 'Coming soon' : 'Muy pronto'; }
   });
 }
@@ -282,12 +286,12 @@ function lang() {
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-t]').forEach(el => { const v = LANG === 'en' ? EN[el.dataset.t] : ES[el.dataset.t]; if (v != null) el.innerHTML = v; });
   document.getElementById('lang').textContent = LANG === 'en' ? 'ES' : 'EN';
-  prices(); board();
+  prices(); board(); if (window.RadarCuenta) window.RadarCuenta.paint();
 }
 document.getElementById('lang').onclick = () => { LANG = LANG === 'en' ? 'es' : 'en'; try { localStorage.setItem('radar-lang', LANG); } catch (e) {} lang(); };
 document.querySelectorAll('[data-bill]').forEach(b => b.onclick = () => { BILL = b.dataset.bill; document.querySelectorAll('[data-bill]').forEach(x => x.setAttribute('aria-pressed', x === b)); prices(); });
-document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('aria-disabled') === 'true') e.preventDefault(); }));
-fetch('planes.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { PLANS = j; prices(); }).catch(() => {});
+document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (a.getAttribute('aria-disabled') !== 'true') window.RadarCuenta.buy(a.dataset.buy, BILL === 'm' ? 'mensual' : 'anual'); }));
+window.RadarCuenta.ready.then(j => { PLANS = j; prices(); });
 let DATA = null;
 const PICK = [['cripto', 'BTC'], ['cripto', 'ETH'], ['acciones', 'NVDA'], ['cripto', 'SOL'], ['acciones', 'AAPL'], ['acciones', 'MSFT'], ['acciones', 'TSLA']];
 function board() {

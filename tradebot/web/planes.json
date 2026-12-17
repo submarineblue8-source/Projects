@@ -1,7 +1,14 @@
 {
-  "_ayuda": "Pega aquí los enlaces de pago de Stripe (Payment Links). Mientras estén vacíos, el botón dice «Muy pronto».",
-  "moneda": "EUR",
-  "pro": {"mensual": "", "anual": ""},
-  "elite": {"mensual": "", "anual": ""},
-  "portal_clientes": ""
+ "_ayuda": "Pega aquí los Payment Links de Stripe. Pon cobro_activo a true cuando los pagos funcionen: entonces el top 1000, el corto plazo y los filtros quedan para Pro/Elite. En cada Payment Link, en 'Después del pago', redirige a https://radar-probabilidades.netlify.app/app?pago=ok",
+ "moneda": "EUR",
+ "pro": {
+  "mensual": "",
+  "anual": ""
+ },
+ "elite": {
+  "mensual": "",
+  "anual": ""
+ },
+ "portal_clientes": "",
+ "cobro_activo": false
 }
