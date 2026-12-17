@@ -7,6 +7,7 @@ struct MarketView: View {
     @State private var query = ""
     @State private var watchOnly = false
     @State private var sort = "cap"
+    @State private var filter = "all"
     @State private var path: [String] = []
 
     var rows: [Asset] {
@@ -14,6 +15,21 @@ struct MarketView: View {
         if watchOnly { list = list.filter { store.watch.contains($0.id) } }
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         if !q.isEmpty { list = list.filter { $0.symbol.lowercased().contains(q) || ($0.name ?? "").lowercased().contains(q) } }
+        if filter != "all" && account.can("filtros") {
+            list = list.filter { a in
+                switch filter {
+                case "sig": return !a.signals.isEmpty
+                case "rsiLo": return (store.liveRsi(a, priceOf: a) ?? 50) < 30
+                case "rsiHi": return (store.liveRsi(a, priceOf: a) ?? 50) > 70
+                case "atS": return store.near(a)?.atS == true
+                case "atR": return store.near(a)?.atR == true
+                case "divU": return !store.divergences(a, bull: true).isEmpty
+                case "divD": return !store.divergences(a, bull: false).isEmpty
+                case "hi52": return (a.i("near_hi") ?? 0) >= 0.97
+                default: return true
+                }
+            }
+        }
         switch sort {
         case "up": list.sort { (store.change($0) ?? -9) > (store.change($1) ?? -9) }
         case "down": list.sort { (store.change($0) ?? 9) < (store.change($1) ?? 9) }
@@ -68,6 +84,9 @@ struct MarketView: View {
         }
     }
 
+    static let filters: [(String, String)] = [("all", "All"), ("sig", "With signal"), ("rsiLo", "RSI < 30"), ("rsiHi", "RSI > 70"),
+        ("atS", "At support"), ("atR", "At resistance"), ("divU", "↑ Divergence"), ("divD", "↓ Divergence"), ("hi52", "Near 1-year high")]
+
     var header: some View {
         VStack(spacing: 10) {
             Picker("", selection: $cls) { Text("Stocks").tag("acciones"); Text("Crypto").tag("cripto") }
@@ -90,6 +109,22 @@ struct MarketView: View {
                 } label: {
                     Image(systemName: "arrow.up.arrow.down").frame(width: 38, height: 38).background(Q.sub, in: RoundedRectangle(cornerRadius: 10))
                 }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(Self.filters, id: \.0) { f in
+                        Button { filter = f.0 } label: {
+                            Text(f.1 + (f.0 != "all" && !account.can("filtros") ? " 🔒" : ""))
+                                .font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 6)
+                                .foregroundStyle(filter == f.0 ? Q.bg : Q.ink)
+                                .background(filter == f.0 ? Q.acc : Q.sub, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if filter != "all" && !account.can("filtros") {
+                LockCard(title: "Filters are a Pro feature", detail: "Find oversold assets, assets at support or resistance, fresh divergences and more in one tap.")
             }
             HStack {
                 Text("Short · Mid · Long").font(.caption2).foregroundStyle(Q.muted)

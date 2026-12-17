@@ -47,7 +47,7 @@ jobs:
           mkdir -p shots
           shot() {
             xcrun simctl terminate "$DEV" com.quantignus.app 2>/dev/null || true
-            SIMCTL_CHILD_QG_TAB="$2" SIMCTL_CHILD_QG_OPEN="$3" xcrun simctl launch "$DEV" com.quantignus.app
+            SIMCTL_CHILD_QG_PLAN=elite SIMCTL_CHILD_QG_TAB="$2" SIMCTL_CHILD_QG_OPEN="$3" xcrun simctl launch "$DEV" com.quantignus.app
             sleep "${4:-30}"
             xcrun simctl io "$DEV" screenshot "shots/$1.png"
           }
@@ -55,6 +55,7 @@ jobs:
           shot 2-asset market "acciones|NVDA"
           shot 3-crypto market "cripto|BTC"
           shot 4-signals signals ""
+          shot 4b-premarket pre ""
           shot 5-macro macro ""
           shot 6-account account ""
           echo "--- informes de cierre inesperado ---"

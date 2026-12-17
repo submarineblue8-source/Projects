@@ -9,6 +9,7 @@ final class Store: ObservableObject {
 
     @Published var daily: DataFile?
     @Published var hourly: DataFile?
+    @Published var apertura: Apertura?
     @Published var ext: [Asset] = []
     @Published var live: [String: LiveQuote] = [:]     // clave: clase|símbolo
     @Published var tick: [String: (p: Double, t: Date)] = [:]  // Binance al segundo
@@ -38,6 +39,7 @@ final class Store: ObservableObject {
             error = nil
         } catch { self.error = "Couldn't load market data. Pull to retry." }
         if let h = try? await fetch(DataFile.self, Store.vivo + "latest_1h.json") { hourly = h }
+        if let ap = try? await fetch(Apertura.self, Store.vivo + "apertura.json") { apertura = ap }
         await pollLive()
         startTimer()
     }
@@ -202,6 +204,29 @@ final class Store: ObservableObject {
             if let m = a.i("mom_12m") { add(m > 0) }
         }
         return v.isEmpty ? 0 : v.reduce(0, +) / Double(v.count)
+    }
+
+    // ---------- lectura rápida (filtros y «de un vistazo») ----------
+    struct Near { let sup: Double?; let res: Double?; let atS: Bool; let atR: Bool }
+    func near(_ a: Asset) -> Near? {
+        guard let lv = a.lv, let p = price(a), p > 0 else { return nil }
+        let tol = max((lv.atr ?? p * 0.02) * 0.5, p * 0.005)
+        let s = (lv.sup ?? []).compactMap { $0.first }.filter { $0 <= p * 1.002 }.max()
+        let r = (lv.res ?? []).compactMap { $0.first }.filter { $0 >= p * 0.998 }.min()
+        return Near(sup: s, res: r, atS: s.map { p - $0 <= tol } ?? false, atR: r.map { $0 - p <= tol } ?? false)
+    }
+    // Divergencias recientes: [(temporalidad, velas desde la señal)]
+    func divergences(_ a: Asset, bull: Bool) -> [(String, Int)] {
+        var out: [(String, Int)] = []
+        let side = bull ? "alcista" : "bajista"
+        let h = hourlyAsset(a)
+        if let h, h.signals.contains("div_\(side)_rsi") || h.signals.contains("div_\(side)_macd") { out.append(("1h", 0)) }
+        else if let n = h?.dv?[bull ? "u" : "d"] { out.append(("1h", n)) }
+        if let h, h.signals.contains("div_\(side)_4h") { out.append(("4h", 0)) }
+        if let h, h.signals.contains("div_\(side)_12h") { out.append(("12h", 0)) }
+        if a.signals.contains("div_\(side)_rsi") || a.signals.contains("div_\(side)_macd") { out.append(("1d", 0)) }
+        else if let n = a.dv?[bull ? "u" : "d"] { out.append(("1d", n)) }
+        return out
     }
 
     // ---------- gráficas ----------

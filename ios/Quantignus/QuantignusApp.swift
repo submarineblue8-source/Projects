@@ -46,6 +46,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $tab) {
             MarketView().tabItem { Label("Market", systemImage: "chart.line.uptrend.xyaxis") }.tag("market")
+            PreMarketView().tabItem { Label("Pre-market", systemImage: "sunrise") }.tag("pre")
             SignalsView().tabItem { Label("Signals", systemImage: "scope") }.tag("signals")
             MacroView().tabItem { Label("Macro", systemImage: "globe") }.tag("macro")
             AccountView().tabItem { Label("Account", systemImage: "person.crop.circle") }.tag("account")

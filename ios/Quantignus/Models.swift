@@ -57,6 +57,7 @@ struct Asset: Decodable, Identifiable {
     let trend: Trend?
     let lv: Levels?
     let rw: [Double?]?
+    let dv: [String: Int]?
     var rank: Int = 0
     var ext = false
 
@@ -66,7 +67,7 @@ struct Asset: Decodable, Identifiable {
     func i(_ k: String) -> Double? { ind[k]?.v }
 
     enum CodingKeys: String, CodingKey {
-        case clase, symbol, name, live, fuente, cap, price, r1, r5, r20, rsi, vs200, bad, signals, spark, date, ind, trend, lv, rw
+        case clase, symbol, name, live, fuente, cap, price, r1, r5, r20, rsi, vs200, bad, signals, spark, date, ind, trend, lv, rw, dv
     }
     private static func num(_ c: KeyedDecodingContainer<CodingKeys>, _ k: CodingKeys) -> Double? {
         guard let n = try? c.decodeIfPresent(Num.self, forKey: k) else { return nil }
@@ -94,6 +95,7 @@ struct Asset: Decodable, Identifiable {
         trend = try? c.decodeIfPresent(Trend.self, forKey: .trend)
         lv = try? c.decodeIfPresent(Levels.self, forKey: .lv)
         rw = (try? c.decodeIfPresent([Num].self, forKey: .rw))?.map { $0.v }
+        dv = (try? c.decodeIfPresent([String: Int].self, forKey: .dv)) ?? nil
     }
 }
 
@@ -205,4 +207,57 @@ struct Candles: Decodable {
     let tf: String?
     let src: String?
     let bars: [[Double?]]
+}
+
+// ---------- Antes de la apertura (apertura.json) ----------
+struct Futuro: Decodable { let symbol: String?; let alto, bajo, ultimo, cierre_ref: Double? }
+struct Noche: Decodable { let alto, bajo, ultimo: Double? }
+struct IdxLevels: Decodable {
+    let pdh, pdl, pdc, pwh, pwl, h52, l52, sma50, sma200, atr: Double?
+    let piv: [String: Double]?
+    let sup: [[Double]]?
+    let res: [[Double]]?
+}
+struct IndexItem: Decodable, Identifiable {
+    let symbol: String
+    let name: String?
+    let clase: String?
+    let precio: Double?
+    let lv: IdxLevels?
+    let futuro: Futuro?
+    let noche: Noche?
+    var id: String { symbol }
+}
+struct AgendaItem: Decodable, Identifiable {
+    let fecha: String?
+    let ts: String?
+    let evento: String?
+    let alto: Bool?
+    let real: String?
+    let previsto: String?
+    let anterior: String?
+    var id: String { (ts ?? fecha ?? "") + (evento ?? "") }
+}
+struct EarningsItem: Decodable, Identifiable {
+    let fecha: String?
+    let symbol: String
+    let cuando: String?
+    let eps: String?
+    var id: String { (fecha ?? "") + symbol }
+}
+struct Apertura: Decodable {
+    let generado: String?
+    let indices: [IndexItem]
+    let agenda: [AgendaItem]
+    let fomc: [String]
+    let resultados: [EarningsItem]
+    enum CodingKeys: String, CodingKey { case generado, indices, agenda, fomc, resultados }
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        generado = try? c.decodeIfPresent(String.self, forKey: .generado)
+        indices = (try? c.decode(Lossy<IndexItem>.self, forKey: .indices))?.items ?? []
+        agenda = (try? c.decode(Lossy<AgendaItem>.self, forKey: .agenda))?.items ?? []
+        fomc = (try? c.decode([String].self, forKey: .fomc)) ?? []
+        resultados = (try? c.decode(Lossy<EarningsItem>.self, forKey: .resultados))?.items ?? []
+    }
 }

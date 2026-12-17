@@ -45,6 +45,9 @@ final class Account: ObservableObject {
     var meta: [String: Any] { claims["app_metadata"] as? [String: Any] ?? [:] }
     var isAdmin: Bool { meta["role"] as? String == "admin" }
     var plan: String {
+        #if DEBUG
+        if let p = ProcessInfo.processInfo.environment["QG_PLAN"], Account.rank[p] != nil { return p }   // solo para capturas del simulador
+        #endif
         guard session != nil else { return "gratis" }
         if isAdmin { return preview ?? "elite" }
         let p = meta["plan"] as? String ?? "gratis"

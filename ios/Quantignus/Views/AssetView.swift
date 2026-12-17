@@ -152,24 +152,58 @@ struct AssetView: View {
 
     func glance(_ a: Asset) -> some View {
         let rsi = store.liveRsi(a, priceOf: a)
-        let cells: [(String, String, Color)] = [
-            ("RSI 14", rsi.map { String(format: "%.0f", $0) } ?? "–", rsi.map { $0 < 30 ? Q.up : $0 > 70 ? Q.dn : Q.ink } ?? Q.muted),
-            ("5 days", Fmt.pct(a.r5), Q.tone(a.r5)),
-            ("20 days", Fmt.pct(a.r20), Q.tone(a.r20)),
-            ("vs 200-day avg", Fmt.pct(a.vs200), Q.tone(a.vs200)),
-            ("Market cap", Fmt.cap(a.cap).isEmpty ? "–" : Fmt.cap(a.cap), Q.ink),
-            ("ADX", a.i("adx").map { String(format: "%.0f", $0) } ?? "–", Q.ink),
-        ]
-        return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-            ForEach(cells, id: \.0) { c in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(c.0).font(.caption2).foregroundStyle(Q.muted)
-                    Text(c.1).font(.system(.subheadline, design: .monospaced).weight(.semibold)).foregroundStyle(c.2)
+        let h = store.hourlyAsset(a)
+        let rsiH = h.flatMap { store.liveRsi($0, priceOf: a) }
+        let p = store.price(a) ?? a.i("close") ?? 0
+        func rsiSub(_ v: Double?) -> (String, Color) {
+            guard let v else { return ("", Q.muted) }
+            return v < 30 ? ("oversold", Q.up) : v > 70 ? ("overbought", Q.dn) : (v < 45 ? "weak" : v > 55 ? "strong" : "neutral", Q.muted)
+        }
+        let macdUp: Bool? = { if let m = a.i("macd"), let s = a.i("macd_sig") { return m > s }; return nil }()
+        let adx = a.i("adx")
+        let d50 = a.i("sma50").map { p / $0 - 1 }, d200 = a.i("sma200").map { p / $0 - 1 }
+        let bb: Double? = { if let u = a.i("bb_up"), let d = a.i("bb_dn"), u > d { return (p - d) / (u - d) }; return nil }()
+        let n = store.near(a)
+        let dU = store.divergences(a, bull: true), dD = store.divergences(a, bull: false)
+        let dv = dU.isEmpty ? dD : dU
+        var dvAge = ""
+        if let f = dv.first, dv.allSatisfy({ $0.1 > 0 }) { dvAge = ", \(f.1)\(f.0 == "1d" ? "d" : "h") ago" }
+        var cells: [(String, String, String, Color)] = []
+        cells.append(("RSI 14 · daily", rsi.map { String(Int($0.rounded())) } ?? "–", rsiSub(rsi).0, rsiSub(rsi).1))
+        cells.append(("RSI 14 · 1 hour", rsiH.map { String(Int($0.rounded())) } ?? "–", rsiSub(rsiH).0, rsiSub(rsiH).1))
+        if let m = macdUp { cells.append(("MACD", m ? "↑" : "↓", m ? "above signal" : "below signal", m ? Q.up : Q.dn)) }
+        else { cells.append(("MACD", "–", "", Q.muted)) }
+        let adxUp: Bool = (a.i("pdi") ?? 0) > (a.i("mdi") ?? 0)
+        var adxSub = ""
+        if let v = adx { adxSub = v < 20 ? "no trend" : (v < 25 ? "weak trend " : "strong trend ") + (adxUp ? "↑" : "↓") }
+        let adxCol: Color = (adx ?? 0) >= 25 ? (adxUp ? Q.up : Q.dn) : Q.muted
+        cells.append(("ADX", adx.map { String(Int($0.rounded())) } ?? "–", adxSub, adxCol))
+        cells.append(("50-day avg", Fmt.pct(d50), d50.map { $0 >= 0 ? "above" : "below" } ?? "", Q.tone(d50)))
+        cells.append(("200-day avg", Fmt.pct(d200), d200.map { $0 >= 0 ? "above" : "below" } ?? "", Q.tone(d200)))
+        cells.append(("Bollinger", bb.map { Fmt.pct($0, sign: false, digits: 0) } ?? "–", bb.map { $0 < 0 ? "below lower band" : $0 > 1 ? "above upper band" : $0 < 0.5 ? "lower half" : "upper half" } ?? "", bb.map { $0 < 0 ? Q.up : $0 > 1 ? Q.dn : Q.muted } ?? Q.muted))
+        cells.append(("Nearest support", n?.sup.map { Fmt.price($0) } ?? "–", n?.sup.map { Fmt.pct($0 / p - 1) + (n!.atS ? " · at support" : "") } ?? "", n?.atS == true ? Q.up : Q.muted))
+        cells.append(("Nearest resistance", n?.res.map { Fmt.price($0) } ?? "–", n?.res.map { Fmt.pct($0 / p - 1) + (n!.atR ? " · at resistance" : "") } ?? "", n?.atR == true ? Q.dn : Q.muted))
+        let dvTxt: String = dv.isEmpty ? "–" : (dU.isEmpty ? "↓ " : "↑ ") + dv.map { $0.0 }.joined(separator: " · ")
+        let dvSub: String = dv.isEmpty ? "none in 10 days" : (dU.isEmpty ? "bearish" : "bullish") + dvAge
+        let dvCol: Color = dv.isEmpty ? Q.muted : (dU.isEmpty ? Q.dn : Q.up)
+        cells.append(("Divergences", dvTxt, dvSub, dvCol))
+        cells.append(("From 1-year high", a.i("hi_52").map { Fmt.pct(p / $0 - 1) } ?? "–", a.i("hi_52").map { "high " + Fmt.price($0) } ?? "", Q.muted))
+        cells.append(("Market cap", Fmt.cap(a.cap).isEmpty ? "–" : Fmt.cap(a.cap), "#\(a.rank)", Q.muted))
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(text: "At a glance")
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(cells, id: \.0) { c in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(c.0).font(.caption2).foregroundStyle(Q.muted).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(c.1).font(.system(.subheadline, design: .monospaced).weight(.semibold)).foregroundStyle(c.3 == Q.muted ? Q.ink : c.3).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(c.2).font(.system(size: 10)).foregroundStyle(c.3).lineLimit(2).minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading).padding(9)
+                    .background(Q.sub, in: RoundedRectangle(cornerRadius: 11))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(10)
-                .background(Q.card, in: RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Q.line))
             }
         }
+        .card()
     }
 
     func signalsCard(_ a: Asset) -> some View {
