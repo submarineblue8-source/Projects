@@ -1310,7 +1310,14 @@ function glanceCard(a) {
   const d200 = i.sma200 ? p / i.sma200 - 1 : null, d50 = i.sma50 ? p / i.sma50 - 1 : null, dHi = i.hi_52 ? p / i.hi_52 - 1 : null;
   const bb = i.bb_up && i.bb_dn ? (p - i.bb_dn) / (i.bb_up - i.bb_dn) : null;
   const n = nearLv(a1) || {};
-  const divs = side => DIVTF[side].filter(([lab, itv, ids]) => { const X = itv === '1h' ? ah : a1; return X && ids.some(id => (X.signals || []).includes(id)); }).map(t => t[0]);
+  // Una divergencia se confirma en una vela concreta; la mostramos mientras sea reciente (1 d: 10 velas, 1 h: 6 velas)
+  const divs = side => DIVTF[side].map(([lab, itv, ids]) => {
+    const X = itv === '1h' ? ah : a1; if (!X) return null;
+    if (ids.some(id => (X.signals || []).includes(id))) return [lab, 0, lab];
+    const ago = (lab === '1d' || lab === '1h') && X.dv ? X.dv[side === 'bull' ? 'u' : 'd'] : null;
+    return ago == null ? null : [lab, ago, lab === '1d' ? (ago === 1 ? 'hace 1 día' : `hace ${ago} días`) : (ago === 1 ? 'hace 1 hora' : `hace ${ago} horas`)];
+  }).filter(Boolean);
+  const dAge = l => { const o = l.find(x => x[1] > 0); return l.length && l.every(x => x[1] > 0) && o ? ', ' + o[2] : ''; };
   const dU = divs('bull'), dD = divs('bear'), e = a1.clase === 'acciones' ? earnOf(a1.symbol) : null, iv = ivOf(a1.symbol);
   return `<div class="card" style="gap:10px"><div class="row between"><b>De un vistazo</b><span class="xs muted">indicadores clave</span></div><div class="glg">
   ${cell('RSI 14 · diario', lrs('1d', r1[0]), r1[1], r1[2])}${cell('RSI 14 · 1 hora', lrs('1h', rh[0]), rh[1], rh[2])}
@@ -1324,7 +1331,7 @@ function glanceCard(a) {
   ${cell('Resistencia cercana', n.r ? price(n.r) : '–', n.r ? pct(n.r / p - 1, true, 1) + (n.atR ? ' · en resistencia' : '') : '', n.atR ? 'dn' : '')}
   ${cell('Rango diario (ATR)', i.atr_pct ? pct(i.atr_pct, false, 1) : '–', i.atr_pct_rank != null ? (i.atr_pct_rank > .8 ? 'volatilidad alta' : i.atr_pct_rank < .2 ? 'volatilidad baja' : 'volatilidad normal') : '', '')}
   ${cell('Volumen', i.vol_z == null ? '–' : (i.vol_z >= 0 ? '+' : '') + i.vol_z.toFixed(1).replace('.', ',') + ' σ', i.vol_z == null ? '' : i.vol_z > 2 ? 'muy alto' : i.vol_z > 1 ? 'alto' : i.vol_z < -1 ? 'bajo' : 'normal', '')}
-  ${cell('Divergencias', dU.length ? '↑ ' + dU.join(' · ') : dD.length ? '↓ ' + dD.join(' · ') : '–', dU.length ? 'alcista' : dD.length ? 'bajista' : 'ninguna reciente', dU.length ? 'up' : dD.length ? 'dn' : '')}
+  ${cell('Divergencias', dU.length ? '↑ ' + dU.map(x => x[0]).join(' · ') : dD.length ? '↓ ' + dD.map(x => x[0]).join(' · ') : '–', dU.length ? 'alcista' + dAge(dU) : dD.length ? 'bajista' + dAge(dD) : 'ninguna en los últimos 10 días', dU.length ? 'up' : dD.length ? 'dn' : '')}
   ${a1.clase === 'cripto' && CACHE['1d'] && CACHE['1d'].meta && CACHE['1d'].meta.btc ? (() => { const B = CACHE['1d'].meta.btc; return cell('Tendencia de BTC', B.bajista ? '↓ bajista' : B.alcista ? '↑ alcista' : '→ lateral', B.r20 != null ? pct(B.r20, true, 0) + ' en 20 días' : '', B.bajista ? 'dn' : B.alcista ? 'up' : ''); })() : ''}
   ${a1.clase === 'cripto' && i.fng != null ? cell('Miedo y codicia', Math.round(i.fng), i.fng < 25 ? 'miedo extremo' : i.fng > 75 ? 'codicia extrema' : i.fng < 45 ? 'miedo' : i.fng > 55 ? 'codicia' : 'neutral', '') : ''}
   ${iv && iv.mov_dia ? cell('Movimiento implícito', '±' + pct(iv.mov_dia, false, 1), 'al día (opciones)', '') : ''}

@@ -77,6 +77,21 @@ def _rsi_state(d, interval):
         return None
 
 
+def _recent_div(d, interval):
+    """Velas desde la última divergencia (alcista «u» / bajista «d») dentro de una ventana reciente.
+    La señal estadística solo vive en la vela en que se confirma; esto es solo para mostrarla unos días."""
+    win = 10 if interval == "1d" else 6
+    out = {}
+    for k, col in (("u", "bull_div"), ("d", "bear_div")):
+        if col not in d:
+            continue
+        s = d[col].iloc[-win:].fillna(False).astype(bool).to_numpy()
+        idx = [i for i, v in enumerate(s) if v]
+        if idx:
+            out[k] = int(len(s) - 1 - idx[-1])
+    return out or None
+
+
 def _sig(x):
     try:
         x = float(x)
@@ -211,6 +226,7 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=Fa
                                                {"r1": _f(last.ret1), "r5": _f(last.ret5), "r20": _f(last.ret20)}),
                 "rsi": _f(last.rsi14, 1),
                 "rw": _rsi_state(d, interval),
+                "dv": _recent_div(d, interval),
                 "vs200": _f(last.close / last.sma200 - 1) if last.sma200 and not math.isnan(last.sma200) else None,
                 "bad": bool(d.attrs.get("bad", False)),
                 "nearHi": _f(last.near_hi), "atr": _f(last.atr_pct), "signals": sigs, "spark": _spark(d["close"]),
