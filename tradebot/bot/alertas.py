@@ -57,7 +57,7 @@ DIV = {"dv": ["div_alcista_rsi", "div_alcista_macd", "div_alcista_4h", "div_alci
        "db": ["div_bajista_rsi", "div_bajista_macd", "div_bajista_4h", "div_bajista_12h"]}
 AYUDA = (
     "<b>Quantignus · alertas</b>\n\n"
-    "La forma más fácil: en la web abre un activo y pulsa <b>🔔 Crear alerta</b>.\n\n"
+    "La forma más fácil: en la web abre un activo y pulsa <b>🔔 Create alert</b>.\n\n"
     "También puedes escribir aquí:\n"
     "<code>/alerta BTC precio &lt; 58000</code>\n"
     "<code>/alerta NVDA rsi &lt; 30</code>\n"
@@ -292,7 +292,7 @@ def _add(chat, mine, al):
     al["armada"] = True
     al["creada"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
     mine["alertas"].append(al)
-    send(chat, L(lg, f"✅ Alerta creada: {describe(al, lg)}.\nTe aviso aquí cuando ocurra (se comprueba cada 15 minutos). /alertas para verlas.",
+    send(chat, L(lg, f"✅ Alerta creada: {describe(al, lg)}.\nTe aviso aquí cuando ocurra (se comprueba cada 15 minutos; el bot te responde al momento). /alertas para verlas.",
                  f"✅ Alert created: {describe(al, lg)}.\nI'll notify you here when it happens (checked every 15 minutes). /alerts to see them."))
 
 
