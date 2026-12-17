@@ -28,6 +28,34 @@ SKIP_CRYPTO = {
 }
 
 
+# Tokens que no son criptomonedas de verdad: fondos, préstamos, acciones antes de salir a bolsa, materias primas…
+CRYPTO_JUNK = ("heloc", "pre-ipo", "(republic", "securities", "powered by blackrock", "portfolio", "uranium",
+               "jpy", " yen", " bond", " treasury", "money market", "t-bill", "mortgage", "real estate", "tokenized", "xstock",
+               "wrapped", "staked", "bridged", "liquid staking", "restaked", "stable", "dollar", "gold", "silver", " oil ")
+STOCK_JUNK = (" notes", " bonds", "debenture", "subordinated", "tangible equity unit", "corporate units", " etf",
+              " fund", "preferred", "perpetual", "warrant", " rights", "first mortgage", "% ")
+
+
+def junk_name(cls, name, symbol=""):
+    """True si por el nombre no es una acción o criptomoneda normal."""
+    n = f" {(name or '').lower()} "
+    if cls == "cripto":
+        return (symbol or "").lower() in ("cash",) or any(w in n for w in CRYPTO_JUNK)
+    return any(w in n for w in STOCK_JUNK)
+
+
+def junk_prices(df, interval="1d"):
+    """Cripto que casi no se mueve (menos de un 10 % entre máximo y mínimo en ~3 meses): moneda estable,
+    token respaldado por un activo o sin negociación real. No tiene sentido analizarla como criptomoneda."""
+    try:
+        c = df["close"].dropna().tail(90 if interval == "1d" else 1440)
+        if len(c) < (45 if interval == "1d" else 720) or c.min() <= 0:
+            return False
+        return c.max() / c.min() - 1 < 0.10
+    except Exception:
+        return False
+
+
 def _is_stable(c):
     """Stablecoins y tokens respaldados por activos: precio clavado en torno a 1 $ o nombre delator."""
     p = c.get("current_price") or 0
@@ -35,7 +63,7 @@ def _is_stable(c):
     hi, lo = c.get("high_24h") or p, c.get("low_24h") or p
     pegged = 0.97 < p < 1.03 and p and (hi - lo) / p < 0.02
     eur = 1.0 < p < 1.35 and (hi - lo) / p < 0.01  # monedas estables en euros (EURC, EURCV…)
-    return pegged or eur or any(w in name for w in (
+    return pegged or eur or junk_name("cripto", c.get("name"), c.get("symbol")) or any(w in name for w in (
         "stable", "usd", "dollar", "euro", "eur ", "gold", "silver", "treasury", "wrapped", "staked",
         # acciones convertidas en token (NVDAB, TSLAX…): no son criptomonedas
         "xstock", "tokenized", "backed", "bstock", "(ondo", "ondo global", "stock token"))
@@ -93,7 +121,7 @@ def _nasdaq_top(n):
         except ValueError:
             cap = 0
         name = (x.get("name") or sym).strip()
-        if not sym or "^" in sym or cap <= 0 or any(w in name.lower() for w in (" warrant", " preferred", " depositary shares representing", " notes due", " right")):
+        if not sym or "^" in sym or cap <= 0 or junk_name("acciones", name) or any(w in name.lower() for w in (" warrant", " preferred", " depositary shares representing", " notes due", " right")):
             continue
         out.append({"symbol": sym, "ticker": sym, "name": name, "market_cap": cap})
     out.sort(key=lambda x: x["market_cap"], reverse=True)

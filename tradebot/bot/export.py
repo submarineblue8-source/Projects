@@ -178,9 +178,12 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=Fa
     ranks = {cls: {x["symbol"]: x.get("rank") for x in items} for cls, items in universe.items()}
     ids = {cls: {x["symbol"]: (x.get("cg_id") if cls == "cripto" else x.get("ticker")) for x in items}
            for cls, items in universe.items()}
+    from .universe import junk_name
     assets = []
     for cls, ad in prep.items():
         for sym, d in ad.items():
+            if junk_name(cls, names.get(cls, {}).get(sym, sym), sym):
+                continue
             last = d.iloc[-1]
             sigs = [r.id for r in RULES if bool(last.get("sig_" + r.id, False))]
             assets.append({

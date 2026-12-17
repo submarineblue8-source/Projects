@@ -78,6 +78,8 @@ def prepare(data, interval=config.INTERVAL, sent=None, ctx=None):
     from . import sentiment, macro
     if sent is None:
         sent = sentiment.load()
+    from .universe import junk_prices
+    data = {cls: {s: df for s, df in assets.items() if not (cls == "cripto" and junk_prices(df, interval))} for cls, assets in data.items()}
     out = {}
     for cls, assets in data.items():
         bpy = BARS_PER_YEAR.get((cls, interval), 252)

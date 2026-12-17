@@ -120,7 +120,11 @@ const pct = (x, s = false, d = 1) => x == null || isNaN(x) ? '–' : (s && x > 0
 const price = x => x == null ? '–' : x === 0 ? '0' : x >= 1000 ? x.toLocaleString(LOC(), {maximumFractionDigits: 0}) : x >= 1 ? x.toLocaleString(LOC(), {minimumFractionDigits: 2, maximumFractionDigits: 2}) : x.toLocaleString(LOC(), {maximumSignificantDigits: 4});
 const cls = x => x == null ? '' : x > 0 ? 'up' : x < 0 ? 'dn' : '';
 const CLS = {acciones: 'Acciones', cripto: 'Cripto'};
-const TABS = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Señales'], ['rank', 'Ranking'], ['macro', 'Macro'], ['streaks', 'Rachas'], ['rules', 'Conocimiento']];
+const TABS_ALL = [['market', 'Mercado'], ['pre', 'Apertura'], ['opps', 'Señales'], ['rank', 'Ranking'], ['macro', 'Macro'], ['rules', 'Conocimiento'],
+  ['track', 'Seguimiento', 1], ['streaks', 'Rachas', 1]];
+// Pestañas internas (solo cuentas con app_metadata.role = "admin"): datos para aprender, no aportan al usuario.
+const isAdmin = () => { try { return (window.RadarCuenta?.user()?.app_metadata || {}).role === 'admin'; } catch (e) { return false; } };
+const TABS = new Proxy([], {get: (t, k) => { const v = TABS_ALL.filter(x => !x[2] || isAdmin()); const r = v[k]; return typeof r === 'function' ? r.bind(v) : r; }});
 const I = {
   sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -1452,7 +1456,7 @@ function vPre() {
 function render() {
   themeBtn();
   $('#cls').innerHTML = [['all', 'Todo'], ['acciones', 'Acciones'], ['cripto', 'Cripto']].map(([k, n]) => `<button data-cls="${k}" aria-pressed="${S.cls === k}">${n}</button>`).join('');
-  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${n}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, n, adm]) => `<button data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${n}${adm ? ' <span class="lock">Admin</span>' : ''}</button>`).join('');
   const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días${lk('corto')}</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
@@ -1488,6 +1492,7 @@ document.addEventListener('submit', e => {
 const canF = f => !window.RadarCuenta || window.RadarCuenta.can(f);
 const lk = f => canF(f) ? '' : '<span class="lock">Pro</span>';
 window.addEventListener('radar-cuenta', () => {
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'market';
   if (!canF('top1000') && S.top === '1000') S.top = '100';
   if (!canF('filtros') && S.scan && S.scan !== 'all') S.scan = 'all';
   if (!canF('corto') && S.itv === '1h') { S.itv = '1d'; D = (CACHE['1d'] && CACHE['1d'] !== 'loading') ? CACHE['1d'] : D; }
