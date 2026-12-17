@@ -1,0 +1,34 @@
+# Quantignus · lista obligatoria antes del lanzamiento oficial
+
+Nada de esto es opcional. Revisar punto por punto antes de abrir al público o de cobrar.
+
+## Datos y privacidad
+- [ ] **Sacar los datos internos del repositorio público.** Hoy el seguimiento (track record), las rachas, la base de datos SQLite (rama `datos`), `rentabilidad.json`, `seguimiento*.json` y la rama `vivo` son públicos en GitHub aunque la web los oculte. Hay que:
+  - hacer privado el repositorio o mover los datos a un almacenamiento privado (por ejemplo, Supabase Storage o la base de datos de Supabase con reglas de acceso);
+  - servir a la web solo lo que ve el usuario, a través de funciones de Netlify que comprueben la sesión y el plan;
+  - el panel de administración (Seguimiento, Rachas) debe leer los datos desde ese sitio privado y comprobar el rol en el servidor, no solo en el navegador.
+- [ ] Datos de pago (top 1000, corto plazo) servidos solo a usuarios Pro y Elite, comprobado en el servidor.
+
+## Claves que han pasado por el chat (renovar todas)
+- [ ] Supabase: crear una clave secreta nueva, ponerla en Netlify (`SUPABASE_SECRET_KEY`) y borrar la antigua.
+- [ ] Telegram: `/revoke` en BotFather y actualizar el secreto `TELEGRAM_BOT_TOKEN` en GitHub.
+
+## Cobro
+- [ ] Stripe: productos, Payment Links, portal de clientes, webhook (`STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` en Netlify), precios con IVA incluido.
+- [ ] Activar `cobro_activo: true` en `web/planes.json` y probar un pago real de principio a fin.
+- [ ] Límite de alertas por plan en el bot (3 / 25 / 100), enlazando la cuenta de Telegram con la de la web.
+
+## Correo e inicio de sesión
+- [ ] Servicio de envío propio en Supabase (Resend u otro): el de serie solo envía unos pocos correos por hora.
+- [ ] Plantillas de correo con el nombre Quantignus y el código `{{ .Token }}`.
+- [ ] Google (y opcionalmente Apple/Microsoft) activados en Supabase.
+
+## Marca y dominio
+- [ ] Dominio propio (por ejemplo, quantignus.com) conectado a Netlify; actualizar las URL en Supabase, Stripe, Google y el bot.
+- [ ] Nombre visible del bot de Telegram y foto (`/setname`, `/setuserpic`).
+
+## Legal
+- [ ] Política de privacidad y condiciones de uso (nombre o empresa y NIF del titular).
+- [ ] Revisión por un abogado de mercados de valores (información, no asesoramiento).
+- [ ] Gestoría: alta y IVA de servicios digitales.
+- [ ] Quitar el teléfono de prueba del artefacto del planificador si alguna vez se comparte.
