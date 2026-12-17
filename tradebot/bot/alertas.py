@@ -42,6 +42,17 @@ TIPOS = {
     "dv": "aparece una divergencia alcista", "db": "aparece una divergencia bajista",
     "se": "aparece una señal con ventaja estadística",
 }
+TIPOS_EN = {
+    "pa": "price rises above", "pb": "price falls below",
+    "ra": "daily RSI(14) rises above", "rb": "daily RSI(14) falls below",
+    "so": "price reaches a support", "re": "price reaches a resistance",
+    "dv": "a bullish divergence appears", "db": "a bearish divergence appears",
+    "se": "a statistically proven signal appears",
+}
+CMDS = {
+    "es": [("alertas", "Ver tus alertas"), ("alerta", "Crear una alerta: /alerta BTC precio < 58000"), ("borrar", "Borrar una alerta: /borrar 2"), ("ayuda", "Cómo funciona"), ("stop", "Dejar de recibir alertas")],
+    "en": [("alerts", "See your alerts"), ("alert", "Create an alert: /alert BTC price < 58000"), ("delete", "Delete an alert: /delete 2"), ("help", "How it works"), ("stop", "Stop receiving alerts")],
+}
 DIV = {"dv": ["div_alcista_rsi", "div_alcista_macd", "div_alcista_4h", "div_alcista_12h"],
        "db": ["div_bajista_rsi", "div_bajista_macd", "div_bajista_4h", "div_bajista_12h"]}
 AYUDA = (
@@ -55,6 +66,21 @@ AYUDA = (
     "<code>/alertas</code> ver tus alertas · <code>/borrar 2</code> borrar la nº 2 · <code>/borrar todas</code>\n\n"
     "Las alertas se comprueban cada 15 minutos. Es información técnica, no una recomendación de inversión."
 )
+HELP = (
+    "<b>Radar · alerts</b>\n\n"
+    "The easiest way: on the website open an asset and tap <b>🔔 Create alert</b>.\n\n"
+    "You can also type here:\n"
+    "<code>/alert BTC price &lt; 58000</code>\n"
+    "<code>/alert NVDA rsi &lt; 30</code>\n"
+    "<code>/alert ETH support</code> · <code>/alert SOL resistance</code>\n"
+    "<code>/alert BTC divergence</code> · <code>/alert AAPL signal</code>\n\n"
+    "<code>/alerts</code> see your alerts · <code>/delete 2</code> delete no. 2 · <code>/delete all</code>\n\n"
+    "Alerts are checked every 15 minutes. This is technical information, not investment advice."
+)
+
+
+def L(lang, es, en):
+    return en if lang == "en" else es
 
 
 # ---------------------------------------------------------------- estado cifrado
@@ -97,7 +123,7 @@ def send(chat, text):
 # ---------------------------------------------------------------- datos
 def _assets():
     out = {}
-    for f in ("latest.json", "latest_1h.json"):
+    for f in ("latest.json", "latest_1h.json", "ampliado.json"):
         try:
             js = json.loads((WEB / f).read_text())
         except Exception:
@@ -105,10 +131,10 @@ def _assets():
         for a in js["assets"]:
             k = (a["clase"], a["symbol"])
             d = out.setdefault(k, {"a": None, "sig": set()})
-            if f == "latest.json":
+            if f in ("latest.json", "ampliado.json") and not d["a"]:
                 d["a"] = a
             d["sig"].update(a.get("signals") or [])
-        if f == "latest.json":
+        if f in ("latest.json", "ampliado.json"):
             for o in js.get("opportunities", []):
                 k = (o.get("clase"), o.get("activo"))
                 if k in out and o.get("nota") in ("Validada", "Prometedora"):
@@ -131,15 +157,15 @@ def _num(x):
     return float(str(x).replace("p", ".").replace(",", ".").replace("_", ""))
 
 
-def _fmt(v):
+def _fmt(v, lang="es"):
     v = float(v)
     s = f"{v:,.0f}" if v >= 1000 else f"{v:,.2f}" if v >= 1 else f"{v:.6g}"
-    return s.replace(",", " ").replace(".", ",").replace(" ", ".")
+    return s if lang == "en" else s.replace(",", " ").replace(".", ",").replace(" ", ".")
 
 
-def describe(al):
-    t = TIPOS[al["t"]]
-    v = f" {_fmt(al['v'])}" if al["t"] in ("pa", "pb") else f" {al['v']:g}" if al["t"] in ("ra", "rb") else ""
+def describe(al, lang="es"):
+    t = (TIPOS_EN if lang == "en" else TIPOS)[al["t"]]
+    v = f" {_fmt(al['v'], lang)}" if al["t"] in ("pa", "pb") else f" {al['v']:g}" if al["t"] in ("ra", "rb") else ""
     return f"<b>{html.escape(al['s'])}</b>: {t}{v}"
 
 
@@ -161,13 +187,13 @@ def _parse_start(payload, assets):
     return al
 
 
-def _parse_text(text, assets):
-    m = re.match(r"^/alerta(?:@\w+)?\s+(\S+)\s+(.+)$", text.strip(), re.I)
+def _parse_text(text, assets, lang="es"):
+    m = re.match(r"^/alerta?(?:@\w+)?\s+(\S+)\s+(.+)$", text.strip(), re.I)
     if not m:
-        return None, "Formato: <code>/alerta BTC precio &lt; 58000</code> (escribe /ayuda para ver más)."
+        return None, L(lang, "Formato: <code>/alerta BTC precio &lt; 58000</code> (escribe /ayuda para ver más).", "Format: <code>/alert BTC price &lt; 58000</code> (type /help for more).")
     k = _find(assets, m.group(1))
     if not k:
-        return None, f"No encuentro «{html.escape(m.group(1))}» en el Radar (top 100 acciones y top 100 cripto)."
+        return None, L(lang, f"No encuentro «{html.escape(m.group(1))}» en el Radar.", f"I can't find “{html.escape(m.group(1))}” on Radar.")
     rest = m.group(2).lower().strip()
     al = {"c": k[0], "s": k[1]}
     mm = re.match(r"^(precio|price|rsi)\s*([<>])\s*([\d.,]+)$", rest)
@@ -181,7 +207,12 @@ def _parse_text(text, assets):
         if any(rest.startswith(w) for w in words):
             al["t"] = t
             return al, None
-    return None, "No entiendo el tipo de alerta. Escribe /ayuda para ver ejemplos."
+    return None, L(lang, "No entiendo el tipo de alerta. Escribe /ayuda para ver ejemplos.", "I don't understand that alert type. Type /help for examples.")
+
+
+def _cmd(low, *names):
+    w = low.split(maxsplit=1)[0].split("@")[0] if low else ""
+    return w in tuple("/" + n for n in names)
 
 
 def handle_updates(st, assets):
@@ -197,69 +228,87 @@ def handle_updates(st, assets):
         text = (msg.get("text") or "").strip()
         if not chat or not text:
             continue
+        lc = ((msg.get("from") or {}).get("language_code") or "").lower()
         mine = st["chats"].setdefault(chat, {"alertas": [], "alta": dt.date.today().isoformat()})
+        if "lang" not in mine or lc:
+            mine["lang"] = "es" if lc.startswith(("es", "ca", "gl", "eu")) else "en" if lc else mine.get("lang", "es")
+        lg = mine["lang"]
         low = text.lower()
-        if low.startswith("/start"):
+        if _cmd(low, "start"):
             payload = text.split(maxsplit=1)[1] if " " in text else ""
             al = _parse_start(payload, assets) if payload else None
             if al:
                 _add(chat, mine, al)
             else:
-                send(chat, "👋 Bienvenido a las alertas del Radar.\n\n" + AYUDA)
-        elif low.startswith("/alertas"):
+                send(chat, L(lg, "👋 Bienvenido a las alertas del Radar.\n\n" + AYUDA, "👋 Welcome to Radar alerts.\n\n" + HELP))
+        elif _cmd(low, "alertas", "alerts", "list"):
             al = mine["alertas"]
-            send(chat, "Tus alertas:\n" + "\n".join(f"{i + 1}. {describe(x)}" for i, x in enumerate(al)) if al
-                 else "No tienes alertas. Créalas desde la web (🔔 en cada activo) o con /alerta.")
-        elif low.startswith("/borrar"):
+            send(chat, L(lg, "Tus alertas:\n", "Your alerts:\n") + "\n".join(f"{i + 1}. {describe(x, lg)}" for i, x in enumerate(al)) if al
+                 else L(lg, "No tienes alertas. Créalas desde la web (🔔 en cada activo) o con /alerta.", "You have no alerts. Create them on the website (🔔 on each asset) or with /alert."))
+        elif _cmd(low, "borrar", "delete", "del"):
             arg = low.split(maxsplit=1)[1] if " " in low else ""
-            if arg.startswith("toda"):
+            if arg.startswith(("toda", "all")):
                 mine["alertas"] = []
-                send(chat, "Hecho: todas tus alertas borradas.")
+                send(chat, L(lg, "Hecho: todas tus alertas borradas.", "Done: all your alerts deleted."))
             elif arg.isdigit() and 1 <= int(arg) <= len(mine["alertas"]):
                 x = mine["alertas"].pop(int(arg) - 1)
-                send(chat, f"Borrada: {describe(x)}")
+                send(chat, L(lg, "Borrada: ", "Deleted: ") + describe(x, lg))
             else:
-                send(chat, "Indica el número: <code>/borrar 2</code> (lo ves con /alertas) o <code>/borrar todas</code>.")
-        elif low.startswith("/alerta"):
-            al, err = _parse_text(text, assets)
+                send(chat, L(lg, "Indica el número: <code>/borrar 2</code> (lo ves con /alertas) o <code>/borrar todas</code>.",
+                             "Give the number: <code>/delete 2</code> (see it with /alerts) or <code>/delete all</code>."))
+        elif _cmd(low, "alerta", "alert"):
+            al, err = _parse_text(text, assets, lg)
             if al:
                 _add(chat, mine, al)
             else:
                 send(chat, err)
-        elif low.startswith("/stop"):
+        elif _cmd(low, "english", "en"):
+            mine["lang"] = "en"
+            send(chat, "OK, I'll write in English. /espanol to switch back.")
+        elif _cmd(low, "espanol", "español", "es"):
+            mine["lang"] = "es"
+            send(chat, "Vale, te escribo en español. /english para cambiar.")
+        elif _cmd(low, "stop"):
             st["chats"].pop(chat, None)
-            send(chat, "Has dejado de recibir alertas. Vuelve cuando quieras con /start.")
+            send(chat, L(lg, "Has dejado de recibir alertas. Vuelve cuando quieras con /start.", "You've stopped receiving alerts. Come back anytime with /start."))
         else:
-            send(chat, AYUDA)
+            send(chat, L(lg, AYUDA, HELP))
 
 
 def _add(chat, mine, al):
+    lg = mine.get("lang", "es")
     if len(mine["alertas"]) >= MAX_ALERTAS:
-        send(chat, f"Tienes el máximo de {MAX_ALERTAS} alertas. Borra alguna con /borrar.")
+        send(chat, L(lg, f"Tienes el máximo de {MAX_ALERTAS} alertas. Borra alguna con /borrar.", f"You have the maximum of {MAX_ALERTAS} alerts. Delete one with /delete."))
         return
     key = (al["c"], al["s"], al["t"], al.get("v"))
     if any((x["c"], x["s"], x["t"], x.get("v")) == key for x in mine["alertas"]):
-        send(chat, f"Ya tenías esa alerta: {describe(al)}")
+        send(chat, L(lg, "Ya tenías esa alerta: ", "You already had that alert: ") + describe(al, lg))
         return
     al["armada"] = True
     al["creada"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
     mine["alertas"].append(al)
-    send(chat, f"✅ Alerta creada: {describe(al)}.\nTe aviso aquí cuando ocurra (se comprueba cada 15 minutos). /alertas para verlas.")
+    send(chat, L(lg, f"✅ Alerta creada: {describe(al, lg)}.\nTe aviso aquí cuando ocurra (se comprueba cada 15 minutos). /alertas para verlas.",
+                 f"✅ Alert created: {describe(al, lg)}.\nI'll notify you here when it happens (checked every 15 minutes). /alerts to see them."))
 
 
 # ---------------------------------------------------------------- comprobar
-def _state(al, d):
+def _state(al, d, lg="es"):
     """¿Se cumple ahora? Devuelve (cumple, texto del aviso)."""
     a = d["a"]
     p, ind, lv = a.get("price"), a.get("ind") or {}, a.get("lv") or {}
     t = al["t"]
+    f = lambda v: _fmt(v, lg)
     if t in ("pa", "pb"):
         ok = p is not None and (p > al["v"] if t == "pa" else p < al["v"])
-        return ok, f"precio {_fmt(p)} $ ({'por encima' if t == 'pa' else 'por debajo'} de {_fmt(al['v'])} $)"
+        return ok, L(lg, f"precio {f(p)} $ ({'por encima' if t == 'pa' else 'por debajo'} de {f(al['v'])} $)",
+                     f"price ${f(p)} ({'above' if t == 'pa' else 'below'} ${f(al['v'])})")
     if t in ("ra", "rb"):
         r = ind.get("rsi14", a.get("rsi"))
         ok = r is not None and (r > al["v"] if t == "ra" else r < al["v"])
-        return ok, f"RSI(14) diario {r:.0f} ({'por encima' if t == 'ra' else 'por debajo'} de {al['v']:g})" if r is not None else ""
+        if r is None:
+            return ok, ""
+        return ok, L(lg, f"RSI(14) diario {r:.0f} ({'por encima' if t == 'ra' else 'por debajo'} de {al['v']:g})",
+                     f"daily RSI(14) {r:.0f} ({'above' if t == 'ra' else 'below'} {al['v']:g})")
     if t in ("so", "re"):
         atr = lv.get("atr") or (p or 0) * 0.02
         if t == "so":
@@ -271,17 +320,21 @@ def _state(al, d):
         if not near:
             return False, ""
         v = max(near) if t == "so" else min(near)
-        return True, f"precio {_fmt(p)} $ junto a {'un soporte' if t == 'so' else 'una resistencia'} en {_fmt(v)} $"
+        return True, L(lg, f"precio {f(p)} $ junto a {'un soporte' if t == 'so' else 'una resistencia'} en {f(v)} $",
+                       f"price ${f(p)} near a {'support' if t == 'so' else 'resistance'} at ${f(v)}")
     if t in ("dv", "db"):
         on = [s for s in DIV[t] if s in d["sig"]]
-        tfs = sorted({"4 h" if s.endswith("4h") else "12 h" if s.endswith("12h") else "1 h / diaria" for s in on})
-        return bool(on), f"divergencia {'alcista' if t == 'dv' else 'bajista'} ({', '.join(tfs)})"
+        tfs = sorted({"4 h" if s.endswith("4h") else "12 h" if s.endswith("12h") else L(lg, "1 h / diaria", "1 h / daily") for s in on})
+        return bool(on), L(lg, f"divergencia {'alcista' if t == 'dv' else 'bajista'} ({', '.join(tfs)})",
+                           f"{'bullish' if t == 'dv' else 'bearish'} divergence ({', '.join(tfs)})")
     if t == "se":
         e = d.get("edge") or []
         if not e:
             return False, ""
         o = e[0]
-        return True, f"señal «{o.get('senal')}» · sesgo {'alcista' if o.get('direccion') == 'alcista' else 'bajista'} ({o.get('nota', '').lower()})"
+        up = o.get("direccion") == "alcista"
+        return True, L(lg, f"señal «{o.get('senal')}» · sesgo {'alcista' if up else 'bajista'} ({o.get('nota', '').lower()})",
+                       f"signal “{o.get('senal')}” · {'bullish' if up else 'bearish'} bias")
     return False, ""
 
 
@@ -292,11 +345,12 @@ def check(st, assets):
             d = assets.get((al["c"], al["s"]))
             if not d or not d["a"]:
                 continue
-            ok, why = _state(al, d)
+            lg = mine.get("lang", "es")
+            ok, why = _state(al, d, lg)
             if ok and al.get("armada", True):
                 link = f"{SITE}/app#a={al['c']}|{al['s']}"
-                if send(chat, f"🔔 <b>{html.escape(al['s'])}</b> · {html.escape(why)}\n<a href=\"{link}\">Ver en el Radar</a>\n"
-                              f"<i>Información técnica, no una recomendación de inversión.</i>"):
+                if send(chat, f"🔔 <b>{html.escape(al['s'])}</b> · {html.escape(why)}\n<a href=\"{link}\">{L(lg, 'Ver en el Radar', 'View on Radar')}</a>\n"
+                              f"<i>{L(lg, 'Información técnica, no una recomendación de inversión.', 'Technical information, not investment advice.')}</i>"):
                     sent += 1
                     al["armada"] = False
                     al["ultima"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
@@ -318,6 +372,13 @@ def run():
     except Exception as e:
         print(f"Alertas: token no válido ({e})")
         return
+    if st.get("cmds") != 2:  # menú de comandos de Telegram en español (por defecto inglés)
+        try:
+            for lg, lc in (("en", None), ("es", "es")):
+                _api("setMyCommands", commands=[{"command": c, "description": d} for c, d in CMDS[lg]], **({"language_code": lc} if lc else {}))
+            st["cmds"] = 2
+        except Exception as e:
+            print(f"  Telegram: no se pudo fijar el menú ({e})")
     handle_updates(st, assets)
     n = check(st, assets)
     save(st)
