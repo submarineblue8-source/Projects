@@ -1635,3 +1635,23 @@ try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', them
 render();
 load();
 }
+
+/* ---------- app para iPhone/Android: instalación en la pantalla de inicio ---------- */
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+(function installHint() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let seen = 0; try { seen = +localStorage.getItem('qg-inst') || 0; } catch (e) {}
+  if (standalone || Date.now() - seen < 7 * 864e5) return;
+  let deferred = null;
+  const show = (txt, btn) => {
+    const d = document.createElement('div'); d.className = 'inst'; d.setAttribute('role', 'note');
+    d.innerHTML = `<img src="/img/apple-touch-icon.png" alt=""><span><b>Get the Quantignus app</b>${txt}</span>${btn || ''}<button class="x" aria-label="Dismiss">×</button>`;
+    d.querySelector('.x').onclick = () => { try { localStorage.setItem('qg-inst', Date.now()); } catch (e) {} d.remove(); };
+    const ib = d.querySelector('[data-inst]'); if (ib) ib.onclick = async () => { d.remove(); deferred && deferred.prompt(); };
+    setTimeout(() => document.body.appendChild(d), 4000);
+  };
+  const share = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
+  if (ios) show(`<span class="sm muted">Tap ${share} Share, then <b style="display:inline">Add to Home Screen</b>. Full screen, one tap away.</span>`);
+  else window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; show('<span class="sm muted">Install it on your home screen: full screen, one tap away.</span>', '<button class="chip" aria-pressed="true" data-inst>Install</button>'); });
+})();

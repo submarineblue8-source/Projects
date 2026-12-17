@@ -268,3 +268,10 @@ details.sect>summary::-webkit-details-marker{display:none}details.sect>summary .
 .li.locked{opacity:.55;cursor:pointer}.li.locked:hover{opacity:.8}
 .card.upg{border-color:rgba(46,230,214,.35);background:linear-gradient(180deg,rgba(46,230,214,.06),transparent 70%),var(--card);cursor:pointer;color:inherit;font:inherit;width:100%}
 .card.upg:hover{border-color:rgba(46,230,214,.6)}
+/* App instalada en iPhone (pantalla completa): respetar la isla, la muesca y la barra de inicio */
+.top{padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media (display-mode: standalone){.plansb:not(.accb){display:none}html{overscroll-behavior-y:none}}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;padding:14px 14px 14px 16px;border-radius:16px;background:#0F1520;border:1px solid rgba(46,230,214,.35);box-shadow:0 12px 40px rgba(0,0,0,.55);font-size:14px;line-height:1.4}
+.inst img{width:40px;height:40px;border-radius:10px;flex:none}.inst b{display:block}.inst .x{border:0;background:none;color:var(--muted);font-size:22px;padding:4px 8px;cursor:pointer;margin-left:auto}
+.inst svg{vertical-align:-3px}
