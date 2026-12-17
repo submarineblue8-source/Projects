@@ -343,10 +343,44 @@ def _state(al, d, lg="es"):
     return False, ""
 
 
-def check(st, assets):
+LIVE_T = ("pa", "pb", "so", "re")
+
+
+def _live(st, assets):
+    """Precio en directo (el mismo que ve la web, /api/precios) para los activos con alertas de precio:
+    los ficheros de datos pueden llevar minutos u horas de retraso en los activos menos líquidos."""
+    import requests
+    keys = {(al["c"], al["s"]) for m in st["chats"].values() for al in m["alertas"] if al["t"] in LIVE_T}
+    c, s, back = set(), set(), {}
+    for k in keys:
+        a = (assets.get(k) or {}).get("a")
+        if not a or not a.get("live"):
+            continue
+        (c if k[0] == "cripto" else s).add(a["live"])
+        back[(k[0], a["live"])] = k
+    if not back:
+        return 0
+    try:
+        js = requests.get(f"{SITE}/api/precios", params={"c": ",".join(sorted(c)), "s": ",".join(sorted(s))}, timeout=20).json()
+    except Exception as e:
+        print(f"  Alertas: sin precio en directo ({type(e).__name__})")
+        return 0
+    n = 0
+    for cls, part in (("cripto", js.get("cripto") or {}), ("acciones", js.get("acciones") or {})):
+        for lid, v in part.items():
+            k = back.get((cls, lid))
+            if k and v and v.get("p"):
+                assets[k]["a"] = {**assets[k]["a"], "price": float(v["p"])}
+                n += 1
+    return n
+
+
+def check(st, assets, only=None):
     sent = 0
     for chat, mine in st["chats"].items():
         for al in mine["alertas"]:
+            if only and al["t"] not in only:
+                continue
             d = assets.get((al["c"], al["s"]))
             if not d or not d["a"]:
                 continue
@@ -385,6 +419,7 @@ def run():
         except Exception as e:
             print(f"  Telegram: no se pudo fijar el menú ({e})")
     handle_updates(st, assets)
+    _live(st, assets)
     n = check(st, assets)
     save(st)
     tot = sum(len(c["alertas"]) for c in st["chats"].values())
@@ -399,11 +434,17 @@ def listen(seconds):
         time.sleep(max(0, seconds))
         return False
     st, assets, n = load(), _assets(), 0
+    last_px = 0
     while (left := end - time.time()) > 3:
         got = handle_updates(st, assets, wait=int(min(25, left - 2)))
         if got:
             n += got
             save(st)
+        if time.time() - last_px > 120:  # alertas de precio con el precio en directo cada 2 minutos
+            last_px = time.time()
+            if _live(st, assets) and check(st, assets, only=LIVE_T):
+                n += 1
+                save(st)
     if n:
         print(f"Alertas: {n} mensajes respondidos al momento", flush=True)
     return n > 0
