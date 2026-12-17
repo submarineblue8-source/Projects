@@ -9,7 +9,12 @@
   const LS = 'radar-sesion', PEND = 'radar-compra', BACK = 'radar-volver';
   const RANK = {gratis: 0, pro: 1, elite: 2};
   const NEED = {top1000: 'pro', corto: 'pro', filtros: 'pro', datos: 'elite'};
-  let ses = null, CFG = null, toastT = null;
+  let ses = null, CFG = null, toastT = null, PROV = null;
+  const PROVS = [
+    ['google', 'Google', '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'],
+    ['apple', 'Apple', '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>'],
+    ['azure', 'Microsoft', '<svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>'],
+  ];
 
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -60,6 +65,10 @@
     const to = location.origin + location.pathname;
     await api('/otp?redirect_to=' + encodeURIComponent(to), {email, create_user: true});
   }
+  function oauth(p) {
+    put(BACK, location.hash && !/access_token|error=/.test(location.hash) ? location.hash : null);
+    location.href = SB + '/auth/v1/authorize?provider=' + p + '&redirect_to=' + encodeURIComponent(location.origin + location.pathname) + (p === 'azure' ? '&scopes=email' : '');
+  }
   async function signOut() {
     const t = ses && ses.access_token; setSes(null);
     if (t) try { await api('/logout', {}, t); } catch (e) {}
@@ -97,6 +106,8 @@
 .rx-pl.gratis{background:#eef0ee;color:#4b5752}.rx-pl.elite{background:#e8edfd;color:#2350E6}
 .rx-m{font-size:13px;color:#6b7671;margin-top:12px}.rx-err{color:#BF3A2D;font-size:14px;margin:4px 0 8px}
 .rx-t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15201B;color:#fff;padding:12px 18px;border-radius:12px;z-index:10000;font:14px system-ui,sans-serif;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.rx-o{display:flex;align-items:center;justify-content:center;gap:10px}.rx-o svg{flex:none}
+.rx-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#6b7671;font-size:13px}.rx-or:before,.rx-or:after{content:"";flex:1;height:1px;background:#d9dfdb}
 .rx-acc{font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rx-box{background:#1b2420;color:#e9eeeb}:root:not([data-theme=light]) .rx-box p{color:#a9b4ae}:root:not([data-theme=light]) .rx-box input{background:#121916;color:#e9eeeb;border-color:#34413b}:root:not([data-theme=light]) .rx-b.g{background:#1b2420;color:#e9eeeb;border-color:#34413b}}
 [data-theme=dark] .rx-box{background:#1b2420;color:#e9eeeb}[data-theme=dark] .rx-box p{color:#a9b4ae}[data-theme=dark] .rx-box input{background:#121916;color:#e9eeeb;border-color:#34413b}[data-theme=dark] .rx-b.g{background:#1b2420;color:#e9eeeb;border-color:#34413b}`;
@@ -122,18 +133,33 @@
         ${p === 'gratis' ? `<a class="rx-b${pend ? ' g' : ''}" href="/#planes">${T('Ver planes', 'See plans')}</a>` : `<button class="rx-b g" data-rx="portal">${T('Gestionar suscripción y facturas', 'Manage subscription and invoices')}</button>`}
         <button class="rx-b g" data-rx="salir">${T('Cerrar sesión', 'Sign out')}</button>`;
     } else if (view === 'enviado') {
-      h += `<h2 id="rx-h">${T('Revisa tu correo', 'Check your email')}</h2><p>${T('Te hemos enviado un enlace para entrar. Ábrelo en este mismo dispositivo. Si no lo ves en unos minutos, mira en spam.', 'We sent you a sign-in link. Open it on this same device. If it is not there in a few minutes, check spam.')}</p><button class="rx-b g" data-rx="close">${T('Entendido', 'Got it')}</button>`;
+      h += `<h2 id="rx-h">${T('Introduce el código', 'Enter the code')}</h2><p>${T('Te hemos enviado un código de 6 dígitos a', 'We sent a 6-digit code to')} <b>${esc(note || '')}</b>. ${T('Escríbelo aquí para entrar (caduca en 1 hora). Si no lo ves, mira en spam.', 'Type it here to sign in (expires in 1 hour). If you cannot see it, check spam.')}</p>
+        <form data-rx="code"><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required placeholder="123456" aria-label="${T('Código', 'Code')}" style="font-size:22px;letter-spacing:.3em;text-align:center"><div class="rx-err" hidden></div>
+        <button class="rx-b" type="submit">${T('Verificar y entrar', 'Verify and sign in')}</button></form>
+        <p class="rx-m">${T('También puedes pulsar el enlace del correo en este mismo dispositivo.', 'You can also tap the link in the email on this same device.')} <a href="#" data-rx="otra">${T('Usar otro email', 'Use another email')}</a></p>`;
     } else {
-      h += `<h2 id="rx-h">${T('Entrar o crear cuenta', 'Sign in or create an account')}</h2><p>${note ? esc(note) : T('Sin contraseñas: te enviamos un enlace a tu email.', 'No passwords: we email you a sign-in link.')}</p>
+      const pv = PROVS.filter(([k]) => PROV && PROV[k]);
+      h += `<h2 id="rx-h">${T('Entrar o crear cuenta', 'Sign in or create an account')}</h2><p>${note ? esc(note) : (pv.length ? T('Elige cómo quieres entrar. Sin contraseñas.', 'Choose how to sign in. No passwords.') : T('Sin contraseñas: te enviamos un código a tu email.', 'No passwords: we email you a sign-in code.'))}</p>
+        ${pv.map(([k, n, ic]) => `<button class="rx-b g rx-o" data-rx="o-${k}">${ic}<span>${T('Continuar con', 'Continue with')} ${n}</span></button>`).join('')}
+        ${pv.length ? `<div class="rx-or"><span>${T('o con tu email', 'or with your email')}</span></div>` : ''}
         <form data-rx="form"><input type="email" name="email" required autocomplete="email" placeholder="${T('tu@email.com', 'you@email.com')}" aria-label="Email"><div class="rx-err" hidden></div>
-        <button class="rx-b" type="submit">${T('Enviarme el enlace', 'Email me the link')}</button></form>
+        <button class="rx-b" type="submit">${T('Enviarme el código', 'Email me a code')}</button></form>
         <p class="rx-m">${T('Solo guardamos tu email y tu plan. Los pagos los gestiona Stripe: nunca vemos tu tarjeta.', 'We only store your email and plan. Payments are handled by Stripe: we never see your card.')}</p>`;
     }
     o.innerHTML = h + '</div>'; document.body.appendChild(o);
-    const f = o.querySelector('form'); if (f) { const i = f.querySelector('input'); setTimeout(() => i.focus(), 30);
+    const fc = o.querySelector('form[data-rx=code]'); if (fc) { const ci = fc.querySelector('input'); setTimeout(() => ci.focus(), 30);
+      fc.addEventListener('submit', async e => {
+        e.preventDefault(); const b = fc.querySelector('button'), er = fc.querySelector('.rx-err'); b.disabled = true; er.hidden = true;
+        try {
+          setSes(await api('/verify', {type: 'email', email: note, token: ci.value.replace(/\D/g, '')}));
+          close(); const pend = get(PEND);
+          if (pend) open('cuenta'); else toast(T('Has entrado como ', 'Signed in as ') + note);
+        } catch (x) { er.hidden = false; er.textContent = /expired|invalid/i.test(x.message) ? T('Código incorrecto o caducado. Revísalo o pide uno nuevo.', 'Wrong or expired code. Check it or request a new one.') : T('No se pudo verificar. Inténtalo de nuevo.', 'Could not verify. Try again.'); b.disabled = false; ci.select(); }
+      }); }
+    const f = o.querySelector('form[data-rx=form]'); if (f) { const i = f.querySelector('input'); setTimeout(() => i.focus(), 30);
       f.addEventListener('submit', async e => {
         e.preventDefault(); const b = f.querySelector('button'), er = f.querySelector('.rx-err'); b.disabled = true; er.hidden = true;
-        try { await signIn(i.value.trim()); open('enviado'); }
+        try { await signIn(i.value.trim()); open('enviado', i.value.trim()); }
         catch (x) { er.hidden = false; er.textContent = /rate|seconds|too many/i.test(x.message) ? T('Has pedido varios enlaces seguidos. Espera un minuto y vuelve a intentarlo.', 'Too many links requested. Wait a minute and try again.') : T('No se pudo enviar el enlace. Revisa el email y vuelve a intentarlo.', 'Could not send the link. Check the email and try again.'); b.disabled = false; }
       }); }
     o.addEventListener('click', async e => {
@@ -141,6 +167,8 @@
       if (k === 'close') close();
       else if (k === 'salir') { await signOut(); close(); toast(T('Sesión cerrada.', 'Signed out.')); }
       else if (k === 'portal') portal();
+      else if (k === 'otra') { e.preventDefault(); open('entrar'); }
+      else if (k.startsWith('o-')) oauth(k.slice(2));
       else if (k === 'seguir') { const p = get(PEND); put(PEND, null); if (p) buy(p.pl, p.per); }
     });
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
@@ -177,6 +205,7 @@
     window.__rxErr = hq.get('error_code') || hq.get('error');
   }
   const qs = new URLSearchParams(location.search);
+  fetch(SB + '/auth/v1/settings', {headers: {apikey: KEY}}).then(r => r.ok ? r.json() : null).then(j => { PROV = (j && j.external) || null; }).catch(() => {});
   const ready = fetch('/planes.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { CFG = j; paint(); window.dispatchEvent(new CustomEvent('radar-cuenta')); return j; });
 
   window.RadarCuenta = {user, plan, can, cobro, buy, link, portal, open, upsell, signOut, fresh, ready, toast, paint, get session() { return ses; }};
