@@ -41,7 +41,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 25, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 3, 'Coinbase': 2, 'Gate': 1, 'KuCoin': 1}
+  cripto: 40 revisados, 37 válidos · fuentes {'Binance': 25, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 3, 'Coinbase': 2, 'KuCoin': 1, 'Gate': 1}
 $USTB-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -52,15 +52,15 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-  cripto: 60 revisados, 55 válidos · fuentes {'Binance': 38, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 2}
-$PI-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['PI-USD']: No data found, symbol may be delisted
+  cripto: 60 revisados, 55 válidos · fuentes {'Binance': 38, 'Yahoo (respaldo)': 2, 'OKX': 3, 'Kraken': 6, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 2}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
+$PI-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['PI-USD']: No data found, symbol may be delisted
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -70,7 +70,7 @@ $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 74 válidos · fuentes {'Binance': 49, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 8, 'Coinbase': 3, 'Gate': 3, 'KuCoin': 4}
+  cripto: 80 revisados, 74 válidos · fuentes {'Binance': 49, 'Yahoo (respaldo)': 2, 'OKX': 5, 'Kraken': 8, 'Coinbase': 3, 'KuCoin': 4, 'Gate': 3}
 $DRV-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -85,20 +85,15 @@ $GRASS-USD: No data found, symbol may be delisted
 1 Failed download:
 ['GRASS-USD']: No data found, symbol may be delisted
   Sin datos válidos para GRASS
-  cripto: 100 revisados, 92 válidos · fuentes {'Binance': 60, 'Yahoo (respaldo)': 4, 'OKX': 5, 'Kraken': 9, 'Coinbase': 5, 'Gate': 3, 'KuCoin': 5, 'MEXC': 1}
+  cripto: 100 revisados, 92 válidos · fuentes {'Binance': 60, 'Yahoo (respaldo)': 4, 'OKX': 5, 'Kraken': 9, 'Coinbase': 5, 'KuCoin': 5, 'Gate': 3, 'MEXC': 1}
 $UB-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['UB-USD']: No data found, symbol may be delisted
-$CAP-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['CAP-USD']: No data found, symbol may be delisted
-  Sin datos válidos para CAP
-cripto: 100 activos · fuentes: {'Binance': 65, 'Yahoo (respaldo)': 5, 'OKX': 5, 'Kraken': 9, 'Coinbase': 6, 'Gate': 3, 'KuCoin': 6, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 65, 'Yahoo (respaldo)': 5, 'OKX': 5, 'Kraken': 9, 'Coinbase': 6, 'KuCoin': 6, 'Gate': 3, 'MEXC': 1}
 Descargados 200 activos.
-Universo ampliado: 900 acciones y 838 cripto más
-Ampliado: 893 acciones y 596 cripto con datos · 2163 s
+Universo ampliado: 900 acciones y 837 cripto más
+Ampliado: 893 acciones y 596 cripto con datos · 2157 s
   Sentimiento · miedo y codicia cripto: 3238 días, último 2026-12-17 = 8
   Sentimiento · miedo y codicia acciones (CNN): 263 días, último 2026-12-16 = 23
   Sentimiento · VIX: 9339 días, último 2026-12-16 = 24
@@ -117,30 +112,30 @@ $ZQH28.CBT: No data found, symbol may be delisted
 1 Failed download:
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
-Ampliado: 1488 activos y 560 señales → ampliado.json
+Ampliado: 1488 activos y 666 señales → ampliado.json
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-12-17.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 199 guardada (200 activos, 68 oportunidades) · 3067 predicciones al día
+Base de datos: pasada 200 guardada (200 activos, 67 oportunidades) · 3066 predicciones al día
 ¿Rentable? Sin evidencia · 89 operaciones en 24 fotos · media -2.12 % tras costes
 
-Reglas con ventaja validada: 5
-Señales activas hoy: 68
-   clase activo                                       senal        nota direccion  horizonte  prob_subida  prob_normal
-  cripto   BTSE                    RSI(14) por encima de 70    Validada   alcista          1     0.475420     0.469609
-  cripto  APEPE                    RSI(14) por encima de 70    Validada   alcista          1     0.475420     0.469609
-acciones   SHEL            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.627787     0.551013
-acciones   SHEL                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   MSFT           Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.605882     0.539595
-acciones    PFE            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.627787     0.551013
-  cripto  APEPE Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.482189     0.469609
-  cripto   BTSE Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.482189     0.469609
-acciones    TTE                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones    PFE                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones    AXP                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   MSFT                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones   HSBC                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
-acciones    XOM            Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.627787     0.551013
-acciones    XOM                    RSI(14) por debajo de 30 Prometedora   alcista          5     0.582296     0.539595
+Reglas con ventaja validada: 7
+Señales activas hoy: 67
+   clase activo                                               senal        nota direccion  horizonte  prob_subida  prob_normal
+  cripto   BTSE Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.496327     0.469694
+  cripto   BTSE                            RSI(14) por encima de 70    Validada   alcista          1     0.475816     0.469694
+  cripto  APEPE                            RSI(14) por encima de 70    Validada   alcista          1     0.475816     0.469694
+acciones   SHEL                    Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.623140     0.551827
+  cripto   BTSE         Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.483647     0.469694
+acciones   SHEL                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
+  cripto  APEPE         Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.483647     0.469694
+acciones    AXP                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
+acciones    TTE                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
+acciones   HSBC                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
+acciones   MSFT                   Caída de más del 15 % en 20 velas Prometedora   alcista          5     0.607898     0.539959
+acciones    XOM                    Caída de más del 10 % en 5 velas Prometedora   alcista         10     0.623140     0.551827
+acciones     RY                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
+acciones    XOM                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
+acciones   MSFT                            RSI(14) por debajo de 30 Prometedora   alcista          5     0.584594     0.539959
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
