@@ -1,0 +1,73 @@
+name: iOS app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Generar proyecto
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Compilar para simulador
+        run: |
+          set -o pipefail
+          xcodebuild -project Quantignus.xcodeproj -scheme Quantignus -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -n 60
+      - name: Capturas en el simulador
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone 16 Pro')))")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl ui "$DEV" appearance dark
+          xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$DEV" build/sim/Build/Products/Debug-iphonesimulator/Quantignus.app
+          mkdir -p shots
+          shot() {
+            xcrun simctl terminate "$DEV" com.quantignus.app 2>/dev/null || true
+            SIMCTL_CHILD_QG_TAB="$2" SIMCTL_CHILD_QG_OPEN="$3" xcrun simctl launch "$DEV" com.quantignus.app
+            sleep "${4:-14}"
+            xcrun simctl io "$DEV" screenshot "shots/$1.png"
+          }
+          shot 1-market market "" 16
+          shot 2-asset market "acciones|NVDA" 16
+          shot 3-crypto market "cripto|BTC" 16
+          shot 4-signals signals ""
+          shot 5-macro macro ""
+          shot 6-account account "" 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: ios/shots
+      - name: Compilar para iPhone (sin firmar)
+        run: |
+          set -o pipefail
+          xcodebuild -project Quantignus.xcodeproj -scheme Quantignus -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 30
+          mkdir -p out/Payload
+          cp -R build/dev/Build/Products/Release-iphoneos/Quantignus.app out/Payload/
+          cd out && zip -qry Quantignus.ipa Payload && ls -la Quantignus.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quantignus-ipa
+          path: ios/out/Quantignus.ipa
