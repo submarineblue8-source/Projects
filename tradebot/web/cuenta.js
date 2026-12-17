@@ -8,7 +8,14 @@
   const KEY = 'sb_publishable_1T6qAzbQlM8q8KsVNWlCoA_cLmV33ji';
   const LS = 'radar-sesion', PEND = 'radar-compra', BACK = 'radar-volver';
   const RANK = {gratis: 0, pro: 1, elite: 2};
-  const NEED = {top1000: 'pro', corto: 'pro', filtros: 'pro', datos: 'elite'};
+  // Qué plan hace falta para cada función (ver LIMITS para los números).
+  const NEED = {top100: 'pro', top1000: 'elite', corto: 'pro', filtros: 'pro', pre: 'pro', rank: 'pro', rt: 'pro', datos: 'elite', estudios: 'elite', activo: 'pro'};
+  const LIMITS = {
+    gratis: {top: 20, alerts: 3, wl: 5},
+    pro: {top: 100, alerts: 25, wl: 100},
+    elite: {top: 1000, alerts: 100, wl: 500},
+  };
+  const PREV = 'qg-vista';  // administradores: ver la web como otro plan
   let ses = null, CFG = null, toastT = null, PROV = null;
   const PROVS = [
     ['google', 'Google', '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'],
@@ -49,15 +56,19 @@
 
   // ---------- estado ----------
   const user = () => ses ? payload(ses.access_token) : null;
+  const isAdmin = () => ((user() || {}).app_metadata || {}).role === 'admin';
   function plan() {
     const u = user(); if (!u) return 'gratis';
-    const m = u.app_metadata || {}, p = m.plan;
+    const m = u.app_metadata || {};
+    if (m.role === 'admin') { const v = get(PREV); return RANK[v] != null ? v : 'elite'; }
+    const p = m.plan;
     if (!RANK[p]) return 'gratis';
     if (m.plan_hasta && m.plan_hasta * 1000 < Date.now() - 3 * 864e5) return 'gratis';  // 3 días de margen por si el pago se retrasa
     return p;
   }
-  const cobro = () => !!(CFG && CFG.cobro_activo);
+  const cobro = () => !!(CFG && (CFG.limites_activos || CFG.cobro_activo));
   const can = f => !cobro() || RANK[plan()] >= RANK[NEED[f] || 'gratis'];
+  const limits = () => cobro() ? LIMITS[plan()] : LIMITS.elite;
 
   // ---------- acciones ----------
   async function signIn(email) {
@@ -129,7 +140,8 @@
       h += `<h2 id="rx-h">${T('Tu cuenta', 'Your account')}</h2><p>${esc(me.email)}</p>
         <p>${T('Plan', 'Plan')}: <span class="rx-pl ${p}">${PN(p)}</span>${me.app_metadata && me.app_metadata.plan_hasta && p !== 'gratis' ? ` · ${T('renueva el', 'renews on')} ${new Date(me.app_metadata.plan_hasta * 1000).toLocaleDateString(en() ? 'en-GB' : 'es-ES')}` : ''}</p>
         ${pend ? `<button class="rx-b" data-rx="seguir">${T('Continuar al pago', 'Continue to checkout')} · ${PN(pend.pl)}</button>` : ''}
-        ${p === 'gratis' ? `<a class="rx-b${pend ? ' g' : ''}" href="/#planes">${T('Ver planes', 'See plans')}</a>` : `<button class="rx-b g" data-rx="portal">${T('Gestionar suscripción y facturas', 'Manage subscription and invoices')}</button>`}
+        ${p === 'gratis' ? `<a class="rx-b${pend ? ' g' : ''}" href="/#pricing">${T('Ver planes', 'See plans')}</a>` : `<button class="rx-b g" data-rx="portal">${T('Gestionar suscripción y facturas', 'Manage subscription and invoices')}</button>`}
+        ${isAdmin() ? `<p class="rx-m" style="margin-top:16px">Admin · view the site as:</p><div style="display:flex;gap:6px">${['gratis', 'pro', 'elite'].map(v => `<button class="rx-b ${plan() === v ? '' : 'g'}" style="margin:0;padding:9px" data-rx="v-${v}">${PN(v)}</button>`).join('')}</div>` : ''}
         <button class="rx-b g" data-rx="salir">${T('Cerrar sesión', 'Sign out')}</button>`;
     } else if (view === 'enviado') {
       h += `<h2 id="rx-h">${T('Revisa tu correo', 'Check your email')}</h2><p>${T('Te hemos enviado un correo a', 'We sent an email to')} <b>${esc(note || '')}</b>. ${T('Pulsa el enlace en este mismo dispositivo o escribe aquí el código de 6 dígitos si aparece. Si no lo ves, mira en spam.', 'Tap the link in it on this same device, or type the 6-digit code here if it shows one. If you can\'t find it, check spam.')}</p>
@@ -167,6 +179,7 @@
       else if (k === 'salir') { await signOut(); close(); toast(T('Sesión cerrada.', 'Signed out.')); }
       else if (k === 'portal') portal();
       else if (k === 'otra') { e.preventDefault(); open('entrar'); }
+      else if (k.startsWith('v-')) { put(PREV, k.slice(2)); paint(); window.dispatchEvent(new CustomEvent('radar-cuenta')); open('cuenta'); }
       else if (k.startsWith('o-')) oauth(k.slice(2));
       else if (k === 'seguir') { const p = get(PEND); put(PEND, null); if (p) buy(p.pl, p.per); }
     });
@@ -174,10 +187,12 @@
   }
   function upsell(f) {
     const need = NEED[f] || 'pro';
-    const what = {top1000: T('el top 1000 de acciones y cripto', 'the top 1000 stocks and crypto'), corto: T('el corto plazo (velas de 1 hora)', 'short term (1-hour candles)'), filtros: T('los filtros rápidos', 'quick filters'), datos: T('la descarga de datos', 'data downloads')}[f] || '';
+    const what = {top100: 'the top 100 stocks and cryptocurrencies', top1000: 'the full market: 1,000 stocks and ~700 cryptocurrencies', activo: 'this asset',
+      corto: 'short-term signals (1-hour, 4-hour and 12-hour candles)', filtros: 'quick filters', pre: 'the pre-market view', rank: 'the ranking',
+      rt: 'second-by-second prices', datos: 'data downloads', estudios: 'special studies', alerts: 'more Telegram alerts', wl: 'a longer watchlist'}[f] || '';
     close();
     const o = document.createElement('div'); o.className = 'rx-ov'; o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-rx=close]')) close(); });
-    o.innerHTML = `<div class="rx-box" role="dialog" aria-modal="true" aria-labelledby="rx-h"><button class="rx-x" aria-label="${T('Cerrar', 'Close')}" data-rx="close">×</button><h2 id="rx-h">${T('Disponible en', 'Available on')} ${PN(need)}</h2><p>${T('Para ver', 'To see')} ${what} ${T('necesitas el plan', 'you need the')} ${PN(need)}${en() ? ' plan' : ''}.</p><a class="rx-b" href="/#planes">${T('Ver planes', 'See plans')}</a>${ses ? '' : `<button class="rx-b g" data-rx2="in">${T('Ya tengo cuenta', 'I already have an account')}</button>`}</div>`;
+    o.innerHTML = `<div class="rx-box" role="dialog" aria-modal="true" aria-labelledby="rx-h"><button class="rx-x" aria-label="${T('Cerrar', 'Close')}" data-rx="close">×</button><h2 id="rx-h">${T('Disponible en', 'Available on')} ${PN(need)}</h2><p>${T('Para ver', 'To see')} ${what} ${T('necesitas el plan', 'you need the')} ${PN(need)}${en() ? ' plan' : ''}.</p><a class="rx-b" href="/#pricing">${T('Ver planes', 'See plans')}</a>${ses ? '' : `<button class="rx-b g" data-rx2="in">${T('Ya tengo cuenta', 'I already have an account')}</button>`}</div>`;
     document.body.appendChild(o);
     const b = o.querySelector('[data-rx2]'); if (b) b.onclick = () => open('entrar');
   }
@@ -207,7 +222,7 @@
   fetch(SB + '/auth/v1/settings', {headers: {apikey: KEY}}).then(r => r.ok ? r.json() : null).then(j => { PROV = (j && j.external) || null; }).catch(() => {});
   const ready = fetch('/planes.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { CFG = j; paint(); window.dispatchEvent(new CustomEvent('radar-cuenta')); return j; });
 
-  window.RadarCuenta = {user, plan, can, cobro, buy, link, portal, open, upsell, signOut, fresh, ready, toast, paint, get session() { return ses; }};
+  window.RadarCuenta = {user, plan, can, cobro, limits, isAdmin, LIMITS, buy, link, portal, open, upsell, signOut, fresh, ready, toast, paint, get session() { return ses; }};
 
   function boot() {
     paint();

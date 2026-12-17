@@ -456,7 +456,7 @@ function liveRsi(x, live) {
 const lr = (x, itv, live) => { const v = liveRsi(x, live); return `<span data-lr="${esc(x.clase + '|' + x.symbol + '|' + itv)}">${v == null ? '–' : Math.round(v)}</span>`; };
 let WS = null, WSK = '', WST = 0;
 function wsSync() {
-  if (!D || document.hidden) { if (WS) { WS.close(); WS = null; WSK = ''; } return; }
+  if (!D || document.hidden || !canF('rt')) { if (WS) { WS.close(); WS = null; WSK = ''; } return; }
   const keys = [...new Set([S.asset, ...WL].filter(Boolean))].map(k => assetIn(D, ...k.split('|')) || assetIn(CACHE['1d'], ...k.split('|')))
     .filter(a => a && a.clase === 'cripto' && /Binance/.test(a.fuente || '')).slice(0, 40);
   const want = keys.map(a => a.symbol.toLowerCase() + 'usdt@miniTicker').sort().join('/');
@@ -957,10 +957,12 @@ function vOpps() {
     .sort((a, b) => (a.metrica === 'abs') - (b.metrica === 'abs') || b.score - a.score);
   const seen = new Map();
   for (const o of all0) { const k = o.clase + '|' + o.activo; if (!seen.has(k)) seen.set(k, {...o, extra: []}); else seen.get(k).extra.push(o); }
-  const list = [...seen.values()];
+  const list0 = [...seen.values()], list = list0.filter(o => allowed(asset(o.clase, o.activo)));
+  const hiddenSig = list0.length - list.length;
   let h = `<div class="head"><h1>Señales con ventaja estadística</h1><p>Activos con señales que han demostrado ventaja en el historial, ordenados por la fuerza de la mejor. Para cada una: la probabilidad medida en datos que el bot no usó para aprender y el rango en el que acabó el precio.</p></div>
   <div class="chips" role="group" aria-label="Filtrar por nota">${[['all', 'Todas'], ['Validada', 'Validadas'], ['Prometedora', 'Prometedoras'], ['vol', 'Volatilidad']].map(([k, n]) => `<button class="chip" data-grade="${k}" aria-pressed="${S.grade === k}">${n}</button>`).join('')}</div>${plazoChips()}${sentLine()}${btcBanner()}${capBanner()}${concBanner()}`;
   if (!list.length) return h + `<div class="empty">Hoy no hay señales con ventaja demostrada${S.cls !== 'all' ? ' en ' + CLS[S.cls].toLowerCase() : ''}. Que no haya señales también es información.</div>`;
+  if (hiddenSig) h += `<button class="card upg" data-lock="${LIM().top < 100 ? 'top100' : 'top1000'}" style="text-align:left;gap:4px"><b>🔒 ${hiddenSig} more assets with signals right now</b><span class="sm muted">They're outside the top ${LIM().top} of your plan. Tap to see plans.</span></button>`;
   return h + `<div class="grid">${list.map(o => {
     const a = asset(o.clase, o.activo), isAbs = o.metrica === 'abs', up = o.direccion === 'alcista';
     const dirTag = isAbs ? `<span class="tag c-pink">${esc(o.direccion)}</span>` : `<span class="tag ${up ? 'solid-up' : 'solid-dn'}">${up ? '↑ Alcista' : '↓ Bajista'}</span>`;
@@ -1188,16 +1190,18 @@ function vMarket() {
   const vs = a => { const v = verdict(a); return v.d === 'W' ? 0 : v.t.score; };
   const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
+  const hidden = {acciones: 0, cripto: 0};
+  if (!q) list = list.filter(a => allowed(a) || (hidden[a.clase]++, false));
   const scn = [['all', 'Todos'], ['edge', 'Con señal con ventaja'], ['rsiLow', 'RSI < 30'], ['rsiHigh', 'RSI > 70'], ['atS', 'En soporte'], ['atR', 'En resistencia'], ['divU', '↑ Divergencia alcista'], ['hi52', 'Cerca de máximos'], ['vol', 'Volumen inusual'], ['earn', 'Resultados esta semana']];
-  return `${welcome()}<div class="head"><h1>Market</h1><p>${top === '1000' ? 'The 1,000 largest US stocks and ~700 cryptocurrencies' : 'Top 100 stocks and top 100 cryptocurrencies'}. Tap any asset for its indicators, levels and signals. The three arrows summarise each asset over 1–7 days, 7–30 days and 1–6 months.</p></div>
+  return `${welcome()}<div class="head"><h1>Market</h1><p>${top === '1000' && LIM().top >= 1000 ? 'The 1,000 largest US stocks and ~700 cryptocurrencies' : LIM().top < 100 ? `Your free plan: the top ${LIM().top} stocks and top ${LIM().top} cryptocurrencies` : 'Top 100 stocks and top 100 cryptocurrencies'}. Tap any asset for its indicators, levels and signals. The three arrows summarise each asset over 1–7 days, 7–30 days and 1–6 months.</p></div>
   ${sentLine()}${btcBanner()}${capBanner()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
   <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top 100</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' ? ' · cargando…' : ''}${lk('top1000')}</button></div>` : ''}
+  ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top ${Math.min(100, LIM().top)}</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' ? ' · cargando…' : ''}${lk('top1000')}</button></div>` : ''}
   <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}${k === 'all' ? '' : lk('filtros')}</button>`).join('')}</div>
   ${S.scan && S.scan !== 'all' ? `<p class="xs muted">${list.length} activos cumplen el filtro.</p>` : ''}
   <div class="list" role="list"><div class="li h mkt" aria-hidden="true"><span>Activo</span><span class="hm">Últimos 90</span><span class="num">Precio</span><span class="num">Variación</span><span class="num hm">RSI</span><span class="num"><span class="hzm hzhd" title="1–7 días · 7–30 días · 1–6 meses"><i>7d</i><i>30d</i><i>6m</i></span></span></div>
-  ${list.slice(0, S.mlim || 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + `<button class="li mkt" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span class="hm" style="height:26px">${spark(a.spark)}</span><span class="num">${lp(a)}</span><span class="num">${lc(a, false)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${hzMini(a.clase, a.symbol)}</span></button>`).join('')}</div>${list.length > (S.mlim || 250) ? `<button class="chip" data-more style="align-self:center;margin:12px auto;display:block">Ver ${Math.min(250, list.length - (S.mlim || 250))} más de ${list.length}</button>` : ''}`;
+  ${list.slice(0, S.mlim || 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + (!allowed(a) ? `<button class="li mkt locked" role="listitem" data-lock="${needFor(a)}"><span><span class="rk">#${a.rank}</span><b>${esc(a.symbol)}</b><br><span class="cap" style="margin-left:0">${esc(a.name || '')}</span></span><span class="hm"></span><span class="num muted">🔒</span><span class="num xs muted">${needFor(a) === 'top100' ? 'Pro' : 'Elite'}</span><span class="num hm"></span><span class="num"></span></button>` : '') + (!allowed(a) ? '' : `<button class="li mkt" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span class="hm" style="height:26px">${spark(a.spark)}</span><span class="num">${lp(a)}</span><span class="num">${lc(a, false)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${hzMini(a.clase, a.symbol)}</span></button>`)).join('')}</div>${lockTeaser(hidden)}${list.length > (S.mlim || 250) ? `<button class="chip" data-more style="align-self:center;margin:12px auto;display:block">Ver ${Math.min(250, list.length - (S.mlim || 250))} más de ${list.length}</button>` : ''}`;
 }
 
 const Z = (v, b) => Math.max(0, Math.min(100, (v - (b - .12)) / .24 * 100));
@@ -1211,7 +1215,7 @@ function vStreaks() {
 
 function vMore() {
   return `<div class="head"><h1>Extras</h1><p>Extra tools and background. Not needed day to day, but there if you want to dig deeper.</p></div>
-  <div class="grid">${EXTRAS.map(([k, ic, n, d]) => `<button class="card extra" data-tab="${k}"><span class="exi" aria-hidden="true">${ic}</span><span><b>${n}</b><span class="sm muted">${d}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;
+  <div class="grid">${EXTRAS.map(([k, ic, n, d]) => `<button class="card extra" data-tab="${k}"><span class="exi" aria-hidden="true">${ic}</span><span><b>${n}${k === 'rank' ? lk('rank') : ''}</b><span class="sm muted">${d}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`;
 }
 function vRules() {
   const groups = {};
@@ -1238,6 +1242,8 @@ function vRules() {
 function vDrawer() {
   const [c, s] = S.asset.split('|'), a = asset(c, s);
   if (!a) return '';
+  if (!allowed(a)) return `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}"><div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name || '')} · #${a.rank}</div></div><button class="icon" data-close aria-label="Close">${I.x}</button></div>
+    <div class="card upg" style="gap:12px;margin-top:16px"><b>🔒 ${esc(a.symbol)} is on the ${needFor(a) === 'top100' ? 'Pro' : 'Elite'} plan</b><p class="sm muted">Your plan includes the top ${LIM().top} stocks and cryptocurrencies by market cap. ${needFor(a) === 'top100' ? 'Pro covers the top 100 of each.' : 'Elite covers the full market: 1,000 stocks and ~700 cryptos.'}</p><button class="chip" aria-pressed="true" data-lock="${needFor(a)}">See plans</button></div></div>`;
   const sigs = a.signals.map(id => {
     const info = D.info[id], rows = (D.byRule[c + '|' + id] || []).slice();
     const order = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
@@ -1525,7 +1531,7 @@ function render() {
   const bar = `<div class="itv"><span class="sm muted">Plazos de</span><div class="seg" role="group" aria-label="Tipo de velas"><button data-itv="1d" aria-pressed="${S.itv === '1d'}">1 día a 1 mes</button><button data-itv="1h" aria-pressed="${S.itv === '1h'}">1 hora a 3 días${lk('corto')}</button></div></div>`;
   if (!D) { $('#app').innerHTML = bar + `<div class="empty pad">${LOADING ? 'Cargando datos…' : S.itv === '1h' ? 'Aún no hay datos con velas de 1 hora. Se generan en la próxima ejecución diaria del bot.' : 'No se han podido cargar los datos. Comprueba la conexión y recarga.'}</div>`; return; }
   const demo = D.meta.demo ? `<div class="banner"><span>●</span><span><b>Datos de demostración.</b> Son precios simulados para enseñar la interfaz. Se sustituyen solos cuando el bot se ejecute con datos reales en GitHub.</span></div>` : '';
-  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' || S.tab === 'pre' || S.tab === 'more' ? '' : bar) + demo + ({pre: vPre, opps: vOpps, rank: vRank, track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules, more: vMore}[S.tab] || vOpps)();
+  $('#app').innerHTML = (S.tab === 'track' || S.tab === 'macro' || S.tab === 'pre' || S.tab === 'more' ? '' : bar) + demo + ({pre: () => canF('pre') ? vPre() : lockedView('pre'), opps: vOpps, rank: () => canF('rank') ? vRank() : lockedView('rank'), track: vTrack, macro: vMacro, market: vMarket, streaks: vStreaks, rules: vRules, more: vMore}[S.tab] || vOpps)();
   const so = $('#sort'); if (so) so.value = S.sort;
   $('#drawer').innerHTML = S.asset ? vDrawer() : '';
   if (S.asset) setTimeout(mountChart, 0);
@@ -1557,7 +1563,23 @@ document.addEventListener('submit', e => {
   POS.push(x); save('radar-pos', POS); render();
 });
 const canF = f => !window.RadarCuenta || window.RadarCuenta.can(f);
-const lk = f => canF(f) ? '' : '<span class="lock">Pro</span>';
+// ---------- límites de cada plan ----------
+const LIM = () => window.RadarCuenta ? window.RadarCuenta.limits() : {top: 1000, alerts: 100, wl: 500};
+const allowed = a => !!a && (a.ext ? LIM().top >= 1000 : (a.rank || 999) <= LIM().top);
+const needFor = a => !a || a.ext || (a.rank || 999) > 100 ? 'top1000' : 'top100';
+const PLANS_TXT = {pre: ['Pre-market', 'Everything a trader checks before the US open: futures, gaps, earnings today and the macro calendar.'],
+  rank: ['Ranking', 'The assets with the strongest bullish or bearish reading right now, ranked by the quality of their signals.']};
+function lockedView(f) {
+  const [t, d] = PLANS_TXT[f] || ['', ''];
+  return `<div class="head"><h1>${t}</h1><p>${d}</p></div><div class="card upg" style="gap:12px;align-items:flex-start"><b>🔒 Available on Pro</b><p class="sm muted">Upgrade to unlock ${t.toLowerCase()} and the top 100 stocks and cryptos, short-term signals, quick filters and second-by-second prices.</p><button class="chip" aria-pressed="true" data-lock="${f}">See plans</button></div>`;
+}
+function lockTeaser(hidden) {
+  const n = Object.entries(hidden).filter(([, v]) => v > 0);
+  if (!n.length) return '';
+  const top = LIM().top, need = top < 100 ? 'top100' : 'top1000';
+  return `<button class="card upg" data-lock="${need}" style="text-align:left;gap:6px;margin-top:12px"><b>🔒 ${n.map(([c, v]) => `${v.toLocaleString('en-US')} more ${c === 'cripto' ? 'cryptocurrencies' : 'stocks'}`).join(' and ')}</b><span class="sm muted">Your plan shows the top ${top}. ${need === 'top100' ? 'Pro unlocks the top 100; Elite, the full market.' : 'Elite unlocks the full market: 1,000 stocks and ~700 cryptos.'} Tap to see plans.</span></button>`;
+}
+const lk = f => canF(f) ? '' : `<span class="lock">${['top1000', 'datos', 'estudios'].includes(f) ? 'Elite' : 'Pro'}</span>`;
 window.addEventListener('radar-cuenta', () => {
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'market';
   if (!canF('top1000') && S.top === '1000') S.top = '100';
@@ -1567,12 +1589,13 @@ window.addEventListener('radar-cuenta', () => {
 });
 document.addEventListener('click', e => {
   if (e.target.closest('#lang')) return setLang(LANG === 'en' ? 'es' : 'en');
-  const wlb = e.target.closest('[data-wl]'); if (wlb) { e.preventDefault(); return toggleWL(wlb.dataset.wl); }
+  const wlb = e.target.closest('[data-wl]'); if (wlb) { e.preventDefault(); if (!WL.includes(wlb.dataset.wl) && WL.length >= LIM().wl) return window.RadarCuenta.upsell('wl'); return toggleWL(wlb.dataset.wl); }
   const nb = e.target.closest('[data-news]'); if (nb) { e.preventDefault(); return loadNews(nb.dataset.news); }
   const dp = e.target.closest('[data-delpos]'); if (dp) { e.preventDefault(); POS.splice(+dp.dataset.delpos, 1); save('radar-pos', POS); return render(); }
   if (e.target.closest('[data-bell]')) { e.preventDefault(); S.alertOpen = !S.alertOpen; render();
     if (S.alertOpen) setTimeout(() => { const f = document.getElementById('alertf') || document.querySelector('.panel .card'); if (f) { f.scrollIntoView({behavior: 'smooth', block: 'center'}); const s = f.querySelector('select'); if (s) s.focus({preventScroll: true}); } }, 60);
     return; }
+  const lockB = e.target.closest('[data-lock]'); if (lockB) { e.preventDefault(); return window.RadarCuenta && window.RadarCuenta.upsell(lockB.dataset.lock); }
   if (e.target.closest('[data-welcome]')) { try { localStorage.setItem('qg-welcome', '1'); } catch (x) {} return render(); }
   if (e.target.closest('[data-more]')) { S.mlim = (S.mlim || 250) + 250; return render(); }
   const tb = e.target.closest('[data-top]'); if (tb && tb.dataset.top === '1000' && !canF('top1000')) return window.RadarCuenta.upsell('top1000');

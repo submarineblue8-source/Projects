@@ -1,5 +1,5 @@
 {
- "_ayuda": "Pega aquí los Payment Links de Stripe. Pon cobro_activo a true cuando los pagos funcionen: entonces el top 1000, el corto plazo y los filtros quedan para Pro/Elite. En cada Payment Link, en 'Después del pago', redirige a https://radar-probabilidades.netlify.app/app?pago=ok",
+ "_ayuda": "Pega aquí los Payment Links de Stripe. limites_activos=true aplica ya los límites de cada plan (Gratis: top 20; Pro: top 100; Elite: todo). cobro_activo=true cuando los pagos funcionen. En cada Payment Link, en 'Después del pago', redirige a https://radar-probabilidades.netlify.app/app?pago=ok",
  "moneda": "EUR",
  "pro": {
   "mensual": "",
@@ -10,5 +10,6 @@
   "anual": ""
  },
  "portal_clientes": "",
- "cobro_activo": false
+ "cobro_activo": false,
+ "limites_activos": true
 }
