@@ -98,15 +98,19 @@ def _today_from_hourly(daily, hourly):
     return _merge(daily, row)
 
 
-def refresh(uni, interval):
-    """Añade las velas recientes a las guardadas. Devuelve cuántos activos se actualizaron."""
+def refresh(uni, interval, budget=None, hourly=True):
+    """Añade las velas recientes a las guardadas. Devuelve cuántos activos se actualizaron.
+    budget: segundos máximos; se empieza por los activos actualizados hace más tiempo, así que
+    con muchos activos (top 1000) cada pasada continúa por donde lo dejó la anterior."""
     t0 = time.time()
     cg = live_crypto_prices(uni.get("cripto", [])) if "cripto" in uni else {}
-    if "acciones" in uni:
+    if "acciones" in uni and hourly:
         prefetch_stock_hourly(uni["acciones"])
 
     def one(job):
         cls, item = job
+        if budget and time.time() - t0 > budget:
+            return "skip"
         p = data._path(cls, item["ticker"], interval)
         if not p.exists():  # activo nuevo en la lista: se descarga su historial completo una vez
             try:
@@ -128,7 +132,7 @@ def refresh(uni, interval):
         except Exception:
             new = None
         df = _merge(old, new)
-        if cls == "acciones" and interval == "1d":
+        if cls == "acciones" and interval == "1d" and hourly:
             try:
                 df = _today_from_hourly(df, _recent_stock_hourly(item))
             except Exception:
@@ -147,10 +151,16 @@ def refresh(uni, interval):
     from collections import Counter
     from concurrent.futures import ThreadPoolExecutor
     jobs = [(cls, item) for cls, items in uni.items() for item in items]
+    if budget:
+        def age(j):
+            p = data._path(j[0], j[1]["ticker"], interval)
+            return p.stat().st_mtime if p.exists() else 0
+        jobs.sort(key=age)
     with ThreadPoolExecutor(8) as ex:
         res = Counter(ex.map(one, jobs))
     n_ok, n_miss = res["ok"], res["miss"]
-    print(f"Velas recientes de {interval}: {n_ok} activos actualizados, {n_miss} sin caché · {time.time() - t0:.0f} s", flush=True)
+    extra = f", {res['skip']} quedan para la próxima pasada" if res["skip"] else ""
+    print(f"Velas recientes de {interval}: {n_ok} activos actualizados, {n_miss} sin caché{extra} · {time.time() - t0:.0f} s", flush=True)
     return n_ok, n_miss
 
 
@@ -175,8 +185,8 @@ def run(interval):
         out = config.ROOT / "web" / "data" / "ampliado.json"
         if ext and (dt.datetime.utcnow().minute < 15 or not out.exists()):
             try:
-                _HOURLY.clear()
-                refresh(ext, "1d")
+                # Máximo 3 minutos por hora: el bucle de 15 minutos no se retrasa
+                refresh(ext, "1d", budget=180, hourly=False)
                 from .ampliado import run_ext
                 run_ext(graded, live=saved.get("fecha") or True)
             except Exception as e:
