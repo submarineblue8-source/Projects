@@ -298,7 +298,7 @@ $FI: possibly delisted; no price data found  (period=1y)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 100 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 8 monedas añadidas a la caché en esta pasada; 65 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 62 de 180 con historial propio
 acciones: descargando velas de 1d…
   Yahoo en bloque: 100 de 100 acciones
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo': 19}
@@ -387,27 +387,27 @@ $ZQH28.CBT: No data found, symbol may be delisted
   Macro: 23 de 35 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-12-18.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 220 guardada (200 activos, 40 oportunidades) · 3203 predicciones al día
+Base de datos: pasada 221 guardada (200 activos, 40 oportunidades) · 3184 predicciones al día
 ¿Rentable? Sin evidencia · 110 operaciones en 27 fotos · media -1.21 % tras costes
 
 Reglas con ventaja validada: 8
 Señales activas hoy: 40
    clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   BTSE Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.494708     0.469621
-  cripto   BTSE Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.464975     0.469621
-  cripto    VVV Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.494708     0.469621
-  cripto   BTSE                            RSI(14) por encima de 70    Validada          alcista          1     0.473651     0.469621
-  cripto    CRV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    ADA  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    SUI  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    UNI  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto   BTSE Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.495515     0.469575
+  cripto   BTSE Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.466395     0.469575
+  cripto   BTSE                            RSI(14) por encima de 70    Validada          alcista          1     0.473860     0.469575
   cripto    WLD  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    SUI  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    ADA  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto   PUMP  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    CRV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+  cripto    UNI  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
   cripto    LIT  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
   cripto   CAKE  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto   PUMP  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
   cripto  ETHFI  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
-  cripto    VVV         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.482271     0.469621
 acciones    CRM                            RSI(14) por debajo de 30 Prometedora          alcista          5     0.611664     0.544861
+  cripto    ENA         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.482662     0.469575
+  cripto    VVV         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.482662     0.469575
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
