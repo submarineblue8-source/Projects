@@ -84,10 +84,11 @@ def us_listed():
 
 
 def sec_shares():
-    """Acciones en circulación de cada empresa (último dato oficial presentado a la SEC). {ticker: (cik, acciones)}"""
+    """Acciones en circulación de cada empresa (último dato oficial presentado a la SEC).
+    Devuelve ({ticker: cik} de todas las empresas, {ticker: (acciones, país)} de las que tienen el dato)."""
     r = _get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC_UA)
     if r is None:
-        return {}
+        return {}, {}
     js = r.json()
     fields = js["fields"]
     i_cik, i_t = fields.index("cik"), fields.index("ticker")
@@ -111,13 +112,14 @@ def sec_shares():
         for x in rr.json().get("data", []):
             cik, end, val = int(x["cik"]), x.get("end") or "", float(x.get("val") or 0)
             if val > 0 and (cik not in best or end > best[cik][0]):
-                best[cik] = (end, val)
+                best[cik] = (end, val, x.get("loc") or "")
+    cik_of = {t: cik for cik, ts in by_cik.items() for t in ts}
     out = {}
-    for cik, (end, val) in best.items():
+    for cik, (end, val, loc) in best.items():
         for t in by_cik.get(cik, []):
-            out[t] = (cik, val)
-    print(f"SEC: acciones en circulación de {len(best)} empresas ({len(out)} símbolos)", flush=True)
-    return out
+            out[t] = (val, loc)
+    print(f"SEC: {len(cik_of)} símbolos; acciones en circulación de {len(best)} empresas", flush=True)
+    return cik_of, out
 
 
 def _yf_shares(tickers):
@@ -191,12 +193,12 @@ def build_universe(core, force=False):
     p = MDIR / "universo.json"
     if p.exists() and not force:
         u = json.loads(p.read_text())
-        if time.time() - u.get("t", 0) < 20 * 3600:
+        if time.time() - u.get("t", 0) < 20 * 3600 and "yf_t" in u:
             return u
     MDIR.mkdir(parents=True, exist_ok=True)
     listed = us_listed()
     print(f"Nasdaq Trader: {len(listed)} acciones ordinarias cotizadas en EE. UU.", flush=True)
-    shares = sec_shares()
+    cik_of, shares = sec_shares()
     old = json.loads(p.read_text()) if p.exists() else {}
     crypto = old.get("cripto") or []
     try:
@@ -205,8 +207,11 @@ def build_universe(core, force=False):
             crypto = ext["cripto"]
     except Exception as e:
         print(f"CoinGecko no respondió ({e}); se mantiene la lista anterior de cripto", flush=True)
-    u = {"t": time.time(), "acciones": listed, "cripto": crypto, "shares": {t: v for t, (c, v) in shares.items()},
-         "cik": {t: c for t, (c, v) in shares.items()}, "yf_shares": old.get("yf_shares", {})}
+    # Empresas extranjeras (ADR): la SEC da sus acciones ordinarias, no los ADR que cotizan aquí (un ADR puede
+    # equivaler a 5, 10 o 1000 acciones), así que su capitalización sale de Yahoo.
+    u = {"t": time.time(), "acciones": listed, "cripto": crypto,
+         "shares": {t: v for t, (v, loc) in shares.items() if not loc or loc.startswith("US")},
+         "cik": cik_of, "yf_shares": old.get("yf_shares", {}), "yf_t": old.get("yf_t", 0)}
     p.write_text(json.dumps(u, ensure_ascii=False))
     return u
 
@@ -230,18 +235,22 @@ def rank_stocks(u, core):
         price = float(df.close.iloc[-1])
         dvol = float((df.close * df.volume).tail(20).mean())
         sh = u["shares"].get(x["ticker"]) or u.get("yf_shares", {}).get(x["ticker"])
-        if not sh and dvol > 2e6:
+        if not sh or sh * price > 5e12:  # sin dato, o una capitalización imposible: Yahoo
             need_yf.append(x["ticker"])
         rows.append(dict(x, price=price, dvol=dvol, cik=u["cik"].get(x["ticker"])))
-    missing = [t for t in need_yf if t not in u.get("yf_shares", {})][:800]
+    if time.time() - u.get("yf_t", 0) > 14 * 86400:  # el dato de Yahoo se renueva cada dos semanas
+        u["yf_shares"], u["yf_t"] = {}, time.time()
+    missing = [t for t in need_yf if t not in u.get("yf_shares", {})][:3000]
     if missing:
         got = _yf_shares(missing)
         u.setdefault("yf_shares", {}).update(got)
         (MDIR / "universo.json").write_text(json.dumps(u, ensure_ascii=False))
         print(f"Yahoo: acciones en circulación de {len(got)} de {len(missing)} empresas sin dato en la SEC", flush=True)
     for x in rows:
-        sh = u["shares"].get(x["ticker"]) or u.get("yf_shares", {}).get(x["ticker"]) or 0
-        x["market_cap"] = sh * x["price"]
+        sh = u["shares"].get(x["ticker"]) or 0
+        if not sh or sh * x["price"] > 5e12:
+            sh = u.get("yf_shares", {}).get(x["ticker"]) or 0
+        x["market_cap"] = sh * x["price"] if sh * x["price"] <= 5e12 else 0
     # misma empresa con varias clases de acción (GOOGL/GOOG, BRK-A/BRK-B): se queda la más negociada
     rows.sort(key=lambda x: x["dvol"], reverse=True)
     seen, uniq = set(), []

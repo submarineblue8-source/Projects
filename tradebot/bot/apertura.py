@@ -104,6 +104,8 @@ def levels(d, price=None, today=None):
 
 # ---------------------------------------------------------------- datos
 def _nq(path, params, timeout=25):
+    if not sources.nasdaq_ok():  # sin respuesta desde aquí: no se espera 25 s por cada petición
+        return None
     try:
         r = sources.S().get("https://api.nasdaq.com/api/" + path, params=params, timeout=timeout)
         return r.json().get("data") if r.status_code == 200 else None
@@ -151,6 +153,14 @@ def quote(sym, assetclass="etf"):
             best = best or {"p": p, "ts": ts, "ext": bool(re.search(r"pre|after", ts, re.I))}
     if best:
         best["estado"] = d.get("marketStatus")
+    if not best:  # Nasdaq no responde: último precio de Yahoo (incluye antes de la apertura y tras el cierre)
+        try:
+            fi = sources._yf().Ticker(sym).fast_info
+            p = float(fi["last_price"])
+            if p > 0:
+                best = {"p": p, "ts": "", "ext": False, "estado": None}
+        except Exception:
+            pass
     return best
 
 

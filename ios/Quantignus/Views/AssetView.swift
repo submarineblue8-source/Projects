@@ -27,6 +27,7 @@ struct AssetView: View {
         .background(Q.bg)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.openAsset = id }
+        .task(id: id) { await store.loadFull(id) }
         .onDisappear { if store.openAsset == id { store.openAsset = nil } }
     }
 

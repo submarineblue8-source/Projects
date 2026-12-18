@@ -8,10 +8,12 @@ struct MarketView: View {
     @State private var watchOnly = false
     @State private var sort = "cap"
     @State private var filter = "all"
+    @State private var allUS = false
     @State private var path: [String] = []
 
     var rows: [Asset] {
-        var list = store.assets.filter { $0.clase == cls && $0.bad != true }
+        let q0 = query.trimmingCharacters(in: .whitespaces)
+        var list = store.assets.filter { $0.clase == cls && $0.bad != true && (!$0.resto || allUS || !q0.isEmpty) }
         if watchOnly { list = list.filter { store.watch.contains($0.id) } }
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         if !q.isEmpty { list = list.filter { $0.symbol.lowercased().contains(q) || ($0.name ?? "").lowercased().contains(q) } }
@@ -75,6 +77,7 @@ struct MarketView: View {
             }
             .navigationDestination(for: String.self) { id in AssetView(id: id) }
             .task(id: account.limits.top) { if account.limits.top >= 1000 { await store.loadExt() } }
+            .onChange(of: query) { _, q in if !q.isEmpty && account.limits.top >= 1000 { Task { await store.loadResto() } } }
             .onAppear {
                 if let s = ProcessInfo.processInfo.environment["QG_OPEN"], !s.isEmpty, path.isEmpty, store.asset(s) != nil { path = [s] }
             }
@@ -109,6 +112,13 @@ struct MarketView: View {
                 } label: {
                     Image(systemName: "arrow.up.arrow.down").frame(width: 38, height: 38).background(Q.sub, in: RoundedRectangle(cornerRadius: 10))
                 }
+            }
+            if account.limits.top >= 1000 && cls == "acciones" {
+                Toggle(isOn: $allUS) {
+                    Text(store.restoLoading ? "All US stocks · loading…" : "All US stocks").font(.footnote.weight(.semibold))
+                }
+                .tint(Q.acc)
+                .onChange(of: allUS) { _, on in if on { Task { await store.loadResto() } } }
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {

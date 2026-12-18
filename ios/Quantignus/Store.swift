@@ -6,11 +6,16 @@ import SwiftUI
 @MainActor
 final class Store: ObservableObject {
     static let vivo = "https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/"
+    static let mercado = "https://raw.githubusercontent.com/submarineblue8-source/Projects/mercado/"
 
     @Published var daily: DataFile?
     @Published var hourly: DataFile?
     @Published var apertura: Apertura?
-    @Published var ext: [Asset] = []
+    @Published var ext: [Asset] = [] { didSet { extIdx = Store.index(ext) } }
+    @Published var resto: [Asset] = [] { didSet { restoIdx = Store.index(resto) } }
+    private var extIdx: [String: Int] = [:], restoIdx: [String: Int] = [:]
+    static func index(_ l: [Asset]) -> [String: Int] { Dictionary(l.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a }) }
+    @Published var restoLoading = false
     @Published var live: [String: LiveQuote] = [:]     // clave: clase|símbolo
     @Published var tick: [String: (p: Double, t: Date)] = [:]  // Binance al segundo
     @Published var loading = false
@@ -24,8 +29,13 @@ final class Store: ObservableObject {
     private var ws: URLSessionWebSocketTask?
     private var wsKey = ""
 
-    var assets: [Asset] { (daily?.assets ?? []) + ext }
-    func asset(_ id: String) -> Asset? { assets.first { $0.id == id } }
+    var assets: [Asset] { (daily?.assets ?? []) + ext + resto }
+    func asset(_ id: String) -> Asset? {
+        if let a = daily?.assets.first(where: { $0.id == id }) { return a }
+        if let i = extIdx[id], i < ext.count { return ext[i] }
+        if let i = restoIdx[id], i < resto.count { return resto[i] }
+        return nil
+    }
     func hourlyAsset(_ a: Asset) -> Asset? { hourly?.assets.first { $0.id == a.id } }
 
     // ---------- carga ----------
@@ -44,7 +54,10 @@ final class Store: ObservableObject {
         startTimer()
     }
     func loadExt() async {
-        guard ext.isEmpty, var x = try? await fetch(DataFile.self, Store.vivo + "ampliado.json") else { return }
+        guard ext.isEmpty else { return }
+        var got = try? await fetch(DataFile.self, Store.mercado + "ampliado.json")
+        if got == nil { got = try? await fetch(DataFile.self, Store.vivo + "ampliado.json") }
+        guard var x = got else { return }
         let core = Set(daily?.assets.map(\.id) ?? [])
         x.assets.removeAll { core.contains($0.id) }
         var all = (daily?.assets ?? []) + x.assets
@@ -52,6 +65,34 @@ final class Store: ObservableObject {
         let ranked = Dictionary(all.map { ($0.id, $0.rank) }, uniquingKeysWith: { a, _ in a })
         ext = x.assets.map { var a = $0; a.ext = true; a.rank = ranked[a.id] ?? 9999; return a }
     }
+    // Resto del mercado (acciones del puesto 1001 en adelante): datos de la lista; la ficha completa al abrirla
+    func loadResto() async {
+        guard resto.isEmpty, !restoLoading else { return }
+        restoLoading = true; defer { restoLoading = false }
+        await loadExt()
+        guard let x = try? await fetch(DataFile.self, Store.mercado + "resto.json") else { return }
+        let have = Set(assets.map(\.id))
+        resto = x.assets.filter { !have.contains($0.id) }.map { var a = $0; a.ext = true; a.resto = true; return a }
+        var all = (daily?.assets ?? []) + ext + resto
+        rerank(&all)
+        let r = Dictionary(all.map { ($0.id, $0.rank) }, uniquingKeysWith: { a, _ in a })
+        ext = ext.map { var a = $0; a.rank = r[a.id] ?? a.rank; return a }
+        resto = resto.map { var a = $0; a.rank = r[a.id] ?? a.rank; return a }
+    }
+    private var shards: [String: [Asset]] = [:]
+    func loadFull(_ id: String) async {
+        guard let i = resto.firstIndex(where: { $0.id == id }), !resto[i].full else { return }
+        let sym = resto[i].symbol
+        let k = sym.first.map { $0.isLetter ? String($0).uppercased() : "_" } ?? "_"
+        if shards[k] == nil {
+            struct Shard: Decodable { let assets: Lossy<Asset> }
+            if let sh = try? await fetch(Shard.self, Store.mercado + "det/acciones/\(k).json") { shards[k] = sh.assets.items }
+        }
+        guard var f = shards[k]?.first(where: { $0.symbol == sym }), let j = resto.firstIndex(where: { $0.id == id }) else { return }
+        f.ext = true; f.resto = true; f.full = true; f.rank = resto[j].rank
+        resto[j] = f
+    }
+
     private func rerank(_ list: inout [Asset]) {
         for cls in ["acciones", "cripto"] {
             let idx = list.indices.filter { list[$0].clase == cls }.sorted { (list[$0].cap ?? 0) > (list[$1].cap ?? 0) }

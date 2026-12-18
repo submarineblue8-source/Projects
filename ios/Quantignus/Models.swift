@@ -60,6 +60,8 @@ struct Asset: Decodable, Identifiable {
     let dv: [String: Int]?
     var rank: Int = 0
     var ext = false
+    var resto = false
+    var full = false
 
     var id: String { clase + "|" + symbol }
     var isCrypto: Bool { clase == "cripto" }
