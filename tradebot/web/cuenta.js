@@ -187,7 +187,7 @@
   }
   function upsell(f) {
     const need = NEED[f] || 'pro';
-    const what = {top100: 'the top 100 stocks and cryptocurrencies', top1000: 'the full market: 1,000 stocks and ~700 cryptocurrencies', activo: 'this asset',
+    const what = {top100: 'the top 100 stocks and cryptocurrencies', top1000: 'the full market: every US-listed stock and ~600 cryptocurrencies', activo: 'this asset',
       corto: 'short-term signals (1-hour, 4-hour and 12-hour candles)', filtros: 'quick filters', pre: 'the pre-market view', rank: 'the ranking',
       rt: 'second-by-second prices', datos: 'data downloads', estudios: 'special studies', alerts: 'more Telegram alerts', wl: 'a longer watchlist'}[f] || '';
     close();

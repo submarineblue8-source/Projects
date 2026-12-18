@@ -123,7 +123,7 @@ def send(chat, text):
 # ---------------------------------------------------------------- datos
 def _assets():
     out = {}
-    for f in ("latest.json", "latest_1h.json", "ampliado.json"):
+    for f in ("latest.json", "latest_1h.json", "ampliado.json", "resto.json"):
         try:
             js = json.loads((WEB / f).read_text())
         except Exception:
@@ -131,10 +131,10 @@ def _assets():
         for a in js["assets"]:
             k = (a["clase"], a["symbol"])
             d = out.setdefault(k, {"a": None, "sig": set()})
-            if f in ("latest.json", "ampliado.json") and not d["a"]:
+            if f in ("latest.json", "ampliado.json", "resto.json") and not d["a"]:
                 d["a"] = a
             d["sig"].update(a.get("signals") or [])
-        if f in ("latest.json", "ampliado.json"):
+        if f in ("latest.json", "ampliado.json", "resto.json"):
             for o in js.get("opportunities", []):
                 k = (o.get("clase"), o.get("activo"))
                 if k in out and o.get("nota") in ("Validada", "Prometedora"):

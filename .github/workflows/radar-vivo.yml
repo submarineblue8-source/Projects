@@ -70,8 +70,12 @@ jobs:
               git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Radar en vivo $(date -u +'%F %H:%M') [skip netlify]"
               git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vivo ) && echo "Publicado $(date -u +%H:%M) UTC"
           }
+          mercado() {  # todo el mercado (rama «mercado», cada hora): para que el bot de Telegram conozca todos los activos
+            git fetch -q --depth=1 origin mercado 2>/dev/null && for f in ampliado.json resto.json; do git show origin/mercado:$f > web/data/$f.tmp 2>/dev/null && mv web/data/$f.tmp web/data/$f; done; rm -f web/data/*.tmp
+          }
           fin=$((SECONDS + 110 * 60))
           while true; do
+            mercado
             python main.py vivo && { python main.py alertas || echo "Alertas: fallo en esta vuelta"; publicar; } || echo "Esta vuelta falló; se reintenta en la siguiente"
             [ $SECONDS -ge $fin ] && break
             espera=$(( 900 - $(date +%s) % 900 + 60 ))   # a los minutos :01, :16, :31 y :46
