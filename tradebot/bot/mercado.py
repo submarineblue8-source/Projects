@@ -251,7 +251,10 @@ def rank_stocks(u, core):
         sh = u["shares"].get(x["ticker"]) or 0
         if not sh or sh * x["price"] > 5e12:
             sh = u.get("yf_shares", {}).get(x["ticker"]) or 0
-        x["market_cap"] = sh * x["price"] if sh * x["price"] <= 5e12 else 0
+        cap = sh * x["price"]
+        # Control de cordura: una empresa grande negocia cada día al menos ~0,002 % de lo que vale. Si la cifra
+        # no cuadra con el volumen (p. ej. un ADR con las acciones ordinarias contadas), no se usa.
+        x["market_cap"] = cap if cap <= 5e12 and (cap < 5e9 or x["dvol"] >= cap * 2e-5) else 0
     # misma empresa con varias clases de acción (GOOGL/GOOG, BRK-A/BRK-B): se queda la más negociada
     rows.sort(key=lambda x: x["dvol"], reverse=True)
     seen, uniq = set(), []
