@@ -439,6 +439,11 @@ window.EN = {
 "alcista": "bullish",
 "bajista": "bearish",
 "ninguna reciente": "none recent",
+"{n} último día": "{n} 1 day",
+"{n} última hora": "{n} 1 hour",
+"último día": "1 day",
+"última hora": "1 hour",
+
 "alcista, hace 1 día": "bullish, 1 day ago",
 "alcista, hace {n} días": "bullish, {n} days ago",
 "alcista, hace 1 hora": "bullish, 1 hour ago",

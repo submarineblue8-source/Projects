@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import os
 import pickle
+import re
 import time
 
 import pandas as pd
@@ -78,7 +79,7 @@ def us_listed():
         for s in (" Common Stock", " Class A", " Class B", " Class C", " Ordinary Shares", " American Depositary Shares",
                   " Common Shares", " Shares of Beneficial Interest", ", Inc.", " Inc.", " Corporation", " Corp."):
             clean = clean.replace(s, "")
-        clean = clean.split(" - ")[0].strip().rstrip(",") or sym
+        clean = re.split(r"\s+-(?:[\s,]|$)|\s*\(| Sponsored| American Depositary| ADS| ADR", clean)[0].strip().rstrip(",") or sym
         out.append({"symbol": tick, "ticker": tick, "name": clean, "exchange": EXCH.get(f[col["Listing Exchange"]], "")})
     return out
 
@@ -193,7 +194,7 @@ def build_universe(core, force=False):
     p = MDIR / "universo.json"
     if p.exists() and not force:
         u = json.loads(p.read_text())
-        if time.time() - u.get("t", 0) < 20 * 3600 and "yf_t" in u:
+        if time.time() - u.get("t", 0) < 20 * 3600 and u.get("v") == 2:
             return u
     MDIR.mkdir(parents=True, exist_ok=True)
     listed = us_listed()
@@ -209,7 +210,7 @@ def build_universe(core, force=False):
         print(f"CoinGecko no respondió ({e}); se mantiene la lista anterior de cripto", flush=True)
     # Empresas extranjeras (ADR): la SEC da sus acciones ordinarias, no los ADR que cotizan aquí (un ADR puede
     # equivaler a 5, 10 o 1000 acciones), así que su capitalización sale de Yahoo.
-    u = {"t": time.time(), "acciones": listed, "cripto": crypto,
+    u = {"v": 2, "t": time.time(), "acciones": listed, "cripto": crypto,
          "shares": {t: v for t, (v, loc) in shares.items() if not loc or loc.startswith("US")},
          "cik": cik_of, "yf_shares": old.get("yf_shares", {}), "yf_t": old.get("yf_t", 0)}
     p.write_text(json.dumps(u, ensure_ascii=False))
