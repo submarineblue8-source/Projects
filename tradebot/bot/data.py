@@ -97,6 +97,10 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
     for cls, items in universe.items():
         kept, src_count = [], Counter()
         print(f"{cls}: descargando velas de {interval}…", flush=True)
+        pre = {}
+        if cls == "acciones" and interval == "1d" and not sources.nasdaq_ok():
+            pre = sources.yahoo_batch([x["ticker"] for x in items], period=f"{years}y")
+            print(f"  Yahoo en bloque: {len(pre)} de {len(items)} acciones", flush=True)
         for n_item, item in enumerate(items, 1):
             if len(kept) >= limits.get(cls, 10**9):
                 break
@@ -105,8 +109,10 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
             try:
                 df, src = None, None
                 if cls == "acciones":
-                    if interval == "1d":
-                        df, src = sources.nasdaq_daily(item["ticker"], years), "Nasdaq"
+                    if interval == "1d" and item["ticker"] in pre:
+                        df, src = pre[item["ticker"]], "Yahoo"
+                    elif interval == "1d":
+                        df, src = sources.nasdaq_daily(item["ticker"], years), ("Nasdaq" if sources.nasdaq_ok() else "Yahoo")
                     else:
                         df, src = sources.alpaca_hourly(item["ticker"]), "Alpaca"
                 else:

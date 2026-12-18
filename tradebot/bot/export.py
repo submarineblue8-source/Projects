@@ -193,7 +193,7 @@ def _levels(d):
         return None
 
 
-def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=False):
+def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=False, ret_payload=False):
     from .stats import asset_stats
     best = {}
     order = {"Validada": 0, "Prometedora": 1, "Sin evidencia": 2, "Pocos datos": 3}
@@ -279,6 +279,8 @@ def build(prep, graded, opps, universe, interval, demo=False, live=False, ext=Fa
         payload = {"meta": {"generated": payload["meta"]["generated"], "interval": interval, "counts": payload["meta"]["counts"], "vivo": live},
                    "opportunities": op, "assets": assets}
     payload = clean(payload)
+    if ret_payload:
+        return payload
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     p = WEB_DATA / ("ampliado.json" if ext else "latest.json" if interval == "1d" else f"latest_{interval}.json")
     p.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")

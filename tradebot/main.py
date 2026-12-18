@@ -32,9 +32,6 @@ def analyze(uni, dat, interval, demo=False):
     path = report.build(graded, opps, meta)
     web = export.build(prep, graded, opps, uni, interval, demo=demo)
     if interval == "1d" and not demo:
-        from bot.ampliado import run_ext
-        run_ext(graded)
-    if interval == "1d" and not demo:
         try:
             from bot import macro
             r = macro.build()
@@ -93,7 +90,7 @@ def rachas(ticker, interval, max_len=12):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("orden", choices=["todo", "actualizar", "analizar", "demo", "rachas", "vivo", "alertas", "escuchar"])
+    ap.add_argument("orden", choices=["todo", "actualizar", "analizar", "demo", "rachas", "vivo", "alertas", "escuchar", "mercado"])
     ap.add_argument("ticker", nargs="?", default="BTC-USD")
     ap.add_argument("--intervalo", default=config.INTERVAL)
     ap.add_argument("--anios", type=int, default=config.YEARS)
@@ -111,6 +108,9 @@ def main():
     if a.orden == "escuchar":  # responde a Telegram al momento durante N segundos (ticker = segundos)
         from bot import alertas
         sys.exit(10 if alertas.listen(float(a.ticker)) else 0)
+    if a.orden == "mercado":  # todas las acciones de EE. UU. y ~1000 cripto (workflow aparte, cada hora)
+        from bot import mercado
+        return mercado.run()
     if a.orden == "vivo":
         from bot import vivo
         ok = [vivo.run(i) for i in ("1d", "1h")]
@@ -126,11 +126,6 @@ def main():
         from bot import coingecko
         coingecko.backfill(uni["cripto"])  # caché de CoinGecko, unas cuantas monedas por pasada
         print(f"Descargados {data.download(uni, a.intervalo, a.anios)} activos.", flush=True)
-        if a.intervalo == "1d":
-            try:
-                data.download_ext(universe.build_ext(uni))
-            except Exception as e:
-                print(f"Ampliado: no se pudo descargar ({type(e).__name__}: {e})", flush=True)
         from bot import sentiment
         sentiment.update()
         if a.intervalo == "1d":

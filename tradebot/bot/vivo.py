@@ -80,7 +80,12 @@ def _recent(cls, item, interval, cg_price):
         return df
     if interval == "1h":
         return _recent_stock_hourly(item)
+    if item["ticker"] in _PRE_D:
+        return _PRE_D[item["ticker"]]
     return sources.nasdaq_daily(item["ticker"], years=days / 365.25)
+
+
+_PRE_D = {}  # velas diarias recientes de acciones pedidas en bloque (cuando Nasdaq no responde)
 
 
 def _today_from_hourly(daily, hourly):
@@ -106,6 +111,9 @@ def refresh(uni, interval, budget=None, hourly=True):
     cg = live_crypto_prices(uni.get("cripto", [])) if "cripto" in uni else {}
     if "acciones" in uni and hourly:
         prefetch_stock_hourly(uni["acciones"])
+    if "acciones" in uni and interval == "1d" and not sources.nasdaq_ok():
+        _PRE_D.clear()
+        _PRE_D.update(sources.yahoo_batch([x["ticker"] for x in uni["acciones"]], period="1mo"))
 
     def one(job):
         cls, item = job
@@ -179,18 +187,8 @@ def run(interval):
     graded = saved["graded"]
     opps = scanner.scan(prep, graded, interval)
     p = export.build(prep, graded, opps, uni, interval, live=saved.get("fecha") or True)
+    # El resto del mercado (puesto 101 en adelante) lo calcula bot/mercado.py en su propio workflow, cada hora.
     if interval == "1d":
-        # Top 1000: velas recientes una vez por hora (son 1.800 activos) y recálculo de indicadores y señales
-        ext = universe.load_ext()
-        out = config.ROOT / "web" / "data" / "ampliado.json"
-        if ext and (dt.datetime.utcnow().minute < 15 or not out.exists()):
-            try:
-                # Máximo 3 minutos por hora: el bucle de 15 minutos no se retrasa
-                refresh(ext, "1d", budget=180, hourly=False)
-                from .ampliado import run_ext
-                run_ext(graded, live=saved.get("fecha") or True)
-            except Exception as e:
-                print(f"Ampliado: no se pudo actualizar ({type(e).__name__}: {e})")
         try:
             from . import apertura
             apertura.build(uni)

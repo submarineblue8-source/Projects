@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: radar
+  group: radar-diario   # grupo propio: si compartiera grupo con «corto plazo», la pasada diaria pendiente se cancelaría
   cancel-in-progress: false
 
 jobs:

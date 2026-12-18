@@ -107,6 +107,9 @@ def top_crypto(n=config.N_CRYPTO):
 def _nasdaq_top(n):
     """Todas las acciones cotizadas en EE. UU. con su capitalización (screener público de Nasdaq)."""
     import requests
+    from . import sources
+    if not sources.nasdaq_ok():
+        raise RuntimeError("Nasdaq no responde")
     r = requests.get("https://api.nasdaq.com/api/screener/stocks",
                      params={"tableonly": "true", "limit": 10000, "download": "true"}, timeout=40,
                      headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",

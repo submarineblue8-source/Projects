@@ -99,16 +99,86 @@ def _fill_recent(df, symbol):
     return df
 
 
+_NASDAQ = {"ok": None}
+
+
+def nasdaq_ok():
+    """api.nasdaq.com deja de responder a veces desde los servidores de GitHub (se queda colgado 40 s por petición).
+    Se prueba una vez por pasada; si no responde, todo va directamente a Yahoo."""
+    if _NASDAQ["ok"] is None:
+        try:
+            r = S().get("https://api.nasdaq.com/api/quote/AAPL/info", params={"assetclass": "stocks"}, timeout=8)
+            _NASDAQ["ok"] = r.status_code == 200 and bool((r.json() or {}).get("data"))
+        except Exception:
+            _NASDAQ["ok"] = False
+        if not _NASDAQ["ok"]:
+            print("Nasdaq no responde desde aquí: las velas diarias de acciones salen de Yahoo.", flush=True)
+    return _NASDAQ["ok"]
+
+
+def _yf():
+    import yfinance as yf
+    try:
+        from . import config
+        yf.set_tz_cache_location(str(config.DATA_DIR / ".yf_cache"))
+    except Exception:
+        pass
+    return yf
+
+
+def yahoo_batch(tickers, period="2y", chunk=200, interval="1d"):
+    """Velas de muchas acciones de golpe (Yahoo, unas 200 por petición). Devuelve {ticker: DataFrame}."""
+    yf = _yf()
+    out, tickers = {}, list(dict.fromkeys(tickers))
+    for i in range(0, len(tickers), chunk):
+        part = tickers[i:i + chunk]
+        for intento in range(4):
+            try:
+                df = yf.download(part, period=period, interval=interval, group_by="ticker", auto_adjust=True,
+                                 threads=True, progress=False)
+                break
+            except Exception as e:
+                df = None
+                time.sleep(15 * (intento + 1))
+        if df is None or df.empty:
+            continue
+        for t in part:
+            try:
+                multi = hasattr(df.columns, "levels") and t in df.columns.get_level_values(0)
+                if not multi and len(part) > 1:
+                    continue
+                sub = (df[t] if multi else df)[["Open", "High", "Low", "Close", "Volume"]].dropna(how="all")
+                sub.columns = COLS
+                sub = sub.dropna(subset=["open", "high", "low", "close"])
+                sub["volume"] = sub["volume"].fillna(0)
+                sub = sub[(sub[["open", "high", "low", "close"]] > 0).all(axis=1)]
+                if len(sub):
+                    sub.index = pd.to_datetime(sub.index).tz_localize(None) if getattr(sub.index, "tz", None) else pd.to_datetime(sub.index)
+                    sub.index.name = "Date"
+                    out[t] = sub
+            except Exception:
+                pass
+    return out
+
+
+def yahoo_daily(symbol, years=2):
+    period = "1mo" if years <= 0.09 else "3mo" if years <= 0.25 else f"{max(1, int(-(-years // 1)))}y"
+    return yahoo_batch([symbol.replace(".", "-")], period=period).get(symbol.replace(".", "-"))
+
+
 def nasdaq_daily(symbol, years=10, assetclass="stocks"):
-    """Historial diario de Nasdaq + el último cierre. Precios ajustados por splits, no por dividendos."""
+    """Historial diario de Nasdaq + el último cierre. Precios ajustados por splits, no por dividendos.
+    Si Nasdaq no responde desde aquí, Yahoo (mismo formato)."""
+    if not nasdaq_ok():
+        return yahoo_daily(symbol, years)
     sym = symbol.replace("-", ".").upper()  # BRK-B -> BRK.B
     end = dt.date.today()
     start = end - dt.timedelta(days=int(365.25 * years))
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             r = S().get(f"https://api.nasdaq.com/api/quote/{sym}/historical",
                         params={"assetclass": assetclass, "fromdate": start.isoformat(), "todate": end.isoformat(),
-                                "limit": 9999}, timeout=40)
+                                "limit": 9999}, timeout=25)
             if r.status_code == 200:
                 rows = ((r.json().get("data") or {}).get("tradesTable") or {}).get("rows") or []
                 if rows:
