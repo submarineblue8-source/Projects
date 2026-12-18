@@ -1,5 +1,6 @@
 Buscando las acciones y criptomonedas más valiosas…
-Nasdaq no disponible (HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=40)); uso yfinance.
+Nasdaq no responde desde aquí: las velas diarias de acciones salen de Yahoo.
+Nasdaq no disponible (Nasdaq no responde); uso yfinance.
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
@@ -301,12 +302,12 @@ $FI: possibly delisted; no price data found  (period=1y)
 acciones: descargando velas de 1h…
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo (respaldo)': 19}
   acciones: 40 revisados, 39 válidos · fuentes {'Yahoo (respaldo)': 39}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1797614175. The requested range must be within the last 730 days.
+  acciones: 60 revisados, 59 válidos · fuentes {'Yahoo (respaldo)': 59}
+$GEV: 1h data not available for startTime=1711546200 and endTime=1797621937. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1797614175. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1797621937. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
-  acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   acciones: 80 revisados, 78 válidos · fuentes {'Yahoo (respaldo)': 78}
   acciones: 100 revisados, 98 válidos · fuentes {'Yahoo (respaldo)': 98}
 acciones: 99 activos · fuentes: {'Yahoo (respaldo)': 99}
@@ -324,7 +325,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 2}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Gate': 2, 'Coinbase': 2, 'KuCoin': 2}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -334,16 +335,16 @@ $PI-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
   cripto: 60 revisados, 59 válidos · fuentes {'Binance': 40, 'OKX': 5, 'Kraken': 6, 'Gate': 3, 'Coinbase': 3, 'KuCoin': 2}
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+  cripto: 80 revisados, 79 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 4}
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-$APEPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['APEPE-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 78 válidos · fuentes {'Binance': 52, 'OKX': 5, 'Kraken': 8, 'Gate': 4, 'Coinbase': 5, 'KuCoin': 4}
 $ADI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -352,30 +353,30 @@ $ADI-USD: No data found, symbol may be delisted
 cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Gate': 4, 'Coinbase': 8, 'KuCoin': 5, 'Yahoo (respaldo)': 2}
 Descargados 199 activos.
   Sentimiento · miedo y codicia cripto: 3239 días, último 2026-12-18 = 10
-  Sentimiento · miedo y codicia acciones (CNN): 265 días, último 2026-12-18 = 41
+  Sentimiento · miedo y codicia acciones (CNN): 265 días, último 2026-12-18 = 40
   Sentimiento · VIX: 9340 días, último 2026-12-17 = 20
-Foto del día guardada: 2026-12-18T17.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 218 guardada (198 activos, 32 oportunidades) · 3340 predicciones al día
+Foto del día guardada: 2026-12-18T19.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 219 guardada (198 activos, 37 oportunidades) · 3381 predicciones al día
 ¿Rentable? Sin evidencia · 91 operaciones en 25 fotos · media -1.97 % tras costes
 
-Reglas con ventaja validada: 9
-Señales activas hoy: 32
+Reglas con ventaja validada: 10
+Señales activas hoy: 37
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    ETC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    LIT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    BDX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    XDC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto  APEPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto   BTSE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto  TRUMP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    ETC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    JST Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    BTW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    XMR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-acciones    JNJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     KO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    BAC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    NVS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+  cripto    BDX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    XDC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   BTSE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+acciones   META Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones   PANW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    JNJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   ORCL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     HD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
