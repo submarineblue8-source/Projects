@@ -36,6 +36,7 @@ struct AssetView: View {
             VStack(spacing: 14) {
                 priceHeader(a)
                 chartCard(a)
+                if let x = TfInd(bars, live: store.price(a)) { tfCard(x) }
                 horizonsCard(a)
                 glance(a)
                 if !a.signals.isEmpty { signalsCard(a) }
@@ -99,6 +100,52 @@ struct AssetView: View {
             }
             .frame(maxWidth: .infinity)
             Text("Hold and drag to inspect a candle · pinch to zoom").font(.caption2).foregroundStyle(Q.muted)
+        }
+        .card()
+    }
+
+    func tfCard(_ x: TfInd) -> some View {
+        let name = ["15m": "15-minute", "1h": "1-hour", "4h": "4-hour", "1d": "daily", "1w": "weekly", "1M": "monthly"][tf] ?? tf
+        let unit = ["15m": "candles", "1h": "hours", "4h": "candles", "1d": "days", "1w": "weeks", "1M": "months"][tf] ?? "candles"
+        let v = x.verdict
+        var now: [String] = []
+        if let r = x.rsi { if r < 30 { now.append("RSI oversold") } else if r > 70 { now.append("RSI overbought") } }
+        if let s = x.stoch { if s < 20 { now.append("stochastic oversold") } else if s > 80 { now.append("stochastic overbought") } }
+        if let b = x.bb { if b < 0 { now.append("below the lower Bollinger band") } else if b > 1 { now.append("above the upper Bollinger band") } }
+        var cells: [(String, String, String, Color)] = []
+        let r = x.rsi
+        cells.append(("RSI 14", r.map { String(Int($0.rounded())) } ?? "–", r.map { $0 < 30 ? "Oversold" : $0 > 70 ? "Overbought" : $0 < 45 ? "Weak" : $0 > 55 ? "Strong" : "Neutral" } ?? "", r.map { $0 < 30 ? Q.up : $0 > 70 ? Q.dn : Q.muted } ?? Q.muted))
+        let st = x.stoch
+        cells.append(("Stochastic 14", st.map { String(Int($0.rounded())) } ?? "–", st.map { $0 < 20 ? "Oversold" : $0 > 80 ? "Overbought" : "Mid range" } ?? "", st.map { $0 < 20 ? Q.up : $0 > 80 ? Q.dn : Q.muted } ?? Q.muted))
+        if let u = x.macdUp { cells.append(("MACD", u ? "↑" : "↓", (u ? "Above signal" : "Below signal") + (x.momentumGrowing ? " · growing" : " · fading"), u ? Q.up : Q.dn)) }
+        else { cells.append(("MACD", "–", "", Q.muted)) }
+        if let a = x.adx { cells.append(("ADX 14", String(Int(a.rounded())), a < 20 ? "No clear trend" : (a < 25 ? "Weak trend " : "Strong trend ") + (x.adxUp ? "↑" : "↓"), a >= 25 ? (x.adxUp ? Q.up : Q.dn) : Q.muted)) }
+        if let b = x.bb { cells.append(("Bollinger %B", "\(Int((b * 100).rounded()))%", b < 0 ? "Below lower band" : b > 1 ? "Above upper band" : b < 0.5 ? "Lower half" : "Upper half", b < 0 ? Q.up : b > 1 ? Q.dn : Q.muted)) }
+        for (lab, m) in [("vs EMA 20", x.e20), ("vs EMA 50", x.e50), ("vs 200 MA", x.s200)] {
+            if let m { cells.append((lab, Fmt.pct(x.p / m - 1), x.p >= m ? "Above" : "Below", x.p >= m ? Q.up : Q.dn)) } else { cells.append((lab, "–", "needs more \(unit)", Q.muted)) }
+        }
+        if let d = x.div { cells.append(("RSI divergence", d.bull ? "↑ Bullish" : "↓ Bearish", d.ago == 0 ? "on the last candle" : "\(d.ago) \(unit) back", d.bull ? Q.up : Q.dn)) }
+        else { cells.append(("RSI divergence", "–", "none in the last 40 candles", Q.muted)) }
+        if let a = x.atr { cells.append(("Volatility (ATR)", Fmt.pct(a, sign: false), "average range per candle", Q.muted)) }
+        if let vv = x.vol { cells.append(("Volume", String(format: "%.1f×", vv), vv > 2 ? "Unusually high" : vv < 0.5 ? "Low" : "vs 20-candle avg", vv > 2 ? Q.acc : Q.muted)) }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack { SectionTitle(text: "Indicators · \(name) chart"); Spacer(); Pill(text: v.0, color: v.1) }
+            Text("Computed from the \(x.n) \(name) candles on the chart. Change the timeframe to recalculate.").font(.caption).foregroundStyle(Q.muted)
+            if !now.isEmpty {
+                Text("Now: " + now.joined(separator: ", ") + ".").font(.caption.weight(.semibold))
+                    .foregroundStyle((x.rsi ?? 50) < 30 || (x.stoch ?? 50) < 20 || (x.bb ?? 0.5) < 0 ? Q.up : Q.dn)
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(cells, id: \.0) { c in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(c.0).font(.caption2).foregroundStyle(Q.muted)
+                        Text(c.1).font(.system(.subheadline, design: .monospaced).weight(.semibold)).foregroundStyle(c.3 == Q.muted ? Q.ink : c.3)
+                        Text(c.2).font(.system(size: 10)).foregroundStyle(c.3).lineLimit(2)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading).padding(9)
+                    .background(Q.sub, in: RoundedRectangle(cornerRadius: 11))
+                }
+            }
         }
         .card()
     }

@@ -378,6 +378,12 @@ def run():
                               "opportunities": rest_opps, "assets": rest_assets})
     for k, L in shards.items():
         dump(f"det/acciones/{k}.json", {"generated": gen, "assets": L})
+    # Índice de búsqueda (todos los activos, ~250 KB): símbolo, nombre, clase y puesto. Lo usa el buscador de la web y la app.
+    names = {x["symbol"]: x["name"] for x in u["acciones"]}
+    idx = [[c[0], x["symbol"], (names.get(x["symbol"]) if c == "acciones" and x.get("name") in (None, x["symbol"]) else x.get("name")) or x["symbol"], i + 1]
+           for c in ("acciones", "cripto") for i, x in enumerate(core.get(c, []))]
+    idx += [[a["clase"][0], a["symbol"], a.get("name") or a["symbol"], a.get("rank") or 9999] for a in full_assets + rest_assets]
+    dump("buscar.json", {"generated": gen, "a": idx})
     total = len(core.get("acciones", [])) + cnt(full_assets)["acciones"] + len(rest_assets)
     dump("resumen.json", {"generated": gen, "acciones": total, "cripto": len(core.get("cripto", [])) + cnt(full_assets)["cripto"],
                           "bolsas": sorted({x.get("exchange") for x in stocks if x.get("exchange")})})

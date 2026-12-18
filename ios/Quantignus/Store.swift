@@ -79,6 +79,29 @@ final class Store: ObservableObject {
         ext = ext.map { var a = $0; a.rank = r[a.id] ?? a.rank; return a }
         resto = resto.map { var a = $0; a.rank = r[a.id] ?? a.rank; return a }
     }
+    // Índice de búsqueda de todo el mercado (símbolo, nombre, clase, puesto): sirve a cualquier plan
+    struct IndexItem: Identifiable, Hashable { let clase: String; let symbol: String; let name: String; let rank: Int; var id: String { clase + "|" + symbol } }
+    @Published var index: [IndexItem] = []
+    func loadIndex() async {
+        guard index.isEmpty, let u = URL(string: Store.mercado + "buscar.json"),
+              let (d, _) = try? await URLSession.shared.data(from: u),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let a = j["a"] as? [[Any]] else { return }
+        index = a.compactMap { r in
+            guard r.count >= 4, let c = r[0] as? String, let s = r[1] as? String else { return nil }
+            return IndexItem(clase: c == "c" ? "cripto" : "acciones", symbol: s, name: r[2] as? String ?? s, rank: (r[3] as? Int) ?? 9999)
+        }
+    }
+    func search(_ q: String, limit: Int = 30) -> [IndexItem] {
+        let q = q.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return [] }
+        var out: [(Int, Int, IndexItem)] = []
+        for x in index {
+            let s = x.symbol.lowercased(), n = x.name.lowercased()
+            let sc = s == q ? 0 : s.hasPrefix(q) ? 1 : (" " + n).contains(" " + q) ? 2 : n.contains(q) ? 3 : -1
+            if sc >= 0 { out.append((sc, x.rank, x)) }
+        }
+        return out.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.prefix(limit).map { $0.2 }
+    }
     private var shards: [String: [Asset]] = [:]
     func loadFull(_ id: String) async {
         guard let i = resto.firstIndex(where: { $0.id == id }), !resto[i].full else { return }

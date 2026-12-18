@@ -60,6 +60,17 @@ struct MarketView: View {
                                  detail: "Your plan shows the top \(account.limits.top) by market cap. Pro unlocks the top 100, Elite the full market.",
                                  plan: account.limits.top >= 100 ? "Elite" : "Pro")
                     }
+                    if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                        let have = Set(list.map(\.id))
+                        let more = store.search(query).filter { !have.contains($0.id) && (cls == $0.clase) }
+                        if !more.isEmpty {
+                            Text("More across the US market").font(.caption.weight(.semibold)).foregroundStyle(Q.muted)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
+                            ForEach(more) { x in
+                                NavigationLink(value: "idx|\(x.clase)|\(x.symbol)|\(x.rank)|\(x.name)") { IndexRow(x: x, locked: x.rank > account.limits.top) }.buttonStyle(.plain)
+                            }
+                        }
+                    }
                     if watchOnly && list.isEmpty {
                         Text("Your watchlist is empty. Open any asset and tap the star to add it.")
                             .font(.footnote).foregroundStyle(Q.muted).padding(.top, 30).multilineTextAlignment(.center)
@@ -75,7 +86,10 @@ struct MarketView: View {
                 ToolbarItem(placement: .topBarLeading) { HStack(spacing: 8) { LogoMark(size: 22); Text("Quantignus").font(.headline) } }
                 ToolbarItem(placement: .topBarTrailing) { LiveDot() }
             }
-            .navigationDestination(for: String.self) { id in AssetView(id: id) }
+            .navigationDestination(for: String.self) { id in
+                if id.hasPrefix("idx|") { IndexAssetView(key: id) } else { AssetView(id: id) }
+            }
+            .task { await store.loadIndex() }
             .task(id: account.limits.top) { if account.limits.top >= 1000 { await store.loadExt() } }
             .onChange(of: query) { _, q in if !q.isEmpty && account.limits.top >= 1000 { Task { await store.loadResto() } } }
             .onAppear {
@@ -196,5 +210,54 @@ struct AssetRow: View {
         .background(Q.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Q.line))
         .contentShape(Rectangle())
+    }
+}
+
+
+struct IndexRow: View {
+    let x: Store.IndexItem
+    let locked: Bool
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(x.symbol).font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Q.ink)
+            Text(x.name).font(.caption).foregroundStyle(Q.muted).lineLimit(1)
+            Spacer()
+            Text("#\(x.rank)").font(.caption2.monospaced()).foregroundStyle(Q.muted)
+            if locked { Pill(text: x.rank > 100 ? "Elite" : "Pro") }
+        }
+        .padding(.vertical, 12).padding(.horizontal, 14)
+        .background(Q.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Q.line))
+    }
+}
+
+// Un activo encontrado en el índice que aún no está cargado: se carga (si el plan lo incluye) y se abre su ficha.
+struct IndexAssetView: View {
+    @EnvironmentObject var store: Store
+    @EnvironmentObject var account: Account
+    let key: String
+    var parts: [String] { key.components(separatedBy: "|") }
+    var id: String { parts[1] + "|" + parts[2] }
+    var rank: Int { Int(parts[3]) ?? 9999 }
+    var body: some View {
+        Group {
+            if rank > account.limits.top {
+                ScrollView {
+                    LockCard(title: "\(parts[2]) is on the \(rank > 100 ? "Elite" : "Pro") plan",
+                             detail: "\(parts.count > 4 ? parts[4] : parts[2]) ranks #\(rank) by market cap. Your plan covers the top \(account.limits.top).",
+                             plan: rank > 100 ? "Elite" : "Pro").padding(16)
+                }
+                .background(Q.bg)
+            } else if store.asset(id) != nil {
+                AssetView(id: id)
+            } else {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(Q.bg)
+            }
+        }
+        .task {
+            guard rank <= account.limits.top else { return }
+            await store.loadExt()
+            if store.asset(id) == nil { await store.loadResto() }
+        }
     }
 }

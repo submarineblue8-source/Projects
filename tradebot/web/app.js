@@ -163,6 +163,56 @@ async function loadResto() {
   mergeExt();
 }
 const DET = {};
+// ---------- Buscador de todo el mercado (cualquier plan): índice ligero con símbolo, nombre, clase y puesto ----------
+let IDX;
+const CL = {a: 'acciones', c: 'cripto'};
+function loadIdx() { IDX ||= getJ(MERC + 'buscar.json').then(j => j ? j.a : []); return IDX; }
+function searchIdx(list, q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const out = [];
+  for (const r of list) {
+    const sym = r[1].toLowerCase(), name = r[2].toLowerCase();
+    let sc = sym === q ? 0 : sym.startsWith(q) ? 1 : (' ' + name).includes(' ' + q) ? 2 : name.includes(q) ? 3 : sym.includes(q) ? 4 : -1;
+    if (sc >= 0) out.push([sc, r[3] || 9999, r]);
+  }
+  out.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  return out.slice(0, 40).map(x => x[2]);
+}
+const SR = {open: false, q: '', res: []};
+function openSearch(q = '') {
+  SR.open = true; SR.q = q; loadIdx().then(() => { runSearch(); });
+  paintSearch(); setTimeout(() => { const n = $('#srchq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 30);
+}
+async function runSearch() {
+  const list = await loadIdx();
+  // también lo ya cargado (por si el índice aún no existe o va con retraso)
+  const extra = D && D.assets ? D.assets.map(a => [a.clase[0], a.symbol, a.name || a.symbol, a.rank]) : [];
+  const seen = new Set(); const all = [];
+  for (const r of [...extra, ...list]) { const k = r[0] + '|' + r[1]; if (!seen.has(k)) { seen.add(k); all.push(r); } }
+  SR.res = searchIdx(all, SR.q); paintSearch(true);
+}
+function paintSearch(onlyList) {
+  let box = $('#srch');
+  if (!SR.open) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'srch'; document.body.appendChild(box); onlyList = false; }
+  const lockOf = r => { const rk = r[3] || 9999; return rk > LIM().top ? (rk > 100 ? 'Elite' : 'Pro') : ''; };
+  const rows = SR.res.map(r => { const lk2 = lockOf(r); return `<button class="sr" data-sr="${CL[r[0]]}|${esc(r[1])}|${r[3] || 9999}|${esc(r[2])}"><b class="sym">${esc(r[1])}</b><span class="nm">${esc(r[2])}</span><span class="xs muted">${r[0] === 'c' ? 'Crypto' : 'Stock'} · #${(r[3] || 0).toLocaleString('en-US')}</span>${lk2 ? `<span class="tag">${lk2}</span>` : ''}</button>`; }).join('');
+  const list = SR.q.trim() ? (rows || `<p class="sm muted pad">No stock or cryptocurrency matches “${esc(SR.q)}”. Try the ticker (e.g. AAPL, BTC) or part of the name.</p>`) : `<p class="sm muted pad">Type a ticker or a company name. Every US-listed stock and ~600 cryptocurrencies.</p>`;
+  if (onlyList && $('#srchl')) { $('#srchl').innerHTML = list; return; }
+  box.innerHTML = `<div class="scrim" data-srclose></div><div class="srbox" role="dialog" aria-modal="true" aria-label="Search"><label class="search">${I.search}<input id="srchq" type="search" placeholder="Search ticker or name" value="${esc(SR.q)}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search ticker or name"></label><button class="icon" data-srclose aria-label="Close">${I.x}</button><div id="srchl" class="srl">${list}</div></div>`;
+}
+async function openFromSearch(c, s, rank, name) {
+  SR.open = false; paintSearch();
+  if (S.itv !== '1d' && !asset(c, s)) { S.itv = '1d'; }
+  let a = asset(c, s);
+  const ok = rank <= LIM().top || LIM().top >= 1000;
+  if (!a && ok && LIM().top >= 1000) {
+    if (c === 'acciones' && rank > 1000) { if (!RESTO) loadResto(); }
+    else { await loadExt(); a = asset(c, s); }
+  }
+  if (!a) { a = {clase: c, symbol: s, name, rank, ext: rank > 100, resto: c === 'acciones' && rank > 1000, signals: [], spark: [], stub: true}; D.assets.push(a); }
+  S.asset = c + '|' + s; render();
+}
 async function loadFull(a) {
   if (!a || !a.resto || a._full) return;
   const k = /^[A-Za-z]/.test(a.symbol) ? a.symbol[0].toUpperCase() : '_';
@@ -857,7 +907,7 @@ async function mountChart() {
     CH.bars = d.bars; CH.src = d.src; CH.err = false;
     const w = document.getElementById('cwrap');
     if (!w.querySelector('canvas')) { w.innerHTML = '<canvas id="cv" aria-label="Gráfica de velas"></canvas>'; bindChart(); }
-    drawChart();
+    drawChart(); paintTfInd();
     const f = document.getElementById('cfoot');
     if (f) f.innerHTML = `${esc(CTF.find(x => x[0] === CH.tf)[1])} · datos de ${esc(CH.src)} · se actualiza solo · <span style="color:var(--blue)">- - -</span> media de 200 · arrastra para moverte, pellizca o usa la rueda para acercar`;
   } catch (e) { CH.err = true; }
@@ -868,6 +918,70 @@ function rsiArr(vals, n = 14) { const out = [null]; let ag = 0, al = 0;
     if (i <= n) { ag += gn / n; al += ls / n; out.push(i === n ? (al ? 100 - 100 / (1 + ag / al) : 100) : null); }
     else { ag = (ag * (n - 1) + gn) / n; al = (al * (n - 1) + ls) / n; out.push(al ? 100 - 100 / (1 + ag / al) : 100); } }
   return out; }
+// ---------- Indicadores de la temporalidad elegida en la gráfica (se recalculan al cambiar 1D → 1W → 1M…) ----------
+function tfIndicators(bars) {
+  const C = bars.map(b => b[4]), H = bars.map(b => b[2]), L = bars.map(b => b[3]), V = bars.map(b => b[5] || 0), n = C.length, last = x => x[x.length - 1];
+  if (n < 15) return null;
+  const p = C[n - 1], out = {n, p};
+  out.rsi = last(rsiArr(C, 14));
+  const e12 = ema(C, 12), e26 = ema(C, 26), mac = C.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null);
+  const mv = mac.filter(x => x != null), sig = ema(mv, 9);
+  if (mv.length >= 9) { out.macd = last(mv); out.msig = last(sig); out.hist = out.macd - out.msig; out.histPrev = mv[mv.length - 2] - sig[sig.length - 2]; }
+  const k = 14; if (n >= k) { const hh = Math.max(...H.slice(-k)), ll = Math.min(...L.slice(-k)); out.stoch = hh > ll ? (p - ll) / (hh - ll) * 100 : 50; }
+  if (n >= 20) { const w = C.slice(-20), m = w.reduce((x, y) => x + y) / 20, sd = Math.sqrt(w.reduce((x, y) => x + (y - m) ** 2, 0) / 20); out.bb = sd > 0 ? (p - (m - 2 * sd)) / (4 * sd) : .5; }
+  out.e20 = last(ema(C, 20)); out.e50 = n >= 50 ? last(ema(C, 50)) : null; out.s200 = n >= 200 ? last(sma(C, 200)) : null;
+  if (n >= 30) {  // ADX de Wilder
+    let tr = 0, pd = 0, md = 0, adx = null; const dx = [];
+    for (let i = 1; i < n; i++) {
+      const t = Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])), up = H[i] - H[i - 1], dn = L[i - 1] - L[i];
+      const p1 = up > dn && up > 0 ? up : 0, m1 = dn > up && dn > 0 ? dn : 0;
+      if (i <= 14) { tr += t; pd += p1; md += m1; } else { tr = tr - tr / 14 + t; pd = pd - pd / 14 + p1; md = md - md / 14 + m1; }
+      if (i >= 14 && tr > 0) { const P = 100 * pd / tr, M = 100 * md / tr; dx.push(P + M ? 100 * Math.abs(P - M) / (P + M) : 0); out.pdi = P; out.mdi = M; }
+    }
+    if (dx.length >= 14) { adx = dx.slice(0, 14).reduce((x, y) => x + y) / 14; for (let i = 14; i < dx.length; i++) adx = (adx * 13 + dx[i]) / 14; out.adx = adx; }
+    let atr = 0; for (let i = n - 14; i < n; i++) atr += Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1])); out.atr = atr / 14 / p;
+  }
+  if (n >= 21 && V.some(v => v > 0)) { const av = V.slice(-21, -1).reduce((x, y) => x + y) / 20; out.vol = av > 0 ? V[n - 1] / av : null; }
+  out.chg = n >= 2 ? p / C[n - 2] - 1 : null;
+  // Divergencia RSI: dos mínimos (o máximos) recientes del precio frente al RSI, en las últimas 40 velas
+  const R = rsiArr(C, 14), piv = (arr, lo) => { const o = []; for (let i = Math.max(16, n - 40); i < n - 2; i++) { const w = arr.slice(i - 2, i + 3); if (lo ? arr[i] === Math.min(...w) : arr[i] === Math.max(...w)) o.push(i); } return o; };
+  const pl = piv(L, true), ph = piv(H, false);
+  if (pl.length >= 2) { const [i, j] = pl.slice(-2); if (L[j] < L[i] && R[j] > R[i] && R[i] < 45) out.div = ['up', n - 1 - j]; }
+  if (!out.div && ph.length >= 2) { const [i, j] = ph.slice(-2); if (H[j] > H[i] && R[j] < R[i] && R[i] > 55) out.div = ['dn', n - 1 - j]; }
+  return out;
+}
+function paintTfInd() {
+  const box = document.getElementById('tfind'); if (!box) return;
+  if (!CH.bars || CH.err) { box.innerHTML = ''; return; }
+  const x = tfIndicators(CH.bars), tfn = {'15m': '15-minute', '1h': '1-hour', '4h': '4-hour', '1d': 'daily', '1w': 'weekly', '1M': 'monthly'}[CH.tf] || CH.tf;
+  const unit = {'15m': 'candles', '1h': 'hours', '1d': 'days', '1w': 'weeks', '1M': 'months'}[CH.tf] || 'candles';
+  if (!x) { box.innerHTML = `<div class="card"><p class="sm muted">Not enough ${tfn} candles yet to compute the indicators.</p></div>`; return; }
+  const cell = (lab, val, sub, tone) => `<div class="gl ${tone || ''}"><span class="xs muted">${lab}</span><b class="num">${val}</b>${sub ? `<span class="xs">${sub}</span>` : ''}</div>`;
+  const es = t => String(t).replace('.', ',');  // el traductor de la página convierte el formato español al inglés
+  const f = (v, d = 0) => v == null ? '–' : es((+v).toFixed(d)), pc = v => v == null ? '–' : (v >= 0 ? '+' : '') + es((v * 100).toFixed(1)) + '%';
+  const rs = x.rsi, rsT = rs == null ? ['', ''] : rs < 30 ? ['Oversold', 'up'] : rs > 70 ? ['Overbought', 'dn'] : [rs < 45 ? 'Weak' : rs > 55 ? 'Strong' : 'Neutral', ''];
+  const st = x.stoch, stT = st == null ? ['', ''] : st < 20 ? ['Oversold', 'up'] : st > 80 ? ['Overbought', 'dn'] : ['Mid range', ''];
+  const mUp = x.macd == null ? null : x.macd > x.msig, mSub = mUp == null ? '' : `${mUp ? 'Above' : 'Below'} signal · momentum ${Math.abs(x.hist) > Math.abs(x.histPrev) ? 'growing' : 'fading'}`;
+  const bbT = x.bb == null ? ['', ''] : x.bb < 0 ? ['Below lower band', 'up'] : x.bb > 1 ? ['Above upper band', 'dn'] : [x.bb < .5 ? 'Lower half' : 'Upper half', ''];
+  const adxT = x.adx == null ? ['', ''] : x.adx < 20 ? ['No clear trend', ''] : [`${x.adx < 25 ? 'Weak' : 'Strong'} trend ${x.pdi > x.mdi ? '↑' : '↓'}`, x.adx >= 25 ? (x.pdi > x.mdi ? 'up' : 'dn') : ''];
+  const vs = (m, lab) => m == null ? cell(lab, '–', `needs more ${unit}`) : cell(lab, pc(x.p / m - 1), x.p >= m ? 'Above' : 'Below', x.p >= m ? 'up' : 'dn');
+  // Lectura de conjunto: cuántos indicadores apuntan arriba o abajo
+  const votes = [x.e20 && (x.p > x.e20 ? 1 : -1), x.e50 && (x.p > x.e50 ? 1 : -1), x.s200 && (x.p > x.s200 ? 1 : -1), mUp == null ? 0 : mUp ? 1 : -1, x.adx >= 20 ? (x.pdi > x.mdi ? 1 : -1) : 0, rs == null ? 0 : rs > 55 ? 1 : rs < 45 ? -1 : 0].filter(v => v);
+  const sc = votes.length ? votes.reduce((a2, b2) => a2 + b2) / votes.length : 0;
+  const verdictTxt = sc > .5 ? ['Bullish', 'up'] : sc > .15 ? ['Leaning bullish', 'up'] : sc < -.5 ? ['Bearish', 'dn'] : sc < -.15 ? ['Leaning bearish', 'dn'] : ['Mixed', ''];
+  const ext = [rs != null && rs < 30 && 'RSI oversold', rs != null && rs > 70 && 'RSI overbought', st != null && st < 20 && 'stochastic oversold', st != null && st > 80 && 'stochastic overbought', x.bb != null && x.bb < 0 && 'below the lower Bollinger band', x.bb != null && x.bb > 1 && 'above the upper Bollinger band'].filter(Boolean);
+  box.innerHTML = `<div class="card" style="gap:10px"><div class="row between wrapr"><b>Indicators · ${tfn} chart</b><span class="tag ${verdictTxt[1]}">${verdictTxt[0]}</span></div>
+  <p class="xs muted">Computed from the ${x.n} ${tfn} candles on the chart${CH.tf === '1d' ? '' : '. Change the timeframe above to recalculate'}.${ext.length ? ` <b class="${rs != null && rs < 30 || (st != null && st < 20) || (x.bb != null && x.bb < 0) ? 'up' : 'dn'}">Now: ${ext.join(', ')}.</b>` : ''}</p>
+  <div class="glg">
+  ${cell('RSI 14', f(rs), rsT[0], rsT[1])}${cell('Stochastic 14', f(st), stT[0], stT[1])}
+  ${cell('MACD', mUp == null ? '–' : mUp ? '↑' : '↓', mSub, mUp == null ? '' : mUp ? 'up' : 'dn')}${cell('ADX 14', f(x.adx), adxT[0], adxT[1])}
+  ${cell('Bollinger %B', x.bb == null ? '–' : Math.round(x.bb * 100) + '%', bbT[0], bbT[1])}
+  ${vs(x.e20, 'vs EMA 20')}${vs(x.e50, 'vs EMA 50')}${vs(x.s200, 'vs 200 MA')}
+  ${cell('RSI divergence', x.div ? (x.div[0] === 'up' ? '↑ Bullish' : '↓ Bearish') : '–', x.div ? (x.div[1] === 0 ? 'on the last candle' : `${x.div[1]} ${unit} back`) : 'none in the last 40 candles', x.div ? x.div[0] : '')}
+  ${cell('Volatility (ATR)', x.atr == null ? '–' : es((x.atr * 100).toFixed(1)) + '%', 'average range per candle')}
+  ${cell('Volume', x.vol == null ? '–' : es(x.vol.toFixed(1)) + '×', x.vol == null ? '' : x.vol > 2 ? 'Unusually high' : x.vol < .5 ? 'Low' : 'vs 20-candle avg', x.vol > 2 ? 'up' : '')}
+  </div></div>`;
+}
 function sma(vals, n) { const out = []; let s2 = 0; vals.forEach((v, i) => { s2 += v; if (i >= n) s2 -= vals[i - n]; out.push(i >= n - 1 ? s2 / n : null); }); return out; }
 const cpx = v => LANG === 'en' ? enNum(price(v)) : price(v);  // la gráfica (canvas) no pasa por el traductor
 function fmtT(t, L_ = LOC()) {
@@ -969,7 +1083,7 @@ setInterval(async () => {
   const [c, sym] = box.dataset.k.split('|'), a = asset(c, sym); if (!a) return;
   try { const d = await loadBars(a, CH.tf, 3); CH.bars = d.bars; } catch (e) { return; }
   const l = lv(a); if (l && l.p && CH.bars.length) { const b = CH.bars[CH.bars.length - 1]; b[4] = l.p; b[2] = Math.max(b[2], l.p); b[3] = Math.min(b[3], l.p); }
-  drawChart();
+  drawChart(); paintTfInd();
 }, 20000);
 window.addEventListener('resize', () => drawChart());
 
@@ -1213,6 +1327,7 @@ function vMarket() {
   const vs = a => { const v = verdict(a); return v.d === 'W' ? 0 : v.t.score; };
   const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
+  if (q) { const ms = a => { const y = a.symbol.toLowerCase(); return y === q ? 0 : y.startsWith(q) ? 1 : (' ' + (a.name || '').toLowerCase()).includes(' ' + q) ? 2 : 3; }; list.sort((a, b) => ms(a) - ms(b)); }
   const hidden = {acciones: 0, cripto: 0};
   if (!q) list = list.filter(a => allowed(a) || (hidden[a.clase]++, false));
   const scn = [['all', 'Todos'], ['edge', 'Con señal con ventaja'], ['rsiLow', 'RSI < 30'], ['rsiHigh', 'RSI > 70'], ['atS', 'En soporte'], ['atR', 'En resistencia'], ['divU', '↑ Divergencia alcista'], ['hi52', 'Cerca de máximos'], ['vol', 'Volumen inusual'], ['earn', 'Resultados esta semana']];
@@ -1223,6 +1338,7 @@ function vMarket() {
   ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top ${Math.min(100, LIM().top)}</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' && top === '1000' ? ' · cargando…' : ''}${lk('top1000')}</button><button class="chip sm" data-top="all" aria-pressed="${top === 'all'}">All US stocks${RESTO === 'loading' ? ' · loading…' : ''}${lk('top1000')}</button></div>` : ''}
   <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}${k === 'all' ? '' : lk('filtros')}</button>`).join('')}</div>
   ${S.scan && S.scan !== 'all' ? `<p class="xs muted">${list.length} activos cumplen el filtro.</p>` : ''}
+  ${q ? `<button class="chip sm" data-search data-q="${esc(S.q)}">${I.search} Search every US stock and crypto for “${esc(S.q)}”</button>` : ''}
   <div class="list" role="list"><div class="li h mkt" aria-hidden="true"><span>Activo</span><span class="hm">Últimos 90</span><span class="num">Precio</span><span class="num">Variación</span><span class="num hm">RSI</span><span class="num"><span class="hzm hzhd" title="1–7 días · 7–30 días · 1–6 meses"><i>7d</i><i>30d</i><i>6m</i></span></span></div>
   ${list.slice(0, S.mlim || 250).map((a, k) => (S.sort === 'cap' && S.cls === 'all' && (k === 0 || list[k - 1].clase !== a.clase) ? `<div class="li sep">${CLS[a.clase]} · top ${D.assets.filter(x => x.clase === a.clase).length}</div>` : '') + (!allowed(a) ? `<button class="li mkt locked" role="listitem" data-lock="${needFor(a)}"><span><span class="rk">#${a.rank}</span><b>${esc(a.symbol)}</b><br><span class="cap" style="margin-left:0">${esc(a.name || '')}</span></span><span class="hm"></span><span class="num muted">🔒</span><span class="num xs muted">${needFor(a) === 'top100' ? 'Pro' : 'Elite'}</span><span class="num hm"></span><span class="num"></span></button>` : '') + (!allowed(a) ? '' : `<button class="li mkt" role="listitem" data-asset="${esc(a.clase)}|${esc(a.symbol)}"><span><span class="rk">#${a.rank}</span><span class="dot ${tcls(a.trend, '')}" style="margin-right:6px;vertical-align:1px" title="${esc(a.trend ? a.trend.label : '')}"></span><b>${esc(a.symbol)}</b>${a.bad ? ' <span class="tag" title="Datos poco fiables" style="padding:0 6px">⚠ datos</span>' : ''}<br>${a.cap ? `<span class="cap" style="margin-left:0">${fcap(a.cap)}</span> ` : ''}<span class="tp hm ${tcls(a.trend, 'nt')}">${esc(a.trend ? a.trend.label : CLS[a.clase])}</span></span><span class="hm" style="height:26px">${spark(a.spark)}</span><span class="num">${lp(a)}</span><span class="num">${lc(a, false)}</span><span class="num hm" style="color:${a.rsi < 30 ? 'var(--up)' : a.rsi > 70 ? 'var(--dn)' : 'inherit'}">${a.rsi == null ? '–' : Math.round(a.rsi)}</span><span class="num">${hzMini(a.clase, a.symbol)}</span></button>`)).join('')}</div>${lockTeaser(hidden)}${list.length > (S.mlim || 250) ? `<button class="chip" data-more style="align-self:center;margin:12px auto;display:block">Ver ${Math.min(250, list.length - (S.mlim || 250))} más de ${list.length}</button>` : ''}`;
 }
@@ -1265,7 +1381,7 @@ function vRules() {
 function vDrawer() {
   const [c, s] = S.asset.split('|'), a = asset(c, s);
   if (!a) return '';
-  if (a.resto && !a._full) { loadFull(a); return `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}"><div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name || '')} · #${a.rank}</div></div><button class="icon" data-close aria-label="Close">${I.x}</button></div><div class="empty">Loading…</div></div>`; }
+  if (a.resto && !a._full && allowed(a)) { loadFull(a); return `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}"><div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name || '')} · #${a.rank}</div></div><button class="icon" data-close aria-label="Close">${I.x}</button></div><div class="empty">Loading…</div></div>`; }
   if (!allowed(a)) return `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}"><div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name || '')} · #${a.rank}</div></div><button class="icon" data-close aria-label="Close">${I.x}</button></div>
     <div class="card upg" style="gap:12px;margin-top:16px"><b>🔒 ${esc(a.symbol)} is on the ${needFor(a) === 'top100' ? 'Pro' : 'Elite'} plan</b><p class="sm muted">Your plan includes the top ${LIM().top} stocks and cryptocurrencies by market cap. ${needFor(a) === 'top100' ? 'Pro covers the top 100 of each.' : 'Elite covers the full market: every US-listed stock and ~600 cryptocurrencies.'}</p><button class="chip" aria-pressed="true" data-lock="${needFor(a)}">See plans</button></div></div>`;
   const sigs = a.signals.map(id => {
@@ -1283,6 +1399,7 @@ function vDrawer() {
   <div><div class="big">${lp(a)}<span class="wsb" data-wsb="${esc(lvKey(a))}" hidden>● live</span></div><div class="chg mono sm">${lc(a, true)}<span class="${cls(a.r5)}">${pct(a.r5, true)} ${U().r5}</span><span class="${cls(a.r20)}">${pct(a.r20, true)} ${U().r20}</span></div></div>
   ${a.bad ? `<div class="warnbox">⚠ <b>Datos poco fiables.</b> El precio de ${esc(a.symbol)} vale fracciones de céntimo y la fuente (Yahoo) lo da tan redondeado que el cierre se repite muchos días y luego salta. Las variaciones y señales serían falsas, así que el bot no lo analiza.</div>` : (S.alertOpen ? alertForm(a) : '') + glanceCard(a) + hzCard(c, s) + verdictCard(a) + planCard(a)}
   ${chartShell(c, s, a)}
+  <div id="tfind"></div>
   <details class="sect"><summary><b>Tendencia e indicadores</b><span class="chev">›</span></summary><div class="sectb">
   <div class="kv"><div><span>RSI (14)</span><b>${lr(a, '1d')}</b></div><div><span>Frente a la media de 200</span><b class="${cls(a.vs200)}">${a.vs200 == null ? '–' : pct(a.vs200, true, 0)}</b></div><div><span>Del máx. anual</span><b>${a.nearHi == null ? '–' : pct(a.nearHi - 1, true, 0)}</b></div></div>
   ${trendCard(a.trend, a.bad ? null : verdict(a))}
@@ -1658,7 +1775,19 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; const p = e.target.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(p, p) } catch (x) {} } });
 document.addEventListener('change', e => { if (e.target.id === 'sort') { S.sort = e.target.value; render(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.asset) { S.asset = null; render(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && SR.open) { SR.open = false; paintSearch(); return; }
+  if (e.key === 'Escape' && S.asset) { S.asset = null; render(); }
+  if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && !SR.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) { e.preventDefault(); openSearch(); }
+  if (e.key === 'Enter' && SR.open && e.target.id === 'srchq') { const b = $('#srchl [data-sr]'); if (b) b.click(); }
+});
+document.addEventListener('click', e => {
+  const sb = e.target.closest('[data-search]'); if (sb) { e.preventDefault(); return openSearch(sb.dataset.q || ''); }
+  if (e.target.closest('[data-srclose]')) { SR.open = false; return paintSearch(); }
+  const r = e.target.closest('[data-sr]');
+  if (r) { const [c, sy, rk, ...nm] = r.dataset.sr.split('|'); openFromSearch(c, sy, +rk, nm.join('|')); }
+}, true);
+let srT; document.addEventListener('input', e => { if (e.target.id === 'srchq') { SR.q = e.target.value; clearTimeout(srT); srT = setTimeout(runSearch, 80); } });
 addEventListener('hashchange', () => { const t = decodeURIComponent(location.hash.slice(1));
   if (t.startsWith('a=')) { if (S.asset !== t.slice(2)) { S.asset = t.slice(2); render(); } return; }
   if (TABS.some(x => x[0] === t) && t !== S.tab) { S.tab = t; S.asset = null; render(); } });

@@ -157,12 +157,18 @@ def _yf_cap(t):
 def top_stocks(n=config.N_STOCKS):
     """Las n empresas cotizadas en EE. UU. que más valen, ordenadas por capitalización."""
     try:
+        names = {}
         res = _nasdaq_top(n + 15)  # margen por si alguna no se puede descargar
         if len(res) >= n * 0.9:
             print(f"Capitalizaciones de Nasdaq: {res[0]['symbol']} es la mayor.")
             return res
     except Exception as e:
         print(f"Nasdaq no disponible ({e}); uso yfinance.")
+        try:  # nombres de las empresas: directorio oficial de Nasdaq Trader
+            from .mercado import us_listed
+            names = {x["symbol"]: x["name"] for x in us_listed()}
+        except Exception:
+            names = {}
     rows = []
     for t in STOCK_CANDIDATES:
         try:
@@ -170,7 +176,7 @@ def top_stocks(n=config.N_STOCKS):
         except Exception:
             cap = 0
         if cap:
-            rows.append({"symbol": t, "ticker": t, "name": t, "market_cap": cap})
+            rows.append({"symbol": t, "ticker": t, "name": names.get(t, t), "market_cap": cap})
     rows.sort(key=lambda x: x["market_cap"], reverse=True)
     return rows[:n]
 
