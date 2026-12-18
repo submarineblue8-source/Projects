@@ -1,7 +1,8 @@
 {
 const RAW = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/main/tradebot/web/data/latest.json';
 const FILE = itv => itv === '1d' ? 'latest.json' : `latest_${itv}.json`;
-const VIVO = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/';  // cada 15 min (rama «vivo»)
+const VIVO = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/';
+const MERC = 'https://raw.githubusercontent.com/submarineblue8-source/Projects/mercado/';  // todo el mercado, cada hora (rama «mercado»)  // cada 15 min (rama «vivo»)
 const SOURCES = itv => [VIVO + FILE(itv), RAW.replace('latest.json', FILE(itv)), 'data/' + FILE(itv)];
 const CACHE = {};
 /* ---------- idioma (es / en) ---------- */
@@ -143,25 +144,46 @@ const dark = () => true;
 const themeBtn = () => { if (!$('#theme')) return; $('#theme').innerHTML = dark() ? I.sun : I.moon; $('#theme').setAttribute('aria-label', dark() ? 'Modo día' : 'Modo noche'); };
 
 // Top 1000: se carga después del top 100 (archivo aparte) y se une a la lista de velas diarias
-let EXT;
+let EXT, RESTO, MSUM;
+const getJ = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+getJ(MERC + 'resumen.json').then(j => { if (j) { MSUM = j; render(); } });
 async function loadExt() {
   if (EXT) return;
   EXT = 'loading';
-  const js = await fetch(VIVO + 'ampliado.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
-  EXT = js || null;
+  EXT = (await getJ(MERC + 'ampliado.json')) || (await getJ(VIVO + 'ampliado.json')) || null;
   mergeExt();
+}
+// Resto del mercado (acciones del puesto 1001 en adelante): datos de la lista; la ficha completa se pide al abrirla
+async function loadResto() {
+  if (RESTO) return;
+  RESTO = 'loading';
+  if (!EXT) loadExt();
+  RESTO = (await getJ(MERC + 'resto.json')) || null;
+  if (RESTO) RESTO.assets.forEach(a => { a.ext = true; a.resto = true; });
+  mergeExt();
+}
+const DET = {};
+async function loadFull(a) {
+  if (!a || !a.resto || a._full) return;
+  const k = /^[A-Za-z]/.test(a.symbol) ? a.symbol[0].toUpperCase() : '_';
+  DET[k] ||= getJ(MERC + 'det/acciones/' + k + '.json');
+  const js = await DET[k];
+  const f = js && js.assets.find(x => x.symbol === a.symbol);
+  if (f) { const rank = a.rank; Object.assign(a, f, {ext: true, resto: true, _full: true, rank}); if (S.asset === a.clase + '|' + a.symbol) render(); }
 }
 function mergeExt() {
   const X = CACHE['1d'];
-  if (!EXT || EXT === 'loading' || !X || X === 'loading' || X._ext === EXT) return;
+  const ext = EXT && EXT !== 'loading' ? EXT : null, rest = RESTO && RESTO !== 'loading' ? RESTO : null;
+  if (!(ext || rest) || !X || X === 'loading' || (X._ext === ext && X._rest === rest)) return;
   const have = new Set(X.assets.filter(a => !a.ext).map(a => a.clase + '|' + a.symbol));
-  X.assets = X.assets.filter(a => !a.ext).concat(EXT.assets.filter(a => !have.has(a.clase + '|' + a.symbol)));
-  X.opportunities = (X.opportunities || []).filter(o => !o.ext).concat((EXT.opportunities || []).map(o => ({...o, ext: true})));
+  const more = [...(ext ? ext.assets : []), ...(rest ? rest.assets : [])].filter(a => !have.has(a.clase + '|' + a.symbol) && !(have.add(a.clase + '|' + a.symbol), false));
+  X.assets = X.assets.filter(a => !a.ext).concat(more);
+  X.opportunities = (X.opportunities || []).filter(o => !o.ext).concat([...(ext ? ext.opportunities || [] : []), ...(rest ? rest.opportunities || [] : [])].map(o => ({...o, ext: true})));
   for (const c of ['acciones', 'cripto']) {
     const list = X.assets.filter(a => a.clase === c);
     list.sort((a, b) => (b.cap || 0) - (a.cap || 0)).forEach((a, k) => a.rank = k + 1);
   }
-  X._ext = EXT;
+  X._ext = ext; X._rest = rest;
   setSyms([...X.assets.map(a => a.symbol), ...(SYM_LIST || [])]);
   if (D === X) render();
 }
@@ -502,7 +524,7 @@ let POLLN = 0;
 async function pollLive() {
   if (!D || document.hidden) return;
   const want = new Set([S.asset, ...WL, ...POS.map(x => x.k)].filter(Boolean));
-  const vis = D.assets.filter(a => a.live && (!a.ext || want.has(a.clase + '|' + a.symbol) || (S.tab === 'market' && S.top === '1000' && a.rank <= 300)));
+  const vis = D.assets.filter(a => a.live && (!a.ext || want.has(a.clase + '|' + a.symbol) || (S.tab === 'market' && (S.top === '1000' || S.top === 'all') && a.rank <= 300)));
   const c = [...new Set(vis.filter(a => a.clase === 'cripto').map(a => a.live))];
   const bn = [...new Set(vis.filter(onBinance).map(a => a.symbol))];
   const stk = vis.filter(a => a.clase === 'acciones');
@@ -1186,18 +1208,19 @@ function vMarket() {
     edge: a => verdict(a).d !== 'W', earn: a => !!earnOf(a.symbol)};
   if (S.scan && S.scan !== 'all' && S.scan.startsWith('div')) { ensureItv('1d'); ensureItv('1h'); }
   const top = S.top || '100';
-  let list = D.assets.filter(a => inCls(a.clase) && (q || top === '1000' || !a.ext) && (!q || a.symbol.toLowerCase().includes(q) || (a.name || '').toLowerCase().includes(q)) && (!S.scan || S.scan === 'all' || (SC[S.scan] && SC[S.scan](a))));
+  if (q && LIM().top >= 1000 && S.itv === '1d' && !RESTO) loadResto();
+  let list = D.assets.filter(a => inCls(a.clase) && (q || top === 'all' || (top === '1000' && !a.resto) || !a.ext) && (!q || a.symbol.toLowerCase().includes(q) || (a.name || '').toLowerCase().includes(q)) && (!S.scan || S.scan === 'all' || (SC[S.scan] && SC[S.scan](a))));
   const vs = a => { const v = verdict(a); return v.d === 'W' ? 0 : v.t.score; };
   const key = {long: a => verdict(a).d === 'L' ? -vs(a) : 1, short: a => verdict(a).d === 'S' ? -vs(a) : 1, signals: a => -a.signals.length, cap: a => (a.clase === 'cripto' ? 1000 : 0) + (a.rank || 999), r1: a => -(a.r1 ?? -9), r5: a => -(a.r5 ?? -9), r5a: a => a.r5 ?? 9, rsi: a => a.rsi ?? 99, tup: a => -((a.trend || {}).score ?? -99), tdn: a => (a.trend || {}).score ?? 99}[S.sort];
   list.sort((a, b) => key(a) - key(b));
   const hidden = {acciones: 0, cripto: 0};
   if (!q) list = list.filter(a => allowed(a) || (hidden[a.clase]++, false));
   const scn = [['all', 'Todos'], ['edge', 'Con señal con ventaja'], ['rsiLow', 'RSI < 30'], ['rsiHigh', 'RSI > 70'], ['atS', 'En soporte'], ['atR', 'En resistencia'], ['divU', '↑ Divergencia alcista'], ['hi52', 'Cerca de máximos'], ['vol', 'Volumen inusual'], ['earn', 'Resultados esta semana']];
-  return `${welcome()}<div class="head"><h1>Market</h1><p>${top === '1000' && LIM().top >= 1000 ? 'The 1,000 largest US stocks and ~700 cryptocurrencies' : LIM().top < 100 ? `Your free plan: the top ${LIM().top} stocks and top ${LIM().top} cryptocurrencies` : 'Top 100 stocks and top 100 cryptocurrencies'}. Tap any asset for its indicators, levels and signals. The three arrows summarise each asset over 1–7 days, 7–30 days and 1–6 months.</p></div>
+  return `${welcome()}<div class="head"><h1>Market</h1><p>${top === 'all' && LIM().top >= 1000 ? `Every US-listed stock${MSUM ? ` (${MSUM.acciones.toLocaleString('en-US')}, ${(MSUM.bolsas || []).filter(b => b !== 'IEX' && b !== 'Cboe BZX').join(', ')})` : ''} and ~1,000 cryptocurrencies` : top === '1000' && LIM().top >= 1000 ? 'The 1,000 largest US stocks and ~1,000 cryptocurrencies' : LIM().top < 100 ? `Your free plan: the top ${LIM().top} stocks and top ${LIM().top} cryptocurrencies` : 'Top 100 stocks and top 100 cryptocurrencies'}. Tap any asset for its indicators, levels and signals. The three arrows summarise each asset over 1–7 days, 7–30 days and 1–6 months.</p></div>
   ${sentLine()}${btcBanner()}${capBanner()}
   <div class="toolbar"><label class="search">${I.search}<input type="search" id="q" placeholder="Buscar activo" value="${esc(S.q)}" aria-label="Buscar activo"></label>
-  <select id="sort" aria-label="Ordenar"><option value="cap">Por capitalización (1 → 100)</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
-  ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top ${Math.min(100, LIM().top)}</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' ? ' · cargando…' : ''}${lk('top1000')}</button></div>` : ''}
+  <select id="sort" aria-label="Ordenar"><option value="cap">By market cap</option><option value="long">Primero los alcistas</option><option value="short">Primero los bajistas</option><option value="signals">Más señales</option><option value="r1">Más suben hoy</option><option value="r5">Más suben en 5 velas</option><option value="r5a">Más caen en 5 velas</option><option value="rsi">RSI más bajo</option><option value="tup">Tendencia más alcista</option><option value="tdn">Tendencia más bajista</option></select></div>
+  ${S.itv === '1d' ? `<div class="chips" role="group" aria-label="Tamaño de la lista"><button class="chip sm" data-top="100" aria-pressed="${top === '100'}">Top ${Math.min(100, LIM().top)}</button><button class="chip sm" data-top="1000" aria-pressed="${top === '1000'}">Top 1000${EXT === 'loading' && top === '1000' ? ' · cargando…' : ''}${lk('top1000')}</button><button class="chip sm" data-top="all" aria-pressed="${top === 'all'}">All US stocks${MSUM ? ` · ${MSUM.acciones.toLocaleString('en-US')}` : ''}${RESTO === 'loading' ? ' · loading…' : ''}${lk('top1000')}</button></div>` : ''}
   <div class="chips scan" role="group" aria-label="Filtros rápidos">${scn.map(([k, n]) => `<button class="chip sm" data-scan="${k}" aria-pressed="${(S.scan || 'all') === k}">${n}${k === 'all' ? '' : lk('filtros')}</button>`).join('')}</div>
   ${S.scan && S.scan !== 'all' ? `<p class="xs muted">${list.length} activos cumplen el filtro.</p>` : ''}
   <div class="list" role="list"><div class="li h mkt" aria-hidden="true"><span>Activo</span><span class="hm">Últimos 90</span><span class="num">Precio</span><span class="num">Variación</span><span class="num hm">RSI</span><span class="num"><span class="hzm hzhd" title="1–7 días · 7–30 días · 1–6 meses"><i>7d</i><i>30d</i><i>6m</i></span></span></div>
@@ -1242,8 +1265,9 @@ function vRules() {
 function vDrawer() {
   const [c, s] = S.asset.split('|'), a = asset(c, s);
   if (!a) return '';
+  if (a.resto && !a._full) { loadFull(a); return `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}"><div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name || '')} · #${a.rank}</div></div><button class="icon" data-close aria-label="Close">${I.x}</button></div><div class="empty">Loading…</div></div>`; }
   if (!allowed(a)) return `<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(a.symbol)}"><div class="row between"><div><div class="sym" style="font-size:26px">${esc(a.symbol)}</div><div class="sm muted">${esc(a.name || '')} · #${a.rank}</div></div><button class="icon" data-close aria-label="Close">${I.x}</button></div>
-    <div class="card upg" style="gap:12px;margin-top:16px"><b>🔒 ${esc(a.symbol)} is on the ${needFor(a) === 'top100' ? 'Pro' : 'Elite'} plan</b><p class="sm muted">Your plan includes the top ${LIM().top} stocks and cryptocurrencies by market cap. ${needFor(a) === 'top100' ? 'Pro covers the top 100 of each.' : 'Elite covers the full market: 1,000 stocks and ~700 cryptos.'}</p><button class="chip" aria-pressed="true" data-lock="${needFor(a)}">See plans</button></div></div>`;
+    <div class="card upg" style="gap:12px;margin-top:16px"><b>🔒 ${esc(a.symbol)} is on the ${needFor(a) === 'top100' ? 'Pro' : 'Elite'} plan</b><p class="sm muted">Your plan includes the top ${LIM().top} stocks and cryptocurrencies by market cap. ${needFor(a) === 'top100' ? 'Pro covers the top 100 of each.' : 'Elite covers the full market: every US-listed stock and ~1,000 cryptocurrencies.'}</p><button class="chip" aria-pressed="true" data-lock="${needFor(a)}">See plans</button></div></div>`;
   const sigs = a.signals.map(id => {
     const info = D.info[id], rows = (D.byRule[c + '|' + id] || []).slice();
     const order = {Validada: 0, Prometedora: 1, 'Sin evidencia': 2, 'Pocos datos': 3};
@@ -1589,7 +1613,7 @@ function lockTeaser(hidden) {
 const lk = f => canF(f) ? '' : `<span class="lock">${['top1000', 'datos', 'estudios'].includes(f) ? 'Elite' : 'Pro'}</span>`;
 window.addEventListener('radar-cuenta', () => {
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'market';
-  if (!canF('top1000') && S.top === '1000') S.top = '100';
+  if (!canF('top1000') && (S.top === '1000' || S.top === 'all')) S.top = '100';
   if (!canF('filtros') && S.scan && S.scan !== 'all') S.scan = 'all';
   if (!canF('corto') && S.itv === '1h') { S.itv = '1d'; D = (CACHE['1d'] && CACHE['1d'] !== 'loading') ? CACHE['1d'] : D; }
   try { if (D) render(); } catch (e) {}
@@ -1605,8 +1629,8 @@ document.addEventListener('click', e => {
   const lockB = e.target.closest('[data-lock]'); if (lockB) { e.preventDefault(); return window.RadarCuenta && window.RadarCuenta.upsell(lockB.dataset.lock); }
   if (e.target.closest('[data-welcome]')) { try { localStorage.setItem('qg-welcome', '1'); } catch (x) {} return render(); }
   if (e.target.closest('[data-more]')) { S.mlim = (S.mlim || 250) + 250; return render(); }
-  const tb = e.target.closest('[data-top]'); if (tb && tb.dataset.top === '1000' && !canF('top1000')) return window.RadarCuenta.upsell('top1000');
-  if (tb) { S.top = tb.dataset.top; S.mlim = 250; if (S.top === '1000') loadExt(); pollLive(); return render(); }
+  const tb = e.target.closest('[data-top]'); if (tb && tb.dataset.top !== '100' && !canF('top1000')) return window.RadarCuenta.upsell('top1000');
+  if (tb) { S.top = tb.dataset.top; S.mlim = 250; if (S.top === '1000') loadExt(); if (S.top === 'all') loadResto(); pollLive(); return render(); }
   const scb = e.target.closest('[data-scan]'); if (scb && scb.dataset.scan !== 'all' && !canF('filtros')) return window.RadarCuenta.upsell('filtros');
   if (scb) { S.scan = scb.dataset.scan; return render(); }
   const ag = e.target.closest('[data-agall]'); if (ag) { S.agAll = ag.dataset.agall === '1'; return render(); }

@@ -29,11 +29,15 @@ jobs:
       - name: Datos del bot principal (top 100 y reglas validadas), solo lectura
         uses: actions/cache/restore@v4
         with:
+          # misma lista de rutas que al guardar (si no, la caché no coincide)
           path: |
             tradebot/data/1d
+            tradebot/data/1h
             tradebot/data/universo.json
+            tradebot/data/universo_ext.json
             tradebot/data/graded_*.pkl
             tradebot/data/fuentes_*.json
+            tradebot/data/implicito.json
           key: radar-data-${{ github.run_id }}
           restore-keys: radar-data-
       - name: Velas de todo el mercado de la pasada anterior
