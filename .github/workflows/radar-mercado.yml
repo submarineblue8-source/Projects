@@ -70,4 +70,10 @@ jobs:
           git init -q -b mercado
           git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com add -A
           git -c user.name=radar-bot -c user.email=radar-bot@users.noreply.github.com commit -qm "Mercado $(date -u +'%F %H:%M') [skip netlify]"
-          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mercado && echo "Publicado $(date -u +%H:%M) UTC"
+          git config http.version HTTP/1.1
+          git config http.postBuffer 524288000
+          for i in 1 2 3 4; do
+            git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mercado && { echo "Publicado $(date -u +%H:%M) UTC"; exit 0; }
+            echo "Fallo al publicar (intento $i); se reintenta"; sleep $((15 * i))
+          done
+          exit 1

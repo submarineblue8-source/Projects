@@ -83,7 +83,7 @@ struct AccountView: View {
         let l = account.limits
         return VStack(alignment: .leading, spacing: 8) {
             SectionTitle(text: "Your plan includes")
-            item("Top \(l.top >= 1000 ? "1,700+" : String(l.top)) assets by market cap")
+            item(l.top >= 1000 ? "Every US-listed stock and ~600 cryptocurrencies" : "Top \(l.top) stocks and cryptos by market cap")
             item("\(l.alerts) Telegram alerts")
             item("Watchlist of \(l.watch)")
             item("Per-second crypto prices", on: account.can("rt"))
