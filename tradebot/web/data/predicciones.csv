@@ -156,7 +156,7 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-11-29,cripto,LTC,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,43.818001,resuelta,2026-12-13,40.013707195293165,,,,-0.08281743930631258,0.07881743930631258,True,v1
 1d,2026-11-29,cripto,MNT,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.3828,resuelta,2026-12-13,0.2302,,,,-0.39958268127282215,0.39558268127282215,True,v1
 1d,2026-11-29,cripto,MON,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.009348,resuelta,2026-12-13,0.006755,,,,-0.26806804637555526,0.26406804637555525,True,v1
-1d,2026-11-29,cripto,MORPHO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.5336,resuelta,2026-12-13,1.313,,,,-0.14295039164490864,0.13895039164490863,True,v1
+1d,2026-11-29,cripto,MORPHO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.5336,resuelta,2026-12-13,1.3112967145720427,,,,-0.14356713736843774,0.13956713736843773,True,v1
 1d,2026-11-29,cripto,NEAR,S,2 semanas,14,Alta,Tendencia alcista de meses + retroceso diario,0.580492,0.567688,2,0,3.002,2026-11-29,2.9603,resuelta,2026-12-13,2.506925813548236,,,,-0.15317787266700444,0.14917787266700444,True,v1
 1d,2026-11-29,cripto,NEXO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.616443,resuelta,2026-12-13,0.528,,,,-0.14146341463414625,0.13746341463414624,True,v1
 1d,2026-11-29,cripto,NIGHT,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.470931,0.457802,1,0,36287.176,2026-11-29,0.055111,resuelta,2026-11-30,0.05199,,,,-0.03900184842883547,-0.043001848428835476,False,v1
@@ -165,13 +165,13 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-11-29,cripto,OKB,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,83.990578,resuelta,2026-12-13,85.3638975385348,,,,0.013306373321557707,-0.017306373321557707,False,v1
 1d,2026-11-29,cripto,ONDO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.27765,resuelta,2026-12-13,0.2136,,,,-0.23165467625899283,0.22765467625899283,True,v1
 1d,2026-11-29,cripto,OP,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.07037,resuelta,2026-12-13,0.0615,,,,-0.11891117478510027,0.11491117478510027,True,v1
-1d,2026-11-29,cripto,OZO,S,1 mes,30,Media,RSI(2) < 10 en tendencia alcista,0.62246,0.574591,1,0,3.604,2026-11-29,0.218727,pendiente,,,0.2067,20.0,30.0,-0.057885141294439446,0.05388514129443944,,v1
+1d,2026-11-29,cripto,OZO,S,1 mes,30,Media,RSI(2) < 10 en tendencia alcista,0.62246,0.574591,1,0,3.604,2026-11-29,0.218727,pendiente,,,0.207344,21.0,30.0,-0.054949863263445864,0.05094986326344586,,v1
 1d,2026-11-29,cripto,PENDLE,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.1708,resuelta,2026-12-13,0.941,,,,-0.19778346121057122,0.19378346121057122,True,v1
 1d,2026-11-29,cripto,PIEVERSE,L,1 día,1,Media,Aroon alcista (arriba > 70 y abajo < 30),0.470931,0.457802,1,0,36287.176,2026-11-29,3.884877,resuelta,2026-11-30,3.5792,,,,-0.06423697351564739,-0.06823697351564739,False,v1
 1d,2026-11-29,cripto,PIEVERSE,L,2 semanas,14,Media,RSI(14) por encima de 70,0.499099,0.445089,2,0,10.851,2026-11-29,3.89399,resuelta,2026-12-13,4.8833,,,,0.2767131166827892,0.2727131166827892,True,v2
 1d,2026-11-29,cripto,POL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.07544,resuelta,2026-12-13,0.06132,,,,-0.18878158486572305,0.18478158486572305,True,v1
 1d,2026-11-29,cripto,PYTH,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.04567,resuelta,2026-12-13,0.04123,,,,-0.09958506224066377,0.09558506224066377,True,v1
-1d,2026-11-29,cripto,QNT,S,1 mes,30,Alta,RSI(2) < 10 en tendencia alcista,0.62246,0.574591,2,0,5.335,2026-11-29,136.830002,pendiente,,,122.78,20.0,30.0,-0.09749064044532574,0.09349064044532573,,v1
+1d,2026-11-29,cripto,QNT,S,1 mes,30,Alta,RSI(2) < 10 en tendencia alcista,0.62246,0.574591,2,0,5.335,2026-11-29,136.830002,pendiente,,,123.11,21.0,30.0,-0.09506493521114223,0.09106493521114223,,v1
 1d,2026-11-29,cripto,RAY,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,1.2776,resuelta,2026-12-13,1.1095,,,,-0.13785064884606424,0.13385064884606424,True,v1
 1d,2026-11-29,cripto,SEI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.0382,resuelta,2026-12-13,0.02988,,,,-0.20910534674430914,0.20510534674430914,True,v1
 1d,2026-11-29,cripto,SHFL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.32214,sin datos,,,,,,,,,v1
@@ -1150,7 +1150,7 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-12-17,acciones,WFC,L,1 semana,5,Baja,RSI(14) por debajo de 30,0.584594,0.539959,1,0,3.535,2026-12-16,74.24,pendiente,,,78.4000015258789,2.0,5.0,0.05603453369897693,0.05403453369897693,,v3
 1d,2026-12-17,acciones,WMT,L,2 semanas,10,Media,Pérdida del mínimo de 20 velas,0.560915,0.551827,2,0,3.393,2026-12-16,119.43,pendiente,,,121.77999877929688,2.0,10.0,0.019676785297799704,0.017676785297799702,,v3
 1d,2026-12-17,acciones,XOM,L,1 mes,20,Media,Caída de más del 10 % en 5 velas,0.599576,0.569122,2,0,8.253,2026-12-16,146.9,pendiente,,,154.30999755859375,2.0,20.0,0.05044250490119806,0.04844250490119806,,v3
-1d,2026-12-17,cripto,APEPE,L,1 día,1,Alta,RSI(14) por encima de 70,0.475264,0.4695,2,0,10.03,2026-12-18,2e-06,resuelta,2026-12-19,1.6832e-06,,,,-0.01492362614853393,-0.01892362614853393,False,v3
+1d,2026-12-17,cripto,APEPE,L,1 día,1,Alta,RSI(14) por encima de 70,0.475264,0.4695,2,0,10.03,2026-12-18,2e-06,resuelta,2026-12-19,1.628e-06,,,,-0.04722888745830167,-0.051228887458301675,False,v3
 1d,2026-12-17,cripto,BTSE,L,1 día,1,Media,RSI(14) por encima de 70,0.475264,0.4695,1,0,6.33,2026-12-17,1.39,resuelta,2026-12-18,1.4147919416427612,,,,0.015224081990986793,0.011224081990986793,True,v3
 1d,2026-12-18,acciones,BABA,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589824,0.556999,1,0,2.119,2026-12-18,83.639999,pendiente,,,83.63999938964844,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-18,acciones,BAC,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589824,0.556999,1,0,2.119,2026-12-18,46.560001,pendiente,,,46.560001373291016,0.0,10.0,0.0,-0.002,,v3
@@ -1174,10 +1174,10 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-12-18,acciones,TD,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589824,0.556999,1,0,2.119,2026-12-18,107.589996,pendiente,,,107.58999633789062,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-18,acciones,UNH,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589824,0.556999,1,0,2.119,2026-12-18,347.279999,pendiente,,,347.2799987792969,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-18,acciones,XOM,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589824,0.556999,1,0,2.119,2026-12-18,154.309998,pendiente,,,154.30999755859375,0.0,10.0,0.0,-0.002,,v3
-1d,2026-12-18,cripto,APEPE,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.48548,0.470283,1,0,4.015,2026-12-18,2e-06,resuelta,2026-12-19,1.6832e-06,,,,-0.01492362614853393,-0.01892362614853393,False,v3
-1d,2026-12-18,cripto,BTSE,L,1 día,1,Alta,"Rotura del máximo de 55 velas (Tortugas, sistema 2)",0.466192,0.470283,2,0,13.78,2026-12-18,1.42,resuelta,2026-12-19,1.42,,,,0.0036811478804377185,-0.00031885211956228163,True,v3
-1d,2026-12-18,cripto,ENA,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.48548,0.470283,1,0,4.015,2026-12-18,0.118828,resuelta,2026-12-19,0.124225,,,,0.03223098303837313,0.02823098303837313,True,v3
-1d,2026-12-18,cripto,VVV,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.48548,0.470283,1,0,4.015,2026-12-18,28.32,resuelta,2026-12-19,28.18,,,,-0.0010933143858244954,-0.0050933143858244954,False,v3
+1d,2026-12-18,cripto,APEPE,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.48548,0.470283,1,0,4.015,2026-12-18,2e-06,resuelta,2026-12-19,1.628e-06,,,,-0.04722888745830167,-0.051228887458301675,False,v3
+1d,2026-12-18,cripto,BTSE,L,1 día,1,Alta,"Rotura del máximo de 55 velas (Tortugas, sistema 2)",0.466192,0.470283,2,0,13.78,2026-12-18,1.42,resuelta,2026-12-19,1.4288829565048218,,,,0.009959778853206425,0.0059597788532064246,True,v3
+1d,2026-12-18,cripto,ENA,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.48548,0.470283,1,0,4.015,2026-12-18,0.118828,resuelta,2026-12-19,0.1331553481011425,,,,0.10643651332066084,0.10243651332066084,True,v3
+1d,2026-12-18,cripto,VVV,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.48548,0.470283,1,0,4.015,2026-12-18,28.32,resuelta,2026-12-19,28.571409350882423,,,,0.012781114904748758,0.008781114904748758,True,v3
 1d,2026-12-19,acciones,BABA,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590195,0.556945,1,0,2.121,2026-12-18,83.639999,pendiente,,,83.63999938964844,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-19,acciones,BAC,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590195,0.556945,1,0,2.121,2026-12-18,46.560001,pendiente,,,46.560001373291016,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-19,acciones,C,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590195,0.556945,1,0,2.121,2026-12-18,110.440002,pendiente,,,110.44000244140625,0.0,10.0,0.0,-0.002,,v3
@@ -1200,13 +1200,39 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-12-19,acciones,TD,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590195,0.556945,1,0,2.121,2026-12-18,107.589996,pendiente,,,107.58999633789062,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-19,acciones,UNH,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590195,0.556945,1,0,2.121,2026-12-18,347.279999,pendiente,,,347.2799987792969,0.0,10.0,0.0,-0.002,,v3
 1d,2026-12-19,acciones,XOM,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590195,0.556945,1,0,2.121,2026-12-18,154.309998,pendiente,,,154.30999755859375,0.0,10.0,0.0,-0.002,,v3
-1d,2026-12-19,cripto,BTSE,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,13.377,2026-12-19,1.42,pendiente,,,1.42,0.0,1.0,0.0,-0.004,,v3
-1d,2026-12-19,cripto,CC,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.483153,0.469606,1,0,3.558,2026-12-19,0.078677,pendiente,,,0.078677,0.0,1.0,0.0,-0.004,,v3
-1d,2026-12-19,cripto,ENA,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,11.548,2026-12-19,0.124225,pendiente,,,0.124225,0.0,1.0,0.0,-0.004,,v3
-1d,2026-12-19,cripto,MORPHO,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.483153,0.469606,1,0,3.558,2026-12-19,1.7,pendiente,,,1.7,0.0,1.0,0.0,-0.004,,v3
-1d,2026-12-19,cripto,PEPE,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,11.548,2026-12-19,4e-06,pendiente,,,4.24e-06,0.0,1.0,0.0,-0.004,,v3
-1d,2026-12-19,cripto,VVV,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.483153,0.469606,1,0,3.558,2026-12-19,28.18,pendiente,,,28.18,0.0,1.0,0.0,-0.004,,v3
-1d,2026-12-19,cripto,WLD,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,11.548,2026-12-19,0.257336,pendiente,,,0.257336,0.0,1.0,0.0,-0.004,,v3
+1d,2026-12-19,cripto,BTSE,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,13.377,2026-12-19,1.42,resuelta,2026-12-20,1.43,,,,0.0007817599685775445,-0.0032182400314224556,True,v3
+1d,2026-12-19,cripto,CC,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.483153,0.469606,1,0,3.558,2026-12-19,0.078677,resuelta,2026-12-20,0.076239,,,,-0.029097778182591738,-0.03309777818259174,False,v3
+1d,2026-12-19,cripto,ENA,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,11.548,2026-12-19,0.124225,resuelta,2026-12-20,0.125592,,,,-0.0568009337138865,-0.06080093371388651,False,v3
+1d,2026-12-19,cripto,MORPHO,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.483153,0.469606,1,0,3.558,2026-12-19,1.7,resuelta,2026-12-20,1.78,,,,0.03508695867171352,0.03108695867171352,True,v3
+1d,2026-12-19,cripto,PEPE,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,11.548,2026-12-19,4e-06,resuelta,2026-12-20,4.09e-06,,,,-0.01047225234940996,-0.01447225234940996,False,v3
+1d,2026-12-19,cripto,VVV,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.483153,0.469606,1,0,3.558,2026-12-19,28.18,resuelta,2026-12-20,29.88,,,,0.045800703530124,0.041800703530123995,True,v3
+1d,2026-12-19,cripto,WLD,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.496192,0.469606,2,0,11.548,2026-12-19,0.257336,resuelta,2026-12-20,0.254629,,,,-0.02961509146341479,-0.03361509146341479,False,v3
+1d,2026-12-20,acciones,BABA,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,83.639999,pendiente,,,83.63999938964844,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,BAC,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,46.560001,pendiente,,,46.560001373291016,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,C,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,110.440002,pendiente,,,110.44000244140625,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,CAT,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,571.109985,pendiente,,,571.1099853515625,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,CB,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,354.559998,pendiente,,,354.55999755859375,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,COST,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,1041.02002,pendiente,,,1041.02001953125,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,CRM,L,1 semana,5,Media,RSI(14) por debajo de 30,0.611664,0.544888,2,0,5.898,2026-12-18,157.660004,pendiente,,,157.66000366210938,0.0,5.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,GILD,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,156.559998,pendiente,,,156.55999755859375,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,HSBC,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,75.989998,pendiente,,,75.98999786376953,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,INTC,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,58.799999,pendiente,,,58.79999923706055,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,JPM,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,304.230011,pendiente,,,304.2300109863281,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,LLY,L,2 semanas,10,Media,Pérdida del mínimo de 20 velas,0.570891,0.556959,2,0,3.533,2026-12-18,1315.0,pendiente,,,1315.0,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,MS,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,168.210007,pendiente,,,168.2100067138672,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,MSFT,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,452.149994,pendiente,,,452.1499938964844,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,MUFG,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,18.709999,pendiente,,,18.709999084472656,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,NEE,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,82.239998,pendiente,,,82.23999786376953,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,NVDA,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,141.220001,pendiente,,,141.22000122070312,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,RY,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,178.779999,pendiente,,,178.77999877929688,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,SAP,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,199.820007,pendiente,,,199.82000732421875,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,TD,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,107.589996,pendiente,,,107.58999633789062,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,UNH,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,347.279999,pendiente,,,347.2799987792969,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,acciones,XOM,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.589937,0.556959,1,0,2.114,2026-12-18,154.309998,pendiente,,,154.30999755859375,0.0,10.0,0.0,-0.002,,v3
+1d,2026-12-20,cripto,AERO,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.494082,0.469285,2,0,11.016,2026-12-20,0.422969,pendiente,,,0.422969,0.0,1.0,0.0,-0.004,,v3
+1d,2026-12-20,cripto,BTSE,L,1 día,1,Baja,RSI(14) por encima de 70,0.468983,0.469285,1,0,2.531,2026-12-20,1.43,pendiente,,,1.43,0.0,1.0,0.0,-0.004,,v3
+1d,2026-12-20,cripto,MORPHO,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.481422,0.469285,1,0,3.436,2026-12-20,1.78,pendiente,,,1.78,0.0,1.0,0.0,-0.004,,v3
+1d,2026-12-20,cripto,VVV,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.494082,0.469285,2,0,11.016,2026-12-20,29.88,pendiente,,,29.88,0.0,1.0,0.0,-0.004,,v3
 1h,2026-11-29T21,acciones,AAPL,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,357.98999,resuelta,2026-12-01T20:30,351.2099914550781,,,,-0.018939073617276314,0.016939073617276312,True,v1
 1h,2026-11-29T21,acciones,AAPL,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,357.98999,resuelta,2026-12-01T20:30,351.2099914550781,,,,-0.018939073617276314,0.016939073617276312,True,v2
 1h,2026-11-29T21,acciones,ABBV,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,292.920013,resuelta,2026-12-01T20:30,284.7699890136719,,,,-0.027823378534949983,0.02582337853494998,True,v1
