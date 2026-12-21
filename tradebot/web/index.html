@@ -346,7 +346,7 @@ function show(bars) {
     + (x.macd == null ? '' : row('MACD', '', m ? 'above its signal' : 'below its signal', m ? 'up' : 'dn'))
     + (x.s200 == null ? '' : row('200 average', '', `${pc(x.p / x.s200 - 1)} ${x.p >= x.s200 ? 'above' : 'below'}`.replace(/[+−]/, ''), x.p >= x.s200 ? 'up' : 'dn'))
     + (x.bb == null ? '' : row('Bollinger bands', '', x.bb < 0 ? 'below the lower band' : x.bb > 1 ? 'above the upper band' : x.bb < .5 ? 'lower half' : 'upper half', x.bb < 0 ? 'up' : x.bb > 1 ? 'dn' : ''))
-    + row('Divergence', '', x.div ? `${x.div[0] === 'up' ? 'bullish' : 'bearish'}, ${x.div[1]} ${UNIT[tf]}${x.div[1] === 1 ? '' : 's'} ago` : 'none recent', x.div ? x.div[0] : '');
+    + row('Divergence', '', x.div ? `${x.div[0] === 'up' ? 'bullish' : 'bearish'}, ${x.div[1] ? `${x.div[1]} ${UNIT[tf]}${x.div[1] === 1 ? '' : 's'} ago` : 'just now'}` : 'none recent', x.div ? x.div[0] : '');
   const need = (cur.rank || 9999) <= 20 ? '' : cur.rank <= 100 ? 'Pro' : 'Elite', p = $('rfp'), b = $('rfb');
   if (!need) { p.innerHTML = `<b>${esc(cur.s)} is in the free plan.</b> Open it for support and resistance, active signals, news and alerts.`; b.textContent = `Open ${cur.s}, free`; b.href = `/app#a=${CLS[cur.c]}|${encodeURIComponent(cur.s)}`; b.onclick = null; }
   else { p.innerHTML = `<b>${esc(cur.s)}'s full page comes with ${need}:</b> support and resistance, active signals, news and alerts.`; const l = window.RadarCuenta.link(need.toLowerCase(), 'anual'); b.textContent = l ? `See ${need}` : `Join the ${need} waitlist`; b.href = '#pricing'; b.onclick = l ? null : e => { e.preventDefault(); window.RadarCuenta.waitlist(need.toLowerCase(), BILL === 'a' ? 'anual' : 'mensual'); }; }
