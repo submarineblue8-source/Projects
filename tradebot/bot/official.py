@@ -166,6 +166,104 @@ def ecb_dollar():
     return {"DTWEXBGS": (1 / eurusd) * 100}
 
 
+# ------------------------------------------------------------------ Reserva Federal (descarga oficial de sus boletines)
+def _fed_release(rel, wanted):
+    """Boletín completo de la Fed (zip con un XML). wanted = {SERIES_NAME de la Fed: nombre nuestro}."""
+    import re
+    import zipfile
+    r = _get("https://www.federalreserve.gov/datadownload/Output.aspx", params={"rel": rel, "filetype": "zip"})
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    x = z.read(next(n for n in z.namelist() if n.endswith("_data.xml"))).decode("utf8", "ignore")
+    out = {}
+    for name, sid in wanted.items():
+        i = x.find(f'SERIES_NAME="{name}"')
+        if i < 0:
+            continue
+        body = x[i:x.find("Series>", i)]
+        obs = [(re.search(r'TIME_PERIOD="([^"]+)"', o), re.search(r'OBS_VALUE="([^"]+)"', o))
+               for o in re.findall(r"<(?:\w+:)?Obs [^>]+>", body) if 'OBS_STATUS="A"' in o]
+        out[sid] = _ser([a.group(1) for a, b in obs if a and b], [b.group(1) for a, b in obs if a and b])
+    return out
+
+
+def fed_h41():
+    return _fed_release("H41", {"RESPPMA_N.WW": "WALCL", "RESH4R_N.WW": "WRESBAL"})
+
+
+def fed_h6():
+    out = _fed_release("H6", {"M2.M": "M2SL"})
+    return {k: v.set_axis(v.index.to_period("M").to_timestamp()) for k, v in out.items()}  # la Fed fecha a fin de mes
+
+
+def fed_h10():
+    return _fed_release("H10", {"JRXWTFB_N.B": "DTWEXBGS"})
+
+
+def fed_credito():
+    """Diferencial de crédito de Gilchrist y Zakrajsek y probabilidad de recesión a 12 meses (la Fed lo publica cada mes)."""
+    df = pd.read_csv(io.StringIO(_get("https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv").text))
+    return {"GZSPREAD": _ser(df["date"], df["gz_spread"]), "EBPREC": _ser(df["date"], df["est_prob"]) * 100}
+
+
+# ------------------------------------------------------------------ BEA, OCDE, mercados
+def _bea(fichero, codigo):
+    import requests
+    pts = []
+    with requests.get(f"https://apps.bea.gov/national/Release/TXT/{fichero}.txt", headers=UA, timeout=(10, 90), stream=True) as r:
+        r.raise_for_status()
+        for ln in r.iter_lines(decode_unicode=True):
+            if ln and ln.startswith(codigo + ","):
+                _, per, v = ln.split(",", 2)
+                y, k = int(per[:4]), int(per[5:])
+                pts.append((f"{y}-{k if per[4] == 'M' else 3 * k - 2:02d}-01", v.strip('" ').replace(",", "")))
+    return _ser([a for a, _ in pts], [b for _, b in pts])
+
+
+def bea_pce():
+    return {"PCEPILFE": _bea("NipaDataM", "DPCCRG")}
+
+
+def bea_pib():
+    return {"PIBTRIM": _bea("NipaDataQ", "A191RL")}  # crecimiento real trimestral, en tasa anual
+
+
+def ocde_confianza():
+    r = _get("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI/USA.M.CCICP...AA...H",
+             params={"startPeriod": "2003-01", "format": "csvfile"})
+    df = pd.read_csv(io.StringIO(r.text))
+    return {"CONFIANZA": _ser(df["TIME_PERIOD"] + "-01", df["OBS_VALUE"])}
+
+
+def futuros_materias():
+    from . import sources
+    out = {}
+    for t, sid in (("CL=F", "DCOILWTICO"), ("HG=F", "PCOPPUSDM")):
+        s = sources._yf().Ticker(t).history(period="5y")["Close"].dropna()
+        if len(s):
+            s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+            out[sid] = s if sid == "DCOILWTICO" else (s.resample("MS").mean() * 2204.62)  # de $/libra a $/tonelada
+    return out
+
+
+def peticiones_paro():
+    """Peticiones semanales de paro publicadas en las últimas semanas (calendario económico de Yahoo; el
+    Departamento de Trabajo no admite descargas automáticas)."""
+    from . import sources
+    hoy, pts = dt.date.today(), []
+    cal = sources._yf().Calendars(start=hoy - dt.timedelta(days=16), end=hoy)
+    for off in range(0, 1500, 100):
+        e = cal.get_economic_events_calendar(limit=100, offset=off)
+        if e is None or not len(e):
+            break
+        for nombre, r in e.iterrows():
+            if r.get("Region") == "US" and str(nombre).lower().startswith("initial jobless") and pd.notna(r.get("Actual")):
+                v = float(r["Actual"])
+                pts.append((pd.Timestamp(r["Event Time"]).date() - dt.timedelta(days=5), v * 1000 if v < 5000 else v))
+        if len(e) < 100:
+            break
+    return {"ICSA": _ser([a for a, _ in pts], [b for _, b in pts])} if pts else {}
+
+
 def spy():
     from . import sources
     df = sources.nasdaq_daily("SPY", years=20, assetclass="etf")
@@ -174,18 +272,22 @@ def spy():
 
 def fetch_all(missing):
     """Descarga de las fuentes oficiales las series que faltan."""
-    jobs = [(nyfed, {"DFF", "DFEDTARU", "RRPONTSYD", "WALCL"}), (treasury, {"DGS3MO", "DGS6MO", "DGS1", "DGS2", "DGS10",
+    # por orden de preferencia: si dos fuentes dan la misma serie, vale la primera que responda
+    jobs = [(fed_h41, {"WALCL", "WRESBAL"}), (fed_h6, {"M2SL"}), (fed_h10, {"DTWEXBGS"}), (fed_credito, {"GZSPREAD", "EBPREC"}),
+            (bea_pce, {"PCEPILFE"}), (bea_pib, {"PIBTRIM"}), (ocde_confianza, {"CONFIANZA"}), (futuros_materias, {"DCOILWTICO", "PCOPPUSDM"}),
+            (peticiones_paro, {"ICSA"}),
+            (nyfed, {"DFF", "DFEDTARU", "RRPONTSYD", "WALCL"}), (treasury, {"DGS3MO", "DGS6MO", "DGS1", "DGS2", "DGS10",
                                                                              "T10Y2Y", "T10Y3M", "DFII10", "T5YIE"}),
             (tga, {"WTREGEN"}), (bls, {"CPIAUCSL", "CPILFESL", "UNRATE", "PAYEMS", "SAHMREALTIME"}),
             (chicago_nfci, {"NFCI"}), (cboe_vix, {"VIXCLS"}), (ecb_dollar, {"DTWEXBGS"}), (spy, {"SP500"})]
     got = {}
     for fn, sids in jobs:
-        if not (sids & set(missing)):
+        if not (sids & set(missing) - set(got)):
             continue
         try:
             res = fn()
-            got.update({k: v for k, v in res.items() if k in missing and v is not None and len(v)})
+            got.update({k: v for k, v in res.items() if k in missing and k not in got and v is not None and len(v)})
             print(f"  Macro · {fn.__name__}: {', '.join(k for k in res if k in missing) or 'sin datos'}", flush=True)
         except Exception as e:
-            print(f"  Macro · {fn.__name__}: no disponible ({type(e).__name__})", flush=True)
+            print(f"  Macro · {fn.__name__}: no disponible ({type(e).__name__}: {str(e)[:120]})", flush=True)
     return got

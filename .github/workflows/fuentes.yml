@@ -20,48 +20,12 @@ jobs:
       - run: pip install -r requirements.txt openpyxl
       - run: |
           python - <<'PY'
-          import requests, io, zipfile, time, re
-          import pandas as pd
-          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36", "Accept": "*/*"}
-          def g(u, **k):
-              r = requests.get(u, headers=UA, timeout=(10, 90), **k); print("   http", r.status_code, r.headers.get("content-type"), len(r.content), r.url[:150], flush=True); return r
-          def t(n, f):
-              t0 = time.time()
-              try: print("OK  ", n, "|", str(f())[:1500].replace(chr(10), " // "), f"| {time.time()-t0:.1f}s", flush=True)
-              except Exception as e: print("FAIL", n, type(e).__name__, str(e)[:250], f"{time.time()-t0:.1f}s", flush=True)
-          def ddp(rel, pats):
-              r = g("https://www.federalreserve.gov/datadownload/Output.aspx", params={"rel": rel, "filetype": "zip"})
-              z = zipfile.ZipFile(io.BytesIO(r.content)); out = [z.namelist()]
-              x = z.read([n for n in z.namelist() if n.endswith("_data.xml")][0]).decode("utf8", "ignore")
-              for m in re.finditer(r"<(?:\w+:)?Series ([^>]+)>", x):
-                  a = m.group(1)
-                  j = x.find("</", m.end()); 
-                  body = x[m.end():x.find("Series>", m.end())]
-                  if any(re.search(p, a + body[:600]) for p in pats): out.append(a[:300] + " ## " + re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", body[:600]))[:200] + " ## " + body[-160:])
-              return out[:14]
-          t("H6", lambda: ddp("H6", [r"M2(?!.*NSA)", r"\bM2\b"]))
-          t("H41", lambda: ddp("H41", [r"RESBAL|Reserve balances with Federal"]))
-          t("H10", lambda: ddp("H10", [r"JRXWTFB|Broad"]))
-          def ebp():
-              r = g("https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv"); return r.text[:120] + " ... " + r.text[-200:]
-          t("EBP", ebp)
-          def bea():
-              r = g("https://apps.bea.gov/national/Release/TXT/NipaDataM.txt"); L = [l for l in r.text.splitlines() if l.startswith("DPCCRG,")]; return len(L), L[:2], L[-3:]
-          t("BEA", bea)
-          def dol():
-              r = requests.post("https://oui.doleta.gov/unemploy/wkclaims/report.asp", headers=UA, timeout=(10, 60), data={"level": "us", "final_yr": "2027", "strtdate": "2025", "enddate": "2027", "filetype": "xls", "submit": "Submit"})
-              print("   ", r.status_code, r.headers.get("content-type"), len(r.content)); return r.text[:500] + " ... " + r.text[-700:]
-          t("DOL", dol)
-          def nf():
-              r = g("https://www.newyorkfed.org/medialibrary/Research/Interactives/Data/NowCast/Downloads/New-York-Fed-Staff-Nowcast_data_2002-present.xlsx")
-              x = pd.read_excel(io.BytesIO(r.content), sheet_name=None, header=None); return {k: (v.shape, v.head(16).tail(3).iloc[:, :8].to_dict("records"), v.tail(2).iloc[:, :].dropna(axis=1).to_dict("records")) for k, v in x.items()}
-          t("NYFed nowcast", nf)
-          def nfp():
-              r = g("https://www.newyorkfed.org/research/policy/nowcast"); return re.findall(r'[^"\' ]+(?:xlsx|json|csv)[^"\' ]*', r.text)[:20]
-          t("NYFed pagina", nfp)
-          def oecd():
-              r = g("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI/USA.M.CCICP...AA...H", params={"startPeriod": "2025-06", "format": "csvfile"}); return r.text[:200] + " ... " + r.text[-500:]
-          t("OECD", oecd)
-          import yfinance as yf
-          for s in ("CL=F", "HG=F", "GC=F", "DX-Y.NYB", "HYG"): t(s, lambda s=s: yf.Ticker(s).history(period="6mo")["Close"].iloc[[0, -1]].to_dict())
+          import json, base64, zlib
+          from bot import macro
+          macro.update(); r = macro.build(); d = json.load(open(r[0]))
+          for k in ("liquidez", "inflacion", "empleo", "mercados", "materias"):
+              print("RES", k, {a: ({x: y for x, y in b.items() if x != "hist"} if isinstance(b, dict) else b) for a, b in d[k].items() if a not in ("hist", "nominas")})
+          print("RES", d["puntuacion"], d["puntuacion_max"], d["regimen"], [(c["key"], c["valor"], c["puntos"]) for c in d["componentes"]])
+          b = base64.b64encode(zlib.compress(open(r[0], "rb").read())).decode()
+          for i in range(0, len(b), 4000): print("B64", b[i:i+4000])
           PY

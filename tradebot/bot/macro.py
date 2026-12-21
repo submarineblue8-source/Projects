@@ -54,12 +54,7 @@ FRED = {
     "PAYEMS": ("Empleo no agrícola (miles)", 40),
     "ICSA": ("Peticiones semanales de paro", 6),
     "SAHMREALTIME": ("Regla de Sahm (p. p.)", 40),
-    "GDPNOW": ("Previsión del PIB en tiempo real, Fed de Atlanta (%)", 1),
-    "RECPROUSM156N": ("Probabilidad de recesión, modelo Chauvet-Piger (%)", 75),
-    "UMCSENT": ("Confianza del consumidor, U. de Michigan", 30),
     # Crédito y condiciones financieras
-    "BAMLH0A0HYM2": ("Diferencial de bonos basura, high yield (p. p.)", 1),
-    "BAMLC0A0CM": ("Diferencial de bonos corporativos con grado de inversión (p. p.)", 1),
     "NFCI": ("Índice de condiciones financieras de la Fed de Chicago", 7),
     "DTWEXBGS": ("Índice amplio del dólar", 1),
     # Mercados (antes en Yahoo)
@@ -68,6 +63,15 @@ FRED = {
     "DCOILWTICO": ("Petróleo WTI ($/barril)", 7),
     "PCOPPUSDM": ("Cobre ($/tonelada, mensual)", 30),
 }
+# Series que se piden siempre a su fuente original. Sustituyen a otras de FRED cuya licencia no permite uso comercial
+# (GDPNow de la Fed de Atlanta, confianza de la U. de Michigan y diferenciales de crédito de ICE BofA).
+OFICIAL = {
+    "GZSPREAD": ("Diferencial de crédito de empresas (p. p.)", 35),
+    "EBPREC": ("Probabilidad de recesión a 12 meses, modelo de la Fed (%)", 35),
+    "PIBTRIM": ("Crecimiento del PIB del último trimestre, tasa anual (%)", 120),
+    "CONFIANZA": ("Confianza del consumidor, OCDE (100 = media)", 40),
+}
+SERIES = {**FRED, **OFICIAL}
 # Series de mercado que no están en FRED: bitcoin y oro (token PAXG, respaldado por oro físico) desde Binance.
 YAHOO = {"BTC-USD": "Bitcoin", "GC=F": "Oro (PAXG)"}
 
@@ -187,7 +191,7 @@ def update():
                 break
             print(f"  Macro · FRED {sid}: no disponible ({type(e).__name__})", flush=True)
     from . import sources
-    missing = [k for k in FRED if k not in saved]
+    missing = [k for k in SERIES if k not in saved]
     if missing:
         from . import official
         for sid, ser in official.fetch_all(set(missing)).items():
@@ -211,12 +215,12 @@ def update():
             (DIR / "kalshi.json").write_text(json.dumps(k, ensure_ascii=False))
     except Exception:
         pass
-    print(f"  Macro: {ok} de {len(FRED)} series descargadas (FRED: {len(saved)}; el resto de fuentes oficiales)")
+    print(f"  Macro: {ok} de {len(SERIES)} series descargadas (FRED: {len(saved)}; el resto de fuentes oficiales)")
 
 
 def load():
     out = {}
-    for name in list(FRED) + list(YAHOO):
+    for name in list(SERIES) + list(YAHOO):
         p = DIR / f"{name.replace('^', '_').replace('=', '_')}.csv"
         if p.exists():
             try:
@@ -240,7 +244,7 @@ def daily_panel(S, start="2003-01-01"):
     """Tabla diaria con cada indicador tal como se conocía ese día."""
     idx = pd.date_range(start, pd.Timestamp.today().normalize(), freq="D")
     cols = {}
-    for sid, (_, lag) in FRED.items():
+    for sid, (_, lag) in SERIES.items():
         k = _known(S.get(sid), lag)
         if k is not None:
             cols[sid] = k.reindex(k.index.union(idx)).ffill().reindex(idx)
@@ -316,16 +320,13 @@ def components(P):
         add("tipo_real", "Tipo real a 10 años (3 meses)", r, np.select([r < -0.3, r > 0.3], [1, -1], 0),
             "Si el tipo real cae, el dinero sin rentabilidad pesa menos y los activos de riesgo suben; si sube, lo contrario.",
             "FRED: DFII10", "p. p.")
-    if "BAMLH0A0HYM2" in P:
-        h = P["BAMLH0A0HYM2"]
-        add("credito", "Diferencial de bonos basura", h,
-            np.select([(h < 4) & (_chg(h, 91) <= 0), (h > 5.5) | (_chg(h, 91) > 1)], [1, -1], 0),
-            "Lo que pagan de más las empresas con peor nota. Si se dispara, el mercado teme impagos.",
-            "FRED: BAMLH0A0HYM2 (ICE BofA)", "p. p.")
-    if "GDPNOW" in P:
-        g = P["GDPNOW"]
-        add("crecimiento", "PIB en tiempo real (GDPNow)", g, np.select([g > 2, g < 0.5], [1, -1], 0),
-            "Estimación de la Fed de Atlanta del crecimiento del trimestre en curso (anualizado).", "FRED: GDPNOW", "% anual")
+    if "GZSPREAD" in P:
+        h = P["GZSPREAD"]
+        med, alto = h.rolling(3650, min_periods=1000).median(), h.rolling(3650, min_periods=1000).quantile(.8)
+        add("credito", "Diferencial de crédito de empresas", h,
+            np.select([(h > alto) | (_chg(h, 91) > .5), (h < med) & (_chg(h, 91) <= .25)], [-1, 1], 0),
+            "Lo que pagan de más las empresas por endeudarse frente al Tesoro. Bajo y estable: los inversores no temen impagos. Si se dispara, sí.",
+            "Reserva Federal (Gilchrist-Zakrajsek)", "p. p.")
     return C
 
 
@@ -333,7 +334,7 @@ HIST_KEYS = ["liquidez", "fed", "inflacion", "empleo", "curva", "condiciones", "
 
 
 def score_series(C, keys=HIST_KEYS):
-    """Puntuación macro diaria con los componentes que tienen historial largo (el crédito y el GDPNow, no)."""
+    """Puntuación macro diaria con los componentes que tienen historial largo (el crédito no entra)."""
     cols = [pd.Series(C[k]["score"], index=C[k]["value"].index).where(C[k]["value"].notna()) for k in keys if k in C]
     if not cols:
         return None
@@ -464,7 +465,7 @@ def build():
 
     def raw(sid):
         v, d = _last(S.get(sid))
-        return {"valor": v, "fecha": d, "nombre": FRED.get(sid, (YAHOO.get(sid, sid),))[0]}
+        return {"valor": v, "fecha": d, "nombre": SERIES.get(sid, (YAHOO.get(sid, sid),))[0]}
 
     def yoy(sid, months=12):
         s = S.get(sid)
@@ -508,7 +509,7 @@ def build():
             s = (s / s.shift(12) - 1).dropna()
             step = 1
             n = 36
-        return {"nombre": FRED.get(sid, (YAHOO.get(sid, sid),))[0], "ultimo": _last(s)[0], "fecha": _last(s)[1],
+        return {"nombre": SERIES.get(sid, (YAHOO.get(sid, sid),))[0], "ultimo": _last(s)[0], "fecha": _last(s)[1],
                 "hist": _hist(s, n, step)}
 
     payems = S.get("PAYEMS")
@@ -531,9 +532,9 @@ def build():
                       "pce_sub": yoy("PCEPILFE"), "pce_sub_3m": ann3("PCEPILFE"), "esperada_5a": raw("T5YIE"),
                       "hist_ipc_sub": series_block("CPILFESL", "yoy"), "hist_pce_sub": series_block("PCEPILFE", "yoy")},
         "empleo": {"paro": raw("UNRATE"), "sahm": raw("SAHMREALTIME"), "peticiones": raw("ICSA"), "nominas": nfp,
-                   "gdpnow": raw("GDPNOW"), "recesion": raw("RECPROUSM156N"), "consumidor": raw("UMCSENT"),
+                   "pib": raw("PIBTRIM"), "recesion": raw("EBPREC"), "consumidor": raw("CONFIANZA"),
                    "hist_paro": series_block("UNRATE", n=60, step=1)},
-        "mercados": {k: raw(k) for k in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M", "DFII10", "BAMLH0A0HYM2", "BAMLC0A0CM",
+        "mercados": {k: raw(k) for k in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M", "DFII10", "GZSPREAD",
                                          "NFCI", "DTWEXBGS")},
         "materias": {},
         "historia": study(P, C, score),
