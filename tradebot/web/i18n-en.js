@@ -1489,6 +1489,8 @@ window.EN = {
 "PIB en tiempo real (GDPNow)": "Real-time GDP (GDPNow)",
 "Tipo real a 10 años (3 meses)": "10-year real rate (3 months)",
 "Estimación de la Fed de Atlanta del crecimiento del trimestre en curso (anualizado).": "Atlanta Fed estimate of current-quarter growth (annualized).",
+"Mide la tensión en crédito, bolsa, financiación y volatilidad. Por debajo de {n} hay menos tensión de lo normal; por encima de {n}, mucha más.": "Measures strain in credit, stocks, funding and volatility. Below {n} there is less strain than normal; above {n}, much more.",
+"Lo que pagan de más las empresas por endeudarse frente al Tesoro. Bajo y estable: los inversores no temen impagos. Si se dispara, sí.": "The extra yield companies pay to borrow compared with the Treasury. Low and steady means investors don't fear defaults; a spike means they do.",
 "Lo que pagan de más las empresas con peor nota. Si se dispara, el mercado teme impagos.": "The extra yield lower-rated companies pay. If it spikes, the market fears defaults.",
 "Diferencial grado de inversión": "Investment-grade spread",
 "Bono a 2 años": "2-year bond",
