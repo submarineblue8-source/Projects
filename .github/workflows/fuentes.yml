@@ -20,12 +20,24 @@ jobs:
       - run: pip install -r requirements.txt openpyxl
       - run: |
           python - <<'PY'
-          import json, base64, zlib
-          from bot import macro
-          macro.update(); r = macro.build(); d = json.load(open(r[0]))
-          for k in ("liquidez", "inflacion", "empleo", "mercados", "materias"):
-              print("RES", k, {a: ({x: y for x, y in b.items() if x != "hist"} if isinstance(b, dict) else b) for a, b in d[k].items() if a not in ("hist", "nominas")})
-          print("RES", d["puntuacion"], d["puntuacion_max"], d["regimen"], [(c["key"], c["valor"], c["puntos"]) for c in d["componentes"]])
-          b = base64.b64encode(zlib.compress(open(r[0], "rb").read())).decode()
-          for i in range(0, len(b), 4000): print("B64", b[i:i+4000])
+          import requests, re, datetime as dt
+          from bot import sources
+          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36", "Accept": "*/*"}
+          for u in ("https://www.chicagofed.org/research/data/nfci/current-data", "https://www.chicagofed.org/publications/nfci/index"):
+              try:
+                  r = requests.get(u, headers=UA, timeout=30); print("RES", r.status_code, r.url, len(r.text)); print("RES", sorted(set(re.findall(r'href="([^"]*(?:csv|xls|nfci)[^"]*)"', r.text)))[:40]); print("RES", re.findall(r"[^<>]{0,120}(?:NFCI|index)[^<>]{0,60}(?:was|ticked|decreased|increased|unchanged)[^<>]{0,160}", r.text)[:3])
+              except Exception as e: print("RES", u, e)
+          for u in ("https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv", "https://www.chicagofed.org/-/media/publications/nfci/nfci-indexes-csv.csv", "https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv?sc_lang=en"):
+              try:
+                  r = requests.get(u, headers=UA, timeout=30); print("RES", r.status_code, u, r.headers.get("last-modified"), r.text[:80].replace(chr(10), " / "), "...", r.text[-90:].replace(chr(10), " / "))
+              except Exception as e: print("RES", u, e)
+          cal = sources._yf().Calendars(start=dt.date.today() - dt.timedelta(days=16), end=dt.date.today())
+          n = 0
+          for off in range(0, 2500, 100):
+              e = cal.get_economic_events_calendar(limit=100, offset=off)
+              if e is None or not len(e): break
+              n += len(e)
+              for k, r in e.iterrows():
+                  if r["Region"] == "US" and re.search("job|claim|jbls|unemp", str(k), re.I): print("RES", k, r.to_dict())
+          print("RES eventos", n)
           PY
