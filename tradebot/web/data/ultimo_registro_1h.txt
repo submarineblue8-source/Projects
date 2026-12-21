@@ -302,10 +302,10 @@ $FI: possibly delisted; no price data found  (period=1y)
 acciones: descargando velas de 1h…
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo (respaldo)': 19}
   acciones: 40 revisados, 39 válidos · fuentes {'Yahoo (respaldo)': 39}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1797823657. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1797831487. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1797823657. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1797831487. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 60 revisados, 58 válidos · fuentes {'Yahoo (respaldo)': 58}
   acciones: 80 revisados, 78 válidos · fuentes {'Yahoo (respaldo)': 78}
@@ -350,37 +350,33 @@ $ADI-USD: No data found, symbol may be delisted
 1 Failed download:
 ['ADI-USD']: No data found, symbol may be delisted
   cripto: 100 revisados, 98 válidos · fuentes {'Binance': 66, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 5, 'Yahoo (respaldo)': 2}
-$UB-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['UB-USD']: No data found, symbol may be delisted
-cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 6, 'Yahoo (respaldo)': 2}
+cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 199 activos.
   Sentimiento · miedo y codicia cripto: 3242 días, último 2026-12-21 = 14
   Sentimiento · miedo y codicia acciones (CNN): 265 días, último 2026-12-18 = 40
   Sentimiento · VIX: 9341 días, último 2026-12-18 = 17
-Foto del día guardada: 2026-12-21T03.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 254 guardada (198 activos, 28 oportunidades) · 6567 predicciones al día
+Foto del día guardada: 2026-12-21T05.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 255 guardada (198 activos, 31 oportunidades) · 6734 predicciones al día
 ¿Rentable? Sin evidencia · 122 operaciones en 30 fotos · media -1.18 % tras costes
 
 Reglas con ventaja validada: 9
-Señales activas hoy: 28
-   clase   activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto      XDC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto     币安人生 Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto      MNT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto PIEVERSE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto     RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto        M Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-acciones     ORCL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      BAC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     META Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      JNJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     PANW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones      SAP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones       TM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones       RY Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+Señales activas hoy: 31
+   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto   RAIN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   PUMP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    MNT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   NEXO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    XDC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   币安人生 Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    FLR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto      M Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   PEPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+acciones    WMT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   META Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   PANW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   ORCL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    BAC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    JNJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
