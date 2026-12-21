@@ -1,4 +1,4 @@
-name: Radar · prueba de fuentes de acciones (manual)
+name: Radar · prueba de fuentes (manual)
 on:
   workflow_dispatch: {}
 permissions:
@@ -6,53 +6,50 @@ permissions:
 jobs:
   probar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tradebot
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests yfinance pandas
-      - name: Probar fuentes
-        run: |
-          python - <<'EOF'
-          import time, requests, json, concurrent.futures as cf
-          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
-                "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
-          def t(name, f):
+          cache: pip
+          cache-dependency-path: tradebot/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: |
+          python - <<'PY'
+          import time, requests, datetime as dt
+          from bot import macro, sources
+          UA = sources.UA
+          def t(n, f):
               t0 = time.time()
-              try:
-                  r = f(); print(f"OK   {name}: {r} · {time.time()-t0:.1f}s", flush=True)
-              except Exception as e:
-                  print(f"FAIL {name}: {type(e).__name__}: {str(e)[:150]} · {time.time()-t0:.1f}s", flush=True)
-          t("nasdaq screener", lambda: len(requests.get("https://api.nasdaq.com/api/screener/stocks", params={"tableonly": "true", "limit": 10000, "download": "true"}, headers=UA, timeout=40).json()["data"]["rows"]))
-          t("nasdaq historical NVDA", lambda: len(requests.get("https://api.nasdaq.com/api/quote/NVDA/historical", params={"assetclass": "stocks", "fromdate": "2024-12-01", "todate": "2026-12-18", "limit": 9999}, headers=UA, timeout=40).json()["data"]["tradesTable"]["rows"]))
-          t("nasdaqtrader nasdaqtraded.txt", lambda: len(requests.get("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt", headers=UA, timeout=30).text.splitlines()))
-          SEC = {"User-Agent": "Quantignus research submarineblue8@gmail.com"}
-          t("sec company_tickers_exchange", lambda: len(requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=SEC, timeout=30).json()["data"]))
-          t("sec frames shares", lambda: len(requests.get("https://data.sec.gov/api/xbrl/frames/dei/EntityCommonStockSharesOutstanding/shares/CY2025Q3I.json", headers=SEC, timeout=60).json()["data"]))
-          syms = requests.get("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt", headers=UA, timeout=30).text.splitlines()
-          rows = [l.split("|") for l in syms[1:] if l.count("|") > 8]
-          stocks = [r[1] for r in rows if r[0] == "Y" and r[5] == "N" and r[7] == "N" and r[8] != "Y" and "$" not in r[1] and "." not in r[1]]
-          print("acciones comunes aprox.:", len(stocks), "· ETFs:", sum(1 for r in rows if r[5] == "Y"))
-          import random; random.seed(1); sample = random.sample(stocks, 200)
-          def ychart(s):
-              for host in ("query1", "query2"):
-                  try:
-                      r = requests.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{s}", params={"interval": "1d", "range": "2y"}, headers=UA, timeout=10)
-                      if r.status_code == 200:
-                          return len(r.json()["chart"]["result"][0]["timestamp"] or [])
-                      last = r.status_code
-                  except Exception as e:
-                      last = type(e).__name__
-              return f"err {last}"
-          for th in (8, 16):
-              t0 = time.time()
-              with cf.ThreadPoolExecutor(th) as ex: res = list(ex.map(ychart, sample[:100] if th == 8 else sample[100:]))
-              ok = sum(1 for r in res if isinstance(r, int))
-              print(f"yahoo chart 2y x100 threads={th}: ok {ok} · {time.time()-t0:.1f}s · errores {[r for r in res if not isinstance(r, int)][:5]}", flush=True)
-          import yfinance as yf
-          t0 = time.time()
-          df = yf.download(sample[:200], period="2y", interval="1d", group_by="ticker", threads=True, progress=False, auto_adjust=True)
-          ok = sum(1 for s in sample[:200] if s in df.columns.get_level_values(0) and df[s]["Close"].notna().sum() > 60)
-          print(f"yfinance batch 200: ok {ok} · {time.time()-t0:.1f}s", flush=True)
-          EOF
+              try: print("OK  ", n, str(f())[:700], f"{time.time()-t0:.1f}s", flush=True)
+              except Exception as e: print("FAIL", n, type(e).__name__, str(e)[:200], f"{time.time()-t0:.1f}s", flush=True)
+          for u in ("thisweek", "nextweek"):
+              def ff(u=u):
+                  r = requests.get(f"https://nfs.faireconomy.media/ff_calendar_{u}.json", headers=UA, timeout=20)
+                  j = r.json(); us = [x for x in j if x["country"] == "USD"]
+                  return r.status_code, len(j), len(us), us[:3]
+              t("ff " + u, ff)
+          for s in ("WRESBAL", "M2SL", "PCEPILFE", "ICSA", "GDPNOW", "RECPROUSM156N", "UMCSENT", "BAMLH0A0HYM2", "CPILFESL"):
+              t("fredgraph " + s, lambda s=s: (lambda r: (r.status_code, r.text[-60:]))(requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": s, "cosd": "2025-06-01"}, headers=UA, timeout=20)))
+          t("fred con agente simple", lambda: (lambda r: (r.status_code, r.text[-60:]))(requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA", headers={"User-Agent": "Quantignus research"}, timeout=20)))
+          yf = sources._yf()
+          t("yf calendar", lambda: [(s, yf.Ticker(s).calendar) for s in ("NVDA", "NKE")])
+          def cal():
+              c = yf.Calendars(start=dt.date.today(), end=dt.date.today() + dt.timedelta(days=9))
+              e = c.get_earnings_calendar(limit=100)
+              return e.shape, list(e.columns), e.head(4).to_dict("index")
+          t("yf earnings cal", cal)
+          def eco():
+              c = yf.Calendars(start=dt.date.today(), end=dt.date.today() + dt.timedelta(days=9))
+              e = c.get_economic_events_calendar(limit=100)
+              return e.shape, list(e.columns), e.head(4).to_dict("index")
+          t("yf economic cal", eco)
+          def opt():
+              k = yf.Ticker("NVDA"); ex = k.options[:3]; o = k.option_chain(ex[0]); return ex, len(o.calls), o.calls.iloc[len(o.calls)//2].to_dict()
+          t("yf options", opt)
+          t("yf news", lambda: [x.get("content", x).get("title") for x in yf.Ticker("NVDA").news[:3]])
+          PY
