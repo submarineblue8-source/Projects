@@ -177,8 +177,23 @@ def top_stocks(n=config.N_STOCKS):
             cap = 0
         if cap:
             rows.append({"symbol": t, "ticker": t, "name": names.get(t, t), "market_cap": cap})
+    # La lista de candidatas es fija y se queda vieja (salidas a bolsa, empresas que crecen): se completa con las
+    # mayores de la pasada de todo el mercado, que mide la capitalización de cada acción cotizada en EE. UU.
+    have = {x["symbol"] for x in rows}
+    try:
+        import requests
+        r = requests.get("https://raw.githubusercontent.com/submarineblue8-source/Projects/mercado/ampliado.json", timeout=60)
+        r.raise_for_status()
+        big = sorted((a for a in r.json()["assets"] if a["clase"] == "acciones" and (a.get("cap") or 0) > 0 and not a.get("bad")),
+                     key=lambda a: -a["cap"])[:n]
+        new = [{"symbol": a["symbol"], "ticker": a["symbol"], "name": a.get("name") or a["symbol"], "market_cap": a["cap"]}
+               for a in big if a["symbol"] not in have]
+        rows += new
+        print(f"Del mercado completo entran como candidatas {len(new)}: {', '.join(x['symbol'] for x in new[:12])}…")
+    except Exception as e:
+        print(f"No se pudo leer el mercado completo ({type(e).__name__}); solo la lista fija.")
     rows.sort(key=lambda x: x["market_cap"], reverse=True)
-    return rows[:n]
+    return rows[:n + 15]  # margen por si alguna no se puede descargar
 
 
 # Lista de respaldo si CoinGecko no responde (ordenada aprox. por capitalización)

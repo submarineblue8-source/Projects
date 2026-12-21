@@ -92,9 +92,11 @@ def download(universe, interval=config.INTERVAL, years=config.YEARS):
     from . import coingecko, sources
     period = PERIOD.get(interval) or f"{years}y"
     limits = {"acciones": config.N_STOCKS, "cripto": config.N_CRYPTO}
-    min_rows = 250 if interval == "1d" else 300
+    base_rows = 250 if interval == "1d" else 300
     ok = 0
     for cls, items in universe.items():
+        # Una gran empresa recién salida a bolsa también entra en el top 100, aunque tenga pocos meses de historial
+        min_rows = 60 if cls == "acciones" and interval == "1d" else base_rows
         kept, src_count = [], Counter()
         print(f"{cls}: descargando velas de {interval}…", flush=True)
         pre = {}

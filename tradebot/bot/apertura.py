@@ -31,7 +31,7 @@ INDICES = [("SPY", "S&P 500"), ("QQQ", "Nasdaq 100"), ("DIA", "Dow Jones"), ("IW
 FUTUROS = {"SPY": ("ES=F", "S&P 500"), "QQQ": ("NQ=F", "Nasdaq 100"), "DIA": ("YM=F", "Dow Jones"), "IWM": ("RTY=F", "Russell 2000")}
 CRIPTO = [("BTC", "Bitcoin", "BTC-USD"), ("ETH", "Ethereum", "ETH-USD")]
 HIGH = ["cpi", "consumer price", "nonfarm", "non-farm", "unemployment rate", "ppi", "producer price", "retail sales", "gdp",
-        "pce", "ism manufacturing", "ism services", "ism non", "fomc", "fed chair", "fed interest", "interest rate decision", "powell", "jobless claims", "jolts", "adp", "michigan",
+        "pce", "ism manufacturing", "ism services", "ism non", "fomc", "fed chair", "fed interest", "interest rate decision", "powell", "jobless claims", "jolts", "adp", "michigan", "unemployment claims",
         "consumer confidence", "core inflation", "employment change", "average hourly"]
 
 
@@ -277,7 +277,11 @@ def agenda_alternativa():
             if f < hoy:
                 continue
             low, imp = x["title"].lower(), x.get("impact")
-            out.append({"fecha": f.isoformat(), "ts": None if imp == "Holiday" else t.astimezone(dt.timezone.utc).isoformat(timespec="minutes"),
+            if imp == "Holiday":
+                out.append({"fecha": f.isoformat(), "ts": None, "evento": "US holiday: check market hours", "real": None,
+                            "previsto": None, "anterior": None, "alto": True, "festivo": True})
+                continue
+            out.append({"fecha": f.isoformat(), "ts": t.astimezone(dt.timezone.utc).isoformat(timespec="minutes"),
                         "evento": x["title"], "real": None, "previsto": x.get("forecast") or None, "anterior": x.get("previous") or None,
                         "alto": imp == "High" or (imp == "Medium" and any(k in low for k in HIGH))})
         # Forex Factory cubre hasta el viernes aunque ese día no haya datos de EE. UU.
@@ -460,8 +464,11 @@ def implied_all(universe):
                                 params={"currency": cur, "resolution": "3600", "start_timestamp": now - 3 * 3600e3, "end_timestamp": now}, timeout=20)
             dv = r.json()["result"]["data"][-1][4]
             data[cur] = {"dvol": _r(dv, 4), "mov_dia": _r(dv / 100 / math.sqrt(365), 4), "fuente": "Deribit DVOL"}
-        except Exception:
-            pass
+        except Exception:  # Deribit no responde desde EE. UU.: opciones de los fondos cotizados de BTC y ETH
+            v = implied_yahoo({"BTC": "IBIT", "ETH": "ETHA"}[cur])
+            if v:
+                data[cur] = {"vence": v["vence"], "dias": v["dias"], "mov": v["mov"], "mov_dia": v["mov_dia"],
+                             "fuente": {"BTC": "IBIT options", "ETH": "ETHA options"}[cur]}
     IV_CACHE.parent.mkdir(parents=True, exist_ok=True)
     IV_CACHE.write_text(json.dumps({"t": time.time(), "data": data}))
     return data

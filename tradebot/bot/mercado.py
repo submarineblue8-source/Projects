@@ -28,8 +28,17 @@ NASDAQTRADED = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt"
 SEC_UA = {"User-Agent": os.environ.get("SEC_USER_AGENT") or "Quantignus market research bot",
           "Accept-Encoding": "gzip, deflate"}
 EXCH = {"Q": "Nasdaq", "N": "NYSE", "A": "NYSE American", "P": "NYSE Arca", "Z": "Cboe BZX", "V": "IEX"}
-BAD_WORDS = (" warrant", " right", " unit", "preferred", "depositary shares representing", " notes", "debenture",
-             "% ", " subordinated", " perpetual", "contingent value", " cvr", "when issued", "when-issued", " test ")
+# Con límites de palabra: buscar « unit» a secas descartaba UnitedHealth, UPS, United Airlines o Unity
+BAD_RE = re.compile(r"\b(warrants?|rights?|units?|notes?|debentures?|preferred|perpetual|subordinated|cvrs?|test)\b|"
+                    r"depositary shares representing|contingent value|when[- ]issued|% ", re.I)
+GOOD_RE = re.compile(r"\bcommon units?\b|limited partner|^preferred (bank|apartment)", re.I)  # sociedades cotizadas (MLP) y bancos
+NAMES = {"BNS": "Bank of Nova Scotia"}
+
+
+def bad_name(name):
+    return bool(BAD_RE.search(name)) and not GOOD_RE.search(name)
+
+
 # Campos de «ind» que necesita la lista (flechas por plazo y filtros); la ficha completa va aparte
 IND_LIST = ["close", "rsi14", "sma50", "sma200", "ema20", "ema50", "macd", "macd_sig", "st_dir", "pdi", "mdi",
             "aroon_up", "aroon_dn", "mom_3m", "mom_12m", "ichi_a", "ichi_b", "hi_52", "near_hi", "vol_z", "atr_pct", "adx",
@@ -70,17 +79,16 @@ def us_listed():
             continue
         if not sym or any(c in sym for c in "$^~=") or sym in seen:
             continue
-        low = " " + name.lower() + " "
-        if any(w in low for w in BAD_WORDS) or universe.junk_name("acciones", name, sym):
+        if bad_name(name) or universe.junk_name("acciones", name, sym):
             continue
         seen.add(sym)
         tick = sym.replace(".", "-")
         clean = name
         for s in (" Common Stock", " Class A", " Class B", " Class C", " Ordinary Shares", " American Depositary Shares",
-                  " Common Shares", " Shares of Beneficial Interest", ", Inc.", " Inc.", " Corporation", " Corp."):
+                  " Common Shares", " Common Units", " Subordinate Voting Shares", " Subordinate voting shares", ", no par value", " Shares of Beneficial Interest", ", Inc.", " Inc.", " Corporation", " Corp."):
             clean = clean.replace(s, "")
         clean = re.split(r"\s+-(?:[\s,]|$)|\s*\(| Sponsored| American Depositary| ADS| ADR", clean)[0].strip().rstrip(",") or sym
-        out.append({"symbol": tick, "ticker": tick, "name": clean, "exchange": EXCH.get(f[col["Listing Exchange"]], "")})
+        out.append({"symbol": tick, "ticker": tick, "name": NAMES.get(tick, clean), "exchange": EXCH.get(f[col["Listing Exchange"]], "")})
     return out
 
 
@@ -194,7 +202,7 @@ def build_universe(core, force=False):
     p = MDIR / "universo.json"
     if p.exists() and not force:
         u = json.loads(p.read_text())
-        if time.time() - u.get("t", 0) < 20 * 3600 and u.get("v") == 2:
+        if time.time() - u.get("t", 0) < 20 * 3600 and u.get("v") == 3:
             return u
     MDIR.mkdir(parents=True, exist_ok=True)
     listed = us_listed()
@@ -210,7 +218,7 @@ def build_universe(core, force=False):
         print(f"CoinGecko no respondió ({e}); se mantiene la lista anterior de cripto", flush=True)
     # Empresas extranjeras (ADR): la SEC da sus acciones ordinarias, no los ADR que cotizan aquí (un ADR puede
     # equivaler a 5, 10 o 1000 acciones), así que su capitalización sale de Yahoo.
-    u = {"v": 2, "t": time.time(), "acciones": listed, "cripto": crypto,
+    u = {"v": 3, "t": time.time(), "acciones": listed, "cripto": crypto,
          "shares": {t: v for t, (v, loc) in shares.items() if not loc or loc.startswith("US")},
          "cik": cik_of, "yf_shares": old.get("yf_shares", {}), "yf_t": old.get("yf_t", 0)}
     p.write_text(json.dumps(u, ensure_ascii=False))
