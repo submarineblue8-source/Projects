@@ -20,21 +20,13 @@ jobs:
       - run: pip install -r requirements.txt openpyxl
       - run: |
           python - <<'PY'
-          import requests, io, datetime as dt
-          import pandas as pd
-          from bot import sources, official
-          for u in ("https://www.financialresearch.gov/financial-stress-index/data/fsi.csv", "https://www.federalreserve.gov/econres/notes/feds-notes/fci_g_public_monthly_3yr.csv"):
-              try:
-                  r = requests.get(u, headers=official.UA, timeout=30); print("RES", r.status_code, u, r.headers.get("last-modified"), repr(r.text[:220]), "...", repr(r.text[-150:]))
-                  if "fsi" in u:
-                      d = pd.read_csv(io.StringIO(r.text)); s = official._ser(d.iloc[:, 0], d.iloc[:, 1]); s = s[s.index >= "2003"]
-                      n = official.chicago_nfci()["NFCI"]; n = n[n.index >= "2003"]
-                      print("RES NFCI <-0.4", (n < -.4).mean(), ">0", (n > 0).mean()); print("RES FSI", {q: round(s.quantile(q), 2) for q in (.1, .25, .35, .45, .5, .55, .65, .75, .9)}, {x: round(float((s < x).mean()), 3) for x in (-2, -1.5, -1, -.5, 0)}, s.tail(3).to_dict(), "corr", s.reindex(n.index, method="ffill").corr(n))
-              except Exception as e: print("RES", u, type(e).__name__, e)
-          r = requests.get("https://nfs.faireconomy.media/ff_calendar_thisweek.json", headers=official.UA, timeout=20); print("RES", [x for x in r.json() if "laims" in x["title"]])
-          cal = sources._yf().Calendars(start=dt.date.today() - dt.timedelta(days=7), end=dt.date.today())
-          for off in range(0, 600, 100):
-              e = cal.get_economic_events_calendar(limit=100, offset=off)
-              if e is None or not len(e): break
-              print("RES", [(k, str(r["Event Time"])[:10], r["Actual"]) for k, r in e.iterrows() if r["Region"] == "US"])
+          import json, base64, zlib
+          from bot import macro
+          macro.update(); r = macro.build(); d = json.load(open(r[0]))
+          faltan = [(k, a) for k in ("liquidez", "inflacion", "empleo", "mercados") for a, b in d[k].items() if b is None or (isinstance(b, dict) and "valor" in b and b["valor"] is None)]
+          print("RES faltan", faltan)
+          print("RES", d["puntuacion"], d["puntuacion_max"], d["regimen"], [(c["key"], c["valor"], c["puntos"]) for c in d["componentes"]], d["empleo"]["peticiones"])
+          print("RES", [f for f in d["historia"]["SP500"]["filas"] if f["plazo"] == "6 meses"])
+          b = base64.b64encode(zlib.compress(open(r[0], "rb").read())).decode()
+          for i in range(0, len(b), 4000): print("B64", b[i:i+4000])
           PY

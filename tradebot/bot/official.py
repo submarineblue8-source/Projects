@@ -144,12 +144,12 @@ def bls():
     return out
 
 
-# ------------------------------------------------------------------ Fed de Chicago, Cboe, BCE
-def chicago_nfci():
-    r = _get("https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv")
-    df = pd.read_csv(io.StringIO(r.text))
-    dcol = df.columns[0]
-    return {"NFCI": _ser(df[dcol], df["NFCI"])}
+# ------------------------------------------------------------------ OFR, Cboe, BCE
+def ofr_estres():
+    """Índice de estrés financiero de la Oficina de Investigación Financiera del Tesoro: diario, 0 = normal.
+    Sustituye al de la Fed de Chicago (NFCI), cuyo archivo público dejó de actualizarse en abril de 2026."""
+    df = pd.read_csv(io.StringIO(_get("https://www.financialresearch.gov/financial-stress-index/data/fsi.csv").text))
+    return {"OFRFSI": _ser(df["Date"], df["OFR FSI"])}
 
 
 def cboe_vix():
@@ -246,22 +246,16 @@ def futuros_materias():
 
 
 def peticiones_paro():
-    """Peticiones semanales de paro publicadas en las últimas semanas (calendario económico de Yahoo; el
-    Departamento de Trabajo no admite descargas automáticas)."""
-    from . import sources
-    hoy, pts = dt.date.today(), []
-    cal = sources._yf().Calendars(start=hoy - dt.timedelta(days=16), end=hoy)
-    for off in range(0, 1500, 100):
-        e = cal.get_economic_events_calendar(limit=100, offset=off)
-        if e is None or not len(e):
-            break
-        for nombre, r in e.iterrows():
-            if r.get("Region") == "US" and str(nombre).lower().startswith("initial jobless") and pd.notna(r.get("Actual")):
-                v = float(r["Actual"])
-                pts.append((pd.Timestamp(r["Event Time"]).date() - dt.timedelta(days=5), v * 1000 if v < 5000 else v))
-        if len(e) < 100:
-            break
-    return {"ICSA": _ser([a for a, _ in pts], [b for _, b in pts])} if pts else {}
+    """Peticiones semanales de paro: la última cifra publicada, según el calendario económico (el Departamento de
+    Trabajo no admite descargas automáticas). El dato sale cada jueves y es de la semana acabada el sábado anterior;
+    el calendario da como «previo» la semana de antes."""
+    js = _get("https://nfs.faireconomy.media/ff_calendar_thisweek.json").json()
+    for x in js:
+        m = str(x.get("previous") or "").upper().replace(",", "")
+        if x.get("country") == "USD" and x.get("title") == "Unemployment Claims" and m.endswith("K"):
+            f = dt.datetime.fromisoformat(x["date"]).date() - dt.timedelta(days=12)
+            return {"ICSA": _ser([f - dt.timedelta(days=(f.weekday() - 5) % 7)], [float(m[:-1]) * 1000])}
+    return {}
 
 
 def spy():
@@ -279,7 +273,7 @@ def fetch_all(missing):
             (nyfed, {"DFF", "DFEDTARU", "RRPONTSYD", "WALCL"}), (treasury, {"DGS3MO", "DGS6MO", "DGS1", "DGS2", "DGS10",
                                                                              "T10Y2Y", "T10Y3M", "DFII10", "T5YIE"}),
             (tga, {"WTREGEN"}), (bls, {"CPIAUCSL", "CPILFESL", "UNRATE", "PAYEMS", "SAHMREALTIME"}),
-            (chicago_nfci, {"NFCI"}), (cboe_vix, {"VIXCLS"}), (ecb_dollar, {"DTWEXBGS"}), (spy, {"SP500"})]
+            (ofr_estres, {"OFRFSI"}), (cboe_vix, {"VIXCLS"}), (ecb_dollar, {"DTWEXBGS"}), (spy, {"SP500"})]
     got = {}
     for fn, sids in jobs:
         if not (sids & set(missing) - set(got)):

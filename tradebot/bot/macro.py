@@ -55,7 +55,6 @@ FRED = {
     "ICSA": ("Peticiones semanales de paro", 6),
     "SAHMREALTIME": ("Regla de Sahm (p. p.)", 40),
     # Crédito y condiciones financieras
-    "NFCI": ("Índice de condiciones financieras de la Fed de Chicago", 7),
     "DTWEXBGS": ("Índice amplio del dólar", 1),
     # Mercados (antes en Yahoo)
     "SP500": ("S&P 500", 1),
@@ -66,6 +65,7 @@ FRED = {
 # Series que se piden siempre a su fuente original. Sustituyen a otras de FRED cuya licencia no permite uso comercial
 # (GDPNow de la Fed de Atlanta, confianza de la U. de Michigan y diferenciales de crédito de ICE BofA).
 OFICIAL = {
+    "OFRFSI": ("Estrés financiero, Tesoro de EE. UU. (0 = normal)", 3),
     "GZSPREAD": ("Diferencial de crédito de empresas (p. p.)", 35),
     "EBPREC": ("Probabilidad de recesión a 12 meses, modelo de la Fed (%)", 35),
     "PIBTRIM": ("Crecimiento del PIB del último trimestre, tasa anual (%)", 120),
@@ -218,13 +218,22 @@ def update():
     print(f"  Macro: {ok} de {len(SERIES)} series descargadas (FRED: {len(saved)}; el resto de fuentes oficiales)")
 
 
+# Días que puede tener el último dato de cada serie antes de considerarla caducada (el resto, 45)
+CADUCA = {**{k: 110 for k in ("M2SL", "CPIAUCSL", "CPILFESL", "PCEPILFE", "UNRATE", "PAYEMS", "SAHMREALTIME", "PCOPPUSDM",
+                              "GZSPREAD", "EBPREC", "CONFIANZA")}, "PIBTRIM": 240, "FEDTARMD": 500}
+
+
 def load():
-    out = {}
+    out, hoy = {}, pd.Timestamp.today().normalize()
     for name in list(SERIES) + list(YAHOO):
         p = DIR / f"{name.replace('^', '_').replace('=', '_')}.csv"
         if p.exists():
             try:
                 out[name] = pd.read_csv(p, index_col=0, parse_dates=True).iloc[:, 0].astype(float).dropna().sort_index()
+                # una fuente que deja de actualizarse no puede seguir contando como si fuera de hoy
+                if out[name].empty or (hoy - out[name].index[-1]).days > CADUCA.get(name, 45):
+                    print(f"  Macro · {name}: dato caducado ({out[name].index[-1].date() if len(out[name]) else 'vacío'}), no se usa", flush=True)
+                    del out[name]
             except Exception:
                 pass
     return out
@@ -306,10 +315,11 @@ def components(P):
             np.select([c < 0, (c >= 0) & was_inv, c > 0.5], [-1, -1, 1], 0),
             "Invertida (negativa) o recién desinvertida tras estar invertida: históricamente precede a recesiones.",
             "FRED: T10Y3M", "p. p.")
-    if "NFCI" in P:
-        n = P["NFCI"]
-        add("condiciones", "Condiciones financieras (Fed de Chicago)", n, np.select([n < -0.4, n > 0], [1, -1], 0),
-            "Negativo = crédito fácil y barato; positivo = condiciones más duras que la media.", "FRED: NFCI")
+    if "OFRFSI" in P:
+        n = P["OFRFSI"]
+        add("condiciones", "Estrés financiero", n, np.select([n < 0, n > 3], [1, -1], 0),
+            "Mide la tensión en crédito, bolsa, financiación y volatilidad. Por debajo de 0 hay menos tensión de lo normal; por encima de 3, mucha más.",
+            "Office of Financial Research (Tesoro de EE. UU.)")
     if "DTWEXBGS" in P:
         d = _pct(P["DTWEXBGS"], 91)
         add("dolar", "Dólar (3 meses)", d, np.select([d < -0.02, d > 0.03], [1, -1], 0),
@@ -535,7 +545,7 @@ def build():
                    "pib": raw("PIBTRIM"), "recesion": raw("EBPREC"), "consumidor": raw("CONFIANZA"),
                    "hist_paro": series_block("UNRATE", n=60, step=1)},
         "mercados": {k: raw(k) for k in ("DGS2", "DGS10", "T10Y2Y", "T10Y3M", "DFII10", "GZSPREAD",
-                                         "NFCI", "DTWEXBGS")},
+                                         "OFRFSI", "DTWEXBGS")},
         "materias": {},
         "historia": study(P, C, score),
     }
