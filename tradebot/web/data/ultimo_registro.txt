@@ -299,7 +299,7 @@ $FI: possibly delisted; no price data found  (period=1y)
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 Del mercado completo entran como candidatas 69: SPCX, SKHY, TMO, DELL, WELL, TTE, SAN, MRVL, BUD, HDB, FTNT, NET…
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 93 de 180 con historial propio
+  CoinGecko: 8 monedas añadidas a la caché en esta pasada; 93 de 180 con historial propio
 acciones: descargando velas de 1d…
   Yahoo en bloque: 115 de 115 acciones
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo': 19}
@@ -323,10 +323,6 @@ $BTW-USD: No data found, symbol may be delisted
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
   cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 2, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 2}
-$LIT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['LIT-USD']: No data found, symbol may be delisted
 $PEARL-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -336,6 +332,10 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -350,8 +350,17 @@ $ADI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['ADI-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 98 válidos · fuentes {'Binance': 64, 'OKX': 5, 'Kraken': 8, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 5, 'CoinGecko': 2, 'Yahoo (respaldo)': 2, 'MEXC': 1}
-cripto: 100 activos · fuentes: {'Binance': 65, 'OKX': 5, 'Kraken': 8, 'Coinbase': 8, 'Gate': 4, 'KuCoin': 5, 'CoinGecko': 2, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+$GRASS-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRASS-USD']: No data found, symbol may be delisted
+  Sin datos válidos para GRASS
+  cripto: 100 revisados, 97 válidos · fuentes {'Binance': 64, 'OKX': 5, 'Kraken': 8, 'Coinbase': 6, 'Gate': 4, 'KuCoin': 5, 'CoinGecko': 2, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+$UB-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['UB-USD']: No data found, symbol may be delisted
+cripto: 100 activos · fuentes: {'Binance': 65, 'OKX': 5, 'Kraken': 8, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 6, 'CoinGecko': 2, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3242 días, último 2026-12-21 = 14
   Sentimiento · miedo y codicia acciones (CNN): 266 días, último 2026-12-21 = 40
@@ -366,22 +375,22 @@ Descargados 200 activos.
   Macro · bea_pib: PIBTRIM
   Macro · ocde_confianza: CONFIANZA
   Macro · futuros_materias: DCOILWTICO, PCOPPUSDM
-  Macro · peticiones_paro: sin datos
+  Macro · peticiones_paro: ICSA
   Macro · nyfed: DFF, DFEDTARU, RRPONTSYD, WALCL
   Macro · treasury: DGS3MO, DGS6MO, DGS1, DGS2, DGS10, T10Y2Y, T10Y3M, DFII10, T5YIE
   Macro · tga: WTREGEN
   Macro · bls: CPIAUCSL, CPILFESL, UNRATE, PAYEMS, SAHMREALTIME
-  Macro · chicago_nfci: NFCI
+  Macro · ofr_estres: OFRFSI
   Macro · cboe_vix: VIXCLS
   Macro · spy: SP500
 $ZQH28.CBT: No data found, symbol may be delisted
 
 1 Failed download:
 ['ZQH28.CBT']: No data found, symbol may be delisted
-  Macro: 32 de 34 series descargadas (FRED: 0; el resto de fuentes oficiales)
+  Macro: 33 de 34 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
 Foto del día guardada: 2026-12-21.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 267 guardada (200 activos, 51 oportunidades) · 6755 predicciones al día
+Base de datos: pasada 268 guardada (200 activos, 51 oportunidades) · 6754 predicciones al día
 ¿Rentable? Sin evidencia · 135 operaciones en 32 fotos · media -0.90 % tras costes
 
 Reglas con ventaja validada: 5
