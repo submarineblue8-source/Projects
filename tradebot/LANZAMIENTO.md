@@ -44,3 +44,10 @@ Nada de esto es opcional. Revisar punto por punto antes de abrir al público o d
 - [ ] Revisión por un abogado de mercados de valores (información, no asesoramiento).
 - [ ] Gestoría: alta y IVA de servicios digitales.
 - [ ] Quitar el teléfono de prueba del artefacto del planificador si alguna vez se comparte.
+
+## Añadido el 21/12/2026 (portada nueva)
+- [ ] **Titular en `web/legal.html`**: nombre o empresa, NIF, dirección y correo de contacto (hoy pone «Pre-launch version»). Que lo revise el abogado.
+- [ ] Al tener dominio, cambiar `radar-probabilidades.netlify.app` en `web/index.html` (canonical, og), `robots.txt` y `sitemap.xml`.
+- [ ] Lista de espera: tabla `lista_espera` en Supabase. Avisar una vez al abrir los pagos y borrar los correos después.
+- [ ] Fuentes de Google: servirlas desde la propia web (privacidad en la UE).
+- [ ] No anunciar rentabilidad ni «señales que funcionan»: los textos dicen lo que los datos respaldan (3 de 76 reglas validadas el 21/12).

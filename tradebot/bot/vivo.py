@@ -194,6 +194,11 @@ def run(interval):
             apertura.build(uni)
         except Exception as e:
             print(f"Antes de la apertura: no se pudo generar ({type(e).__name__}: {e})")
+        try:
+            from . import portada
+            portada.build(prep)
+        except Exception as e:
+            print(f"Portada: no se pudo generar ({type(e).__name__}: {e})")
     print(f"Indicadores y señales de {interval} recalculados en {time.time() - t0:.0f} s → {p.name} "
           f"({len(opps)} señales activas) · {dt.datetime.utcnow():%H:%M} UTC", flush=True)
     return True

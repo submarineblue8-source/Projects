@@ -94,7 +94,7 @@
     return u + (u.includes('?') ? '&' : '?') + q;
   }
   function buy(pl, per) {
-    if (!CFG || !CFG[pl] || !CFG[pl][per === 'anual' ? 'anual' : 'mensual']) return toast(T('Los pagos se activan muy pronto.', 'Payments open very soon.'));
+    if (!CFG || !CFG[pl] || !CFG[pl][per === 'anual' ? 'anual' : 'mensual']) return waitlist(pl, per);
     if (!ses) { put(PEND, {pl, per}); return open('entrar', T('Crea tu cuenta (solo tu email) y te llevamos al pago.', 'Create your account (just your email) and we take you to checkout.')); }
     location.href = link(pl, per);
   }
@@ -185,16 +185,49 @@
     });
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
   }
-  function upsell(f) {
-    const need = NEED[f] || 'pro';
-    const what = {top100: 'the top 100 stocks and cryptocurrencies', top1000: 'the full market: every US-listed stock and ~600 cryptocurrencies', activo: 'this asset',
-      corto: 'short-term signals (1-hour, 4-hour and 12-hour candles)', filtros: 'quick filters', pre: 'the pre-market view', rank: 'the ranking',
-      rt: 'second-by-second prices', datos: 'data downloads', estudios: 'special studies', alerts: 'more Telegram alerts', wl: 'a longer watchlist'}[f] || '';
+  // ---------- lista de espera (mientras los pagos no estén activos) ----------
+  // Se guarda en Supabase (tabla lista_espera): la web solo puede añadir filas, nunca leerlas.
+  function waitlist(pl, per) {
+    close();
+    const me = user(), o = document.createElement('div'); o.className = 'rx-ov';
+    o.innerHTML = `<div class="rx-box" role="dialog" aria-modal="true" aria-labelledby="rx-h"><button class="rx-x" aria-label="Close" data-rx="close">×</button>
+      <h2 id="rx-h">${PN(pl)} opens soon</h2><p>Leave your email and we'll write to you once, when it launches.</p>
+      <form><input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@email.com" aria-label="Email" value="${esc(me && me.email)}"><div class="rx-err" hidden></div>
+      <button class="rx-b" type="submit">Tell me when ${PN(pl)} opens</button></form>
+      <p class="rx-m">We use your email only for this and delete it on request. <a href="/legal.html#privacy">Privacy</a></p></div>`;
+    o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-rx=close]')) close(); });
+    document.body.appendChild(o);
+    const f = o.querySelector('form'), i = f.querySelector('input'), er = f.querySelector('.rx-err'), b = f.querySelector('button');
+    setTimeout(() => i.focus(), 30);
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); b.disabled = true; er.hidden = true;
+      let r = null;
+      try { r = await fetch(SB + '/rest/v1/lista_espera', {method: 'POST', headers: {apikey: KEY, 'content-type': 'application/json', prefer: 'return=minimal'}, body: JSON.stringify({email: i.value.trim().toLowerCase(), plan: pl, periodo: per === 'mensual' ? 'mensual' : 'anual'})}); } catch (x) {}
+      if (r && (r.ok || r.status === 409)) {
+        o.querySelector('.rx-box').innerHTML = `<button class="rx-x" aria-label="Close" data-rx="close">×</button><h2 id="rx-h">You're on the list</h2><p>We'll email <b>${esc(i.value.trim())}</b> when ${PN(pl)} opens. The free plan is ready now.</p><a class="rx-b" href="/app">Open the app, free</a>`;
+      } else { er.hidden = false; er.textContent = r && r.status === 400 ? 'That email doesn\'t look right. Check it and try again.' : 'We couldn\'t save it. Try again in a moment.'; b.disabled = false; }
+    });
+  }
+  // Aviso de plan: qué se abre, con cifras reales de este momento (portada.json) cuando las hay
+  let NOW = null;
+  const nowData = () => NOW ||= fetch('https://raw.githubusercontent.com/submarineblue8-source/Projects/vivo/portada.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  const GIVES = {pro: ['Top 100 stocks and top 100 cryptocurrencies', 'One-tap filters: oversold, at support, divergences', '1-hour to 12-hour signals, pre-market and ranking', '25 Telegram alerts'],
+    elite: ['Every US-listed stock and ~600 cryptocurrencies', 'Filters over the whole market', 'Data downloads and special studies', '100 Telegram alerts']};
+  async function upsell(f) {
+    let need = NEED[f] || 'pro'; if ((f === 'alerts' || f === 'wl') && plan() === 'pro') need = 'elite';
+    const t = {top100: 'The top 100 is on Pro', top1000: 'The full market is on Elite', activo: 'This asset is on Pro', corto: 'Short-term signals are on Pro', filtros: 'Filters are on Pro', pre: 'Pre-market is on Pro', rank: 'The ranking is on Pro',
+      rt: 'Second-by-second prices are on Pro', datos: 'Data downloads are on Elite', estudios: 'Special studies are on Elite', alerts: `More alerts come with ${PN(need)}`, wl: `A longer watchlist comes with ${PN(need)}`}[f] || `Available on ${PN(need)}`;
     close();
     const o = document.createElement('div'); o.className = 'rx-ov'; o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-rx=close]')) close(); });
-    o.innerHTML = `<div class="rx-box" role="dialog" aria-modal="true" aria-labelledby="rx-h"><button class="rx-x" aria-label="${T('Cerrar', 'Close')}" data-rx="close">×</button><h2 id="rx-h">${T('Disponible en', 'Available on')} ${PN(need)}</h2><p>${T('Para ver', 'To see')} ${what} ${T('necesitas el plan', 'you need the')} ${PN(need)}${en() ? ' plan' : ''}.</p><a class="rx-b" href="/#pricing">${T('Ver planes', 'See plans')}</a>${ses ? '' : `<button class="rx-b g" data-rx2="in">${T('Ya tengo cuenta', 'I already have an account')}</button>`}</div>`;
+    const open_ = !!(CFG && CFG[need] && (CFG[need].anual || CFG[need].mensual));
+    o.innerHTML = `<div class="rx-box" role="dialog" aria-modal="true" aria-labelledby="rx-h"><button class="rx-x" aria-label="Close" data-rx="close">×</button><h2 id="rx-h">${t}</h2><p id="rx-now">With ${PN(need)} you get:</p>
+      <ul style="list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px">${GIVES[need].map(x => `<li style="display:flex;gap:10px"><b style="color:#2EE6D6">✓</b><span>${x}</span></li>`).join('')}</ul>
+      <button class="rx-b" data-rx2="go">${open_ ? `Get ${PN(need)}` : `Join the ${PN(need)} waitlist`}</button><a class="rx-b g" href="/#pricing">Compare plans</a>${ses ? '' : `<p class="rx-m">Already have an account? <a href="#" data-rx2="in">Sign in</a></p>`}</div>`;
     document.body.appendChild(o);
-    const b = o.querySelector('[data-rx2]'); if (b) b.onclick = () => open('entrar');
+    o.querySelector('[data-rx2=go]').onclick = () => { if (open_) location.href = '/#pricing'; else waitlist(need, 'anual'); };
+    const b = o.querySelector('[data-rx2=in]'); if (b) b.onclick = e => { e.preventDefault(); open('entrar'); };
+    const j = await nowData(), el = o.querySelector('#rx-now');
+    if (j && el && need === 'elite') el.innerHTML = `Right now <b>${j.hoy.sobreventa.acciones.n.toLocaleString('en-US')}</b> US stocks are oversold and <b>${j.hoy.maximos.acciones.n.toLocaleString('en-US')}</b> are near their 1-year high. With Elite you get:`;
   }
   function paint() {
     document.querySelectorAll('[data-cuenta]').forEach(b => {
@@ -222,7 +255,7 @@
   fetch(SB + '/auth/v1/settings', {headers: {apikey: KEY}}).then(r => r.ok ? r.json() : null).then(j => { PROV = (j && j.external) || null; }).catch(() => {});
   const ready = fetch('/planes.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { CFG = j; paint(); window.dispatchEvent(new CustomEvent('radar-cuenta')); return j; });
 
-  window.RadarCuenta = {user, plan, can, cobro, limits, isAdmin, LIMITS, buy, link, portal, open, upsell, signOut, fresh, ready, toast, paint, get session() { return ses; }};
+  window.RadarCuenta = {user, plan, can, cobro, limits, isAdmin, LIMITS, buy, waitlist, nowData, link, portal, open, upsell, signOut, fresh, ready, toast, paint, get session() { return ses; }};
 
   function boot() {
     paint();

@@ -62,7 +62,7 @@ jobs:
         run: |
           publicar() {
             rm -rf /tmp/vivo && mkdir -p /tmp/vivo
-            cp web/data/latest.json web/data/latest_1h.json web/data/apertura.json web/data/ampliado.json /tmp/vivo/ 2>/dev/null || true
+            cp web/data/latest.json web/data/latest_1h.json web/data/apertura.json web/data/portada.json /tmp/vivo/ 2>/dev/null || true
             cp web/data/bot.json data/alertas.enc /tmp/vivo/ 2>/dev/null || true
             ( cd /tmp/vivo
               git init -q -b vivo
