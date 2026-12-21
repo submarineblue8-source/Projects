@@ -20,24 +20,21 @@ jobs:
       - run: pip install -r requirements.txt openpyxl
       - run: |
           python - <<'PY'
-          import requests, re, datetime as dt
-          from bot import sources
-          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36", "Accept": "*/*"}
-          for u in ("https://www.chicagofed.org/research/data/nfci/current-data", "https://www.chicagofed.org/publications/nfci/index"):
+          import requests, io, datetime as dt
+          import pandas as pd
+          from bot import sources, official
+          for u in ("https://www.financialresearch.gov/financial-stress-index/data/fsi.csv", "https://www.federalreserve.gov/econres/notes/feds-notes/fci_g_public_monthly_3yr.csv"):
               try:
-                  r = requests.get(u, headers=UA, timeout=30); print("RES", r.status_code, r.url, len(r.text)); print("RES", sorted(set(re.findall(r'href="([^"]*(?:csv|xls|nfci)[^"]*)"', r.text)))[:40]); print("RES", re.findall(r"[^<>]{0,120}(?:NFCI|index)[^<>]{0,60}(?:was|ticked|decreased|increased|unchanged)[^<>]{0,160}", r.text)[:3])
-              except Exception as e: print("RES", u, e)
-          for u in ("https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv", "https://www.chicagofed.org/-/media/publications/nfci/nfci-indexes-csv.csv", "https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv?sc_lang=en"):
-              try:
-                  r = requests.get(u, headers=UA, timeout=30); print("RES", r.status_code, u, r.headers.get("last-modified"), r.text[:80].replace(chr(10), " / "), "...", r.text[-90:].replace(chr(10), " / "))
-              except Exception as e: print("RES", u, e)
-          cal = sources._yf().Calendars(start=dt.date.today() - dt.timedelta(days=16), end=dt.date.today())
-          n = 0
-          for off in range(0, 2500, 100):
+                  r = requests.get(u, headers=official.UA, timeout=30); print("RES", r.status_code, u, r.headers.get("last-modified"), repr(r.text[:220]), "...", repr(r.text[-150:]))
+                  if "fsi" in u:
+                      d = pd.read_csv(io.StringIO(r.text)); s = official._ser(d.iloc[:, 0], d.iloc[:, 1]); s = s[s.index >= "2003"]
+                      n = official.chicago_nfci()["NFCI"]; n = n[n.index >= "2003"]
+                      print("RES NFCI <-0.4", (n < -.4).mean(), ">0", (n > 0).mean()); print("RES FSI", {q: round(s.quantile(q), 2) for q in (.1, .25, .35, .45, .5, .55, .65, .75, .9)}, {x: round(float((s < x).mean()), 3) for x in (-2, -1.5, -1, -.5, 0)}, s.tail(3).to_dict(), "corr", s.reindex(n.index, method="ffill").corr(n))
+              except Exception as e: print("RES", u, type(e).__name__, e)
+          r = requests.get("https://nfs.faireconomy.media/ff_calendar_thisweek.json", headers=official.UA, timeout=20); print("RES", [x for x in r.json() if "laims" in x["title"]])
+          cal = sources._yf().Calendars(start=dt.date.today() - dt.timedelta(days=7), end=dt.date.today())
+          for off in range(0, 600, 100):
               e = cal.get_economic_events_calendar(limit=100, offset=off)
               if e is None or not len(e): break
-              n += len(e)
-              for k, r in e.iterrows():
-                  if r["Region"] == "US" and re.search("job|claim|jbls|unemp", str(k), re.I): print("RES", k, r.to_dict())
-          print("RES eventos", n)
+              print("RES", [(k, str(r["Event Time"])[:10], r["Actual"]) for k, r in e.iterrows() if r["Region"] == "US"])
           PY
