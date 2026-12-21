@@ -1,0 +1,7 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Resultado</title>
+<script>
+// Solo funciona dentro del marco aislado (sandbox) de la app: ahí el código no puede leer la clave ni las conversaciones.
+if (self.origin === 'null') addEventListener('message', (e) => { document.open(); document.write(e.data); document.close(); }, { once: true });
+</script>
