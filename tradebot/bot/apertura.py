@@ -9,8 +9,8 @@ Se genera en cada actualización en vivo (cada 15 minutos) y se guarda en web/da
 - Movimiento implícito: lo que descuentan las opciones (straddle en el dinero del primer
   vencimiento) para cada acción del top 100, SPY y QQQ; para BTC y ETH, el índice DVOL de Deribit.
 
-Fuentes: Nasdaq (historial, cotización, opciones, calendarios), Yahoo solo para los futuros y los
-días recientes que aún no publica Nasdaq, Deribit, y las velas de cripto del propio bot.
+Fuentes: Nasdaq (historial, cotización, opciones, calendarios) y, si no responde desde GitHub, Yahoo
+(opciones, fechas de resultados) y Forex Factory (calendario económico); futuros de Yahoo, Deribit, y las velas de cripto del propio bot.
 """
 import datetime as dt
 import json
@@ -238,6 +238,117 @@ def agenda(days=6):
     return out
 
 
+FF_CACHE = config.DATA_DIR / "agenda_ff.json"
+EARN_CACHE = config.DATA_DIR / "resultados_yahoo.json"
+
+
+def _cache(path, horas):
+    try:
+        c = json.loads(path.read_text())
+        return c["data"], time.time() - c["t"] < horas * 3600
+    except Exception:
+        return None, False
+
+
+def _guardar(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"t": time.time(), "data": data}))
+
+
+def agenda_alternativa():
+    """Calendario económico cuando Nasdaq no responde (bloquea a los servidores de GitHub).
+
+    Esta semana: Forex Factory (nombre claro, hora e impacto). Días siguientes: calendario de Yahoo."""
+    guardado, fresco = _cache(FF_CACHE, 1)
+    if guardado and fresco:
+        return guardado
+    from zoneinfo import ZoneInfo
+    tz, out = ZoneInfo(NY), []
+    hoy = dt.datetime.now(tz).date()
+    ultimo = hoy - dt.timedelta(days=1)
+    try:
+        r = sources.S().get("https://nfs.faireconomy.media/ff_calendar_thisweek.json", timeout=20)
+        for x in r.json():
+            if x.get("country") != "USD":
+                continue
+            t = dt.datetime.fromisoformat(x["date"])
+            f = t.astimezone(tz).date()
+            ultimo = max(ultimo, f)
+            if f < hoy:
+                continue
+            low, imp = x["title"].lower(), x.get("impact")
+            out.append({"fecha": f.isoformat(), "ts": None if imp == "Holiday" else t.astimezone(dt.timezone.utc).isoformat(timespec="minutes"),
+                        "evento": x["title"], "real": None, "previsto": x.get("forecast") or None, "anterior": x.get("previous") or None,
+                        "alto": imp == "High" or (imp == "Medium" and any(k in low for k in HIGH))})
+        # Forex Factory cubre hasta el viernes aunque ese día no haya datos de EE. UU.
+        ultimo = max(ultimo, hoy + dt.timedelta(days=(4 - hoy.weekday()) % 7 if hoy.weekday() < 5 else 0))
+    except Exception as e:
+        print(f"  Apertura: calendario de Forex Factory no disponible ({type(e).__name__})")
+    try:
+        out += _agenda_yahoo(ultimo + dt.timedelta(days=1), hoy + dt.timedelta(days=9), tz)
+    except Exception as e:
+        print(f"  Apertura: calendario de Yahoo no disponible ({type(e).__name__})")
+    if not out:
+        return [x for x in guardado or [] if x["fecha"] >= hoy.isoformat()]
+    out.sort(key=lambda x: (x["fecha"], x["ts"] or ""))
+    _guardar(FF_CACHE, out)
+    return out
+
+
+def _agenda_yahoo(desde, hasta, tz):
+    if desde > hasta:
+        return []
+    cal, out, vistos = sources._yf().Calendars(start=desde, end=hasta), [], set()
+    for off in range(0, 600, 100):
+        e = cal.get_economic_events_calendar(limit=100, offset=off)
+        if e is None or not len(e):
+            break
+        for nombre, r in e.iterrows():
+            if r.get("Region") != "US" or pd.isna(r.get("Event Time")):
+                continue
+            t = pd.Timestamp(r["Event Time"])
+            f = t.tz_convert(tz).date()
+            nombre = re.sub(r"\s*\*+$", "", str(nombre)).strip()
+            if f < desde or f > hasta or (nombre, f) in vistos:
+                continue
+            vistos.add((nombre, f))
+            v = lambda k: None if pd.isna(r.get(k)) else f"{r[k]:g}" if isinstance(r[k], (int, float)) else str(r[k])
+            out.append({"fecha": f.isoformat(), "ts": t.isoformat(timespec="minutes"), "evento": nombre, "real": v("Actual"),
+                        "previsto": v("Expected"), "anterior": v("Last"), "alto": any(k in nombre.lower() for k in HIGH)})
+        if len(e) < 100:
+            break
+    return out
+
+
+def proximos_resultados(universe):
+    """Próxima fecha de resultados y de dividendo de cada empresa del top 100 (Yahoo; se renueva cada 12 h)."""
+    guardado, fresco = _cache(EARN_CACHE, 12)
+    if guardado and fresco:
+        return guardado
+    hoy, yf = dt.date.today(), sources._yf()
+
+    def una(x):
+        try:
+            c = yf.Ticker(x["ticker"]).calendar or {}
+        except Exception:
+            return x["symbol"], None
+        fs = sorted(f for f in c.get("Earnings Date") or [] if f >= hoy)
+        ex = c.get("Ex-Dividend Date")
+        o = {}
+        if fs:
+            o = {"fecha": fs[0].isoformat(), "est": bool(c.get("Is Earnings Date Estimate")) or len(fs) > 1,
+                 "eps": _r(c.get("Earnings Average"), 4)}
+        if ex and ex >= hoy:
+            o["exdiv"] = ex.isoformat()
+        return x["symbol"], o or None
+    with ThreadPoolExecutor(4) as ex:
+        data = {s: o for s, o in ex.map(una, universe.get("acciones", [])) if o}
+    if not data:
+        return guardado or {}
+    _guardar(EARN_CACHE, data)
+    return data
+
+
 def resultados(universe, days=8):
     """Resultados de las empresas del top 100 en los próximos días (antes de la apertura o tras el cierre)."""
     mine = {x["ticker"].replace("-", ".").upper(): x["symbol"] for x in universe.get("acciones", [])}
@@ -296,6 +407,39 @@ def implied_move(sym, assetclass="stocks"):
     return {"vence": ed.isoformat(), "dias": int(dias), "mov": _r(mv, 4), "mov_dia": _r(mv / math.sqrt(dias), 4), "precio": _r(spot)}
 
 
+def implied_yahoo(sym):
+    """Lo mismo con las opciones de Yahoo, cuando Nasdaq no responde."""
+    today = dt.date.today()
+    try:
+        tk = sources._yf().Ticker(sym)
+        exp = next((e for e in tk.options if e > today.isoformat()), None)
+        if not exp:
+            return None
+        ch = tk.option_chain(exp)
+        spot = float((ch.underlying or {}).get("regularMarketPrice") or tk.fast_info["last_price"])
+    except Exception:
+        return None
+
+    def mid(r):
+        b, a, last = float(r.bid or 0), float(r.ask or 0), float(r.lastPrice or 0)
+        return (b + a) / 2 if b > 0 and a > 0 else last
+    c, p = ch.calls.dropna(subset=["strike"]).set_index("strike"), ch.puts.dropna(subset=["strike"]).set_index("strike")
+    ks = c.index.intersection(p.index)
+    if not len(ks) or not spot > 0:
+        return None
+    k = min(ks, key=lambda v: abs(v - spot))
+    if abs(k / spot - 1) > .06:
+        return None
+    a, b = mid(c.loc[k]), mid(p.loc[k])
+    if not (a > 0 and b > 0):
+        return None
+    ed = dt.date.fromisoformat(exp)
+    dias, mv = max(1, np.busday_count(today, ed)), (a + b) / spot
+    if not .001 < mv < .8:
+        return None
+    return {"vence": exp, "dias": int(dias), "mov": _r(mv, 4), "mov_dia": _r(mv / math.sqrt(dias), 4), "precio": _r(spot)}
+
+
 def implied_all(universe):
     """Para no pedir 100 cadenas de opciones cada 15 minutos, se recalcula como mucho cada hora."""
     try:
@@ -305,8 +449,9 @@ def implied_all(universe):
     except Exception:
         pass
     jobs = [(x["symbol"], x["ticker"], "stocks") for x in universe.get("acciones", [])] + [(s, s, "etf") for s, _ in INDICES]
+    una = (lambda j: (j[0], implied_move(j[1], j[2]))) if sources.nasdaq_ok() else (lambda j: (j[0], implied_yahoo(j[1])))
     with ThreadPoolExecutor(6) as ex:
-        res = list(ex.map(lambda j: (j[0], implied_move(j[1], j[2])), jobs))
+        res = list(ex.map(una, jobs))
     data = {s: v for s, v in res if v}
     for cur in ("BTC", "ETH"):
         try:
@@ -342,13 +487,22 @@ def build(universe):
             continue
         idx.append({"symbol": sym, "name": name, "clase": "cripto", "precio": _r(d.close.iloc[-1]), "lv": levels(d), "noche": crypto_overnight(tk)})
     try:
-        ag = agenda()
+        ag = agenda() or agenda_alternativa()
     except Exception:
         ag = []
+    try:
+        prox = proximos_resultados(universe)
+    except Exception:
+        prox = {}
     try:
         er = resultados(universe)
     except Exception:
         er = []
+    if not er:  # sin Nasdaq: las fechas de Yahoo (no dice si es antes de abrir o tras el cierre)
+        lim = (dt.date.today() + dt.timedelta(days=8)).isoformat()
+        nom = {x["symbol"]: x.get("name") for x in universe.get("acciones", [])}
+        er = sorted(({"fecha": o["fecha"], "symbol": s, "name": nom.get(s), "cuando": None, "eps": o.get("eps"), "est": o.get("est")}
+                     for s, o in prox.items() if o.get("fecha") and o["fecha"] <= lim), key=lambda x: x["fecha"])
     try:
         iv = implied_all(universe)
     except Exception:
@@ -356,7 +510,7 @@ def build(universe):
     from .macro import FOMC
     fed = [f for f in FOMC if f >= dt.date.today().isoformat()][:2]
     payload = {"generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "indices": idx,
-               "agenda": ag, "fomc": fed, "resultados": er, "implicito": iv}
+               "agenda": ag, "fomc": fed, "resultados": er, "proximos": prox, "implicito": iv}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     print(f"Antes de la apertura: {len(idx)} índices, {len(ag)} datos macro, {len(er)} resultados, "
