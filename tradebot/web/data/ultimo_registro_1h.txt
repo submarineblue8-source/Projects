@@ -299,15 +299,15 @@ $FI: possibly delisted; no price data found  (period=1y)
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 Del mercado completo entran como candidatas 62: FTNT, HDB, NET, MRVL, SMFG, STX, WDC, UBS, IBN, ACN, SNY, RIO…
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 6 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
+  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
 acciones: descargando velas de 1h…
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo (respaldo)': 19}
   acciones: 40 revisados, 39 válidos · fuentes {'Yahoo (respaldo)': 39}
   acciones: 60 revisados, 59 válidos · fuentes {'Yahoo (respaldo)': 59}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1798163187. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1798169221. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1798163187. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1798169221. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 78 válidos · fuentes {'Yahoo (respaldo)': 78}
   acciones: 100 revisados, 98 válidos · fuentes {'Yahoo (respaldo)': 98}
@@ -322,7 +322,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 29, 'OKX': 3, 'Kraken': 2, 'Coinbase': 2, 'Gate': 1, 'KuCoin': 2}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 29, 'OKX': 3, 'Kraken': 2, 'Coinbase': 2, 'Gate': 2, 'KuCoin': 1}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -335,7 +335,7 @@ $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 41, 'OKX': 5, 'Kraken': 6, 'Coinbase': 2, 'Gate': 3, 'KuCoin': 2}
+  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 41, 'OKX': 5, 'Kraken': 6, 'Coinbase': 2, 'Gate': 4, 'KuCoin': 1}
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -345,31 +345,31 @@ $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['APEPE-USD']: No data found, symbol may be delisted
-  cripto: 80 revisados, 78 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 4, 'KuCoin': 4}
+  cripto: 80 revisados, 78 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 8, 'Coinbase': 4, 'Gate': 5, 'KuCoin': 3}
 $ADI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['ADI-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 98 válidos · fuentes {'Binance': 66, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 5, 'Yahoo (respaldo)': 2}
-cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 4, 'KuCoin': 5, 'Yahoo (respaldo)': 2}
+  cripto: 100 revisados, 98 válidos · fuentes {'Binance': 66, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 5, 'KuCoin': 4, 'Yahoo (respaldo)': 2}
+cripto: 100 activos · fuentes: {'Binance': 68, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'Gate': 5, 'KuCoin': 4, 'Yahoo (respaldo)': 2}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3246 días, último 2026-12-25 = 15
   Sentimiento · miedo y codicia acciones (CNN): 269 días, último 2026-12-24 = 54
-  Sentimiento · VIX: 9344 días, último 2026-12-23 = 16
-Foto del día guardada: 2026-12-25T01.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 311 guardada (199 activos, 100 oportunidades) · 5784 predicciones al día
+  Sentimiento · VIX: 9345 días, último 2026-12-24 = 15
+Foto del día guardada: 2026-12-25T03.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 312 guardada (199 activos, 103 oportunidades) · 5957 predicciones al día
 ¿Rentable? Sin evidencia · 201 operaciones en 37 fotos · media +0.88 % tras costes
 
 Reglas con ventaja validada: 9
-Señales activas hoy: 100
+Señales activas hoy: 103
    clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto    BTW Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-acciones   AAPL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   MSFT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+  cripto   NEXO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    SKY Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   SENT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    HTX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    VVV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 acciones  GOOGL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   AMZN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   AVGO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   META Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   AAPL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    TSM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones   TSLA Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones  BRK-B Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
