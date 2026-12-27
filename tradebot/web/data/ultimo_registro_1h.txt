@@ -297,20 +297,25 @@ $FI: possibly delisted; no price data found  (period=1y)
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
-Del mercado completo entran como candidatas 64: SPCX, SKHY, TMO, DELL, WELL, TTE, SAN, BUD, FTNT, HDB, IBN, ACN…
+Del mercado completo entran como candidatas 60: NET, MRVL, SMFG, STX, WDC, UBS, IBN, ACN, SNY, RIO, BBVA, BTI…
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 6 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
+  CoinGecko: 5 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
 acciones: descargando velas de 1h…
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo (respaldo)': 19}
   acciones: 40 revisados, 39 válidos · fuentes {'Yahoo (respaldo)': 39}
   acciones: 60 revisados, 59 válidos · fuentes {'Yahoo (respaldo)': 59}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1798399137. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1798405871. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1798399137. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1798405871. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
-  acciones: 80 revisados, 78 válidos · fuentes {'Yahoo (respaldo)': 78}
-  acciones: 100 revisados, 98 válidos · fuentes {'Yahoo (respaldo)': 98}
+$AXP: possibly delisted; no price data found  (period=730d)
+
+1 Failed download:
+['AXP']: possibly delisted; no price data found  (period=730d)
+  Sin datos válidos para AXP
+  acciones: 80 revisados, 77 válidos · fuentes {'Yahoo (respaldo)': 77}
+  acciones: 100 revisados, 97 válidos · fuentes {'Yahoo (respaldo)': 97}
 acciones: 100 activos · fuentes: {'Yahoo (respaldo)': 100}
 cripto: descargando velas de 1h…
 $CC-USD: No data found, symbol may be delisted
@@ -331,7 +336,7 @@ $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 42, 'OKX': 5, 'Kraken': 6, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 2}
+  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 41, 'OKX': 5, 'Kraken': 6, 'Coinbase': 3, 'KuCoin': 2, 'Gate': 2}
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -351,33 +356,33 @@ $ADI-USD: No data found, symbol may be delisted
 1 Failed download:
 ['ADI-USD']: No data found, symbol may be delisted
   cripto: 100 revisados, 98 válidos · fuentes {'Binance': 66, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 2}
-cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Coinbase': 8, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 2}
+cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 200 activos.
   Sentimiento · miedo y codicia cripto: 3248 días, último 2026-12-27 = 16
   Sentimiento · miedo y codicia acciones (CNN): 269 días, último 2026-12-24 = 54
   Sentimiento · VIX: 9345 días, último 2026-12-24 = 15
-Foto del día guardada: 2026-12-27T19.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 347 guardada (199 activos, 105 oportunidades) · 9640 predicciones al día
+Foto del día guardada: 2026-12-27T21.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 348 guardada (199 activos, 106 oportunidades) · 9736 predicciones al día
 ¿Rentable? Sin evidencia · 208 operaciones en 41 fotos · media +0.78 % tras costes
 
-Reglas con ventaja validada: 10
-Señales activas hoy: 105
+Reglas con ventaja validada: 9
+Señales activas hoy: 106
    clase activo                                                         senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto    BTW Caída de más del 10 % en 5 velas con BTC en tendencia bajista Validada          alcista          1     0.504303     0.474748
-  cripto    ICP            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    BTW Caída de más del 10 % en 5 velas con BTC en tendencia bajista Validada          alcista          1     0.503436     0.475525
+  cripto     CC            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    KCS            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    JST            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto   GRAM            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
   cripto    XMR            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto    KCS            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto MORPHO            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-  cripto     CC            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto   BTSE            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    BTW            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 acciones   AAPL            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones  BRK-B            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones  GOOGL            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    LLY            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones    WMT            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   SKHY            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones     MU            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 acciones      V            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    JPM            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
