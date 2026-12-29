@@ -297,9 +297,9 @@ $FI: possibly delisted; no price data found  (period=1y)
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
-Del mercado completo entran como candidatas 65: SPCX, SKHY, TMO, DELL, WELL, TTE, SAN, FTNT, BUD, ACN, UBS, IBN…
+Del mercado completo entran como candidatas 62: HDB, NET, MRVL, STX, SMFG, ACN, UBS, IBN, WDC, SNY, MCK, BBVA…
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
+  CoinGecko: 7 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
 acciones: descargando velas de 1d…
   Yahoo en bloque: 115 de 115 acciones
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo': 19}
@@ -318,11 +318,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 29, 'OKX': 3, 'Kraken': 3, 'Coinbase': 2, 'KuCoin': 2}
-$LIT-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['LIT-USD']: No data found, symbol may be delisted
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 3, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 1}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -336,17 +332,16 @@ $PEARL-USD: No data found, symbol may be delisted
 1 Failed download:
 ['PEARL-USD']: No data found, symbol may be delisted
   Sin datos válidos para PEARL
-  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 41, 'OKX': 5, 'Kraken': 6, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 2}
+  cripto: 60 revisados, 58 válidos · fuentes {'Binance': 41, 'OKX': 4, 'Kraken': 6, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 3}
+$LIT-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['LIT-USD']: No data found, symbol may be delisted
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['HASH-USD']: No data found, symbol may be delisted
   Sin datos válidos para HASH
-$DRV-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['DRV-USD']: No data found, symbol may be delisted
-  Sin datos válidos para DRV
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -356,7 +351,12 @@ $BTW-USD: No data found, symbol may be delisted
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
   Sin datos válidos para BTW
-  cripto: 80 revisados, 75 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 8, 'Coinbase': 3, 'KuCoin': 4, 'Gate': 2}
+  cripto: 80 revisados, 76 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 8, 'Coinbase': 3, 'KuCoin': 4, 'Gate': 3}
+$DRV-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['DRV-USD']: No data found, symbol may be delisted
+  Sin datos válidos para DRV
 $APEPE-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -373,9 +373,9 @@ $GRASS-USD: No data found, symbol may be delisted
   cripto: 100 revisados, 94 válidos · fuentes {'Binance': 62, 'OKX': 5, 'Kraken': 9, 'Coinbase': 5, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 3, 'MEXC': 1}
 cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Coinbase': 6, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 3, 'MEXC': 1}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3249 días, último 2026-12-28 = 13
-  Sentimiento · miedo y codicia acciones (CNN): 270 días, último 2026-12-28 = 52
-  Sentimiento · VIX: 9345 días, último 2026-12-24 = 15
+  Sentimiento · miedo y codicia cripto: 3250 días, último 2026-12-29 = 12
+  Sentimiento · miedo y codicia acciones (CNN): 271 días, último 2026-12-29 = 49
+  Sentimiento · VIX: 9346 días, último 2026-12-28 = 15
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · fed_h41: WALCL, WRESBAL
@@ -400,28 +400,28 @@ $ZQH28.CBT: No data found, symbol may be delisted
 ['ZQH28.CBT']: No data found, symbol may be delisted
   Macro: 33 de 34 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-28.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 361 guardada (200 activos, 100 oportunidades) · 9587 predicciones al día
-¿Rentable? Sin evidencia · 228 operaciones en 41 fotos · media +1.19 % tras costes
+Foto del día guardada: 2026-12-29.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 366 guardada (200 activos, 120 oportunidades) · 4241 predicciones al día
+¿Rentable? Sin evidencia · 239 operaciones en 41 fotos · media +1.38 % tras costes
 
-Reglas con ventaja validada: 5
-Señales activas hoy: 100
- clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
-cripto   BTSE             Movimiento de más de 3 ATR en una vela Validada   más movimiento          1          NaN          NaN
-cripto   PUMP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   CAKE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    JUP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    LIT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    SUN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto  ETHFI Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   DASH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    SPX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    CRV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto   PEPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    BGB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    INJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
-cripto    ADI Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+Reglas con ventaja validada: 7
+Señales activas hoy: 120
+ clase activo                                               senal        nota        direccion  horizonte  prob_subida  prob_normal
+cripto    JST Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498189     0.468896
+cripto    JST Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.471467     0.468896
+cripto   币安人生 Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498189     0.468896
+cripto   币安人生 Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada          alcista          1     0.471467     0.468896
+cripto    JST                            RSI(14) por encima de 70    Validada          alcista          1     0.472247     0.468896
+cripto   币安人生                            RSI(14) por encima de 70    Validada          alcista          1     0.472247     0.468896
+cripto    JST         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.480805     0.468896
+cripto    JST            A menos del 2 % del máximo de 52 semanas Prometedora          alcista          1     0.500813     0.468896
+cripto   币安人生         Cierre sobre la banda superior de Bollinger Prometedora          alcista          1     0.480805     0.468896
+cripto    ZEC Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada          alcista          1     0.498189     0.468896
+cripto    CRV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+cripto    VVV  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+cripto   PEPE  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+cripto   NEAR  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
+cripto    TIA  Volatilidad (ATR %) en el 10 % más bajo de 6 meses    Validada menos movimiento          1          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
