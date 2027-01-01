@@ -297,17 +297,17 @@ $FI: possibly delisted; no price data found  (period=1y)
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
-Del mercado completo entran como candidatas 62: NET, HDB, STX, MRVL, SMFG, ACN, UBS, IBN, WDC, SNY, MCK, BBVA…
+Del mercado completo entran como candidatas 66: SPCX, SKHY, TMO, DELL, WELL, TTE, SAN, FTNT, BUD, IBN, UBS, WDC…
 115 acciones y 180 criptomonedas. Descargando velas…
-  CoinGecko: 4 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
+  CoinGecko: 7 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
 acciones: descargando velas de 1h…
   acciones: 20 revisados, 19 válidos · fuentes {'Yahoo (respaldo)': 19}
   acciones: 40 revisados, 39 válidos · fuentes {'Yahoo (respaldo)': 39}
   acciones: 60 revisados, 59 válidos · fuentes {'Yahoo (respaldo)': 59}
-$GEV: 1h data not available for startTime=1711546200 and endTime=1798740498. The requested range must be within the last 730 days.
+$GEV: 1h data not available for startTime=1711546200 and endTime=1798761314. The requested range must be within the last 730 days.
 
 1 Failed download:
-['GEV']: 1h data not available for startTime=1711546200 and endTime=1798740498. The requested range must be within the last 730 days.
+['GEV']: 1h data not available for startTime=1711546200 and endTime=1798761314. The requested range must be within the last 730 days.
   Sin datos válidos para GEV
   acciones: 80 revisados, 78 válidos · fuentes {'Yahoo (respaldo)': 78}
   acciones: 100 revisados, 98 válidos · fuentes {'Yahoo (respaldo)': 98}
@@ -327,11 +327,11 @@ $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['PI-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 42, 'OKX': 4, 'Kraken': 6, 'Coinbase': 3, 'KuCoin': 2, 'Gate': 2}
 $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
+  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 41, 'OKX': 5, 'Kraken': 6, 'Coinbase': 3, 'KuCoin': 2, 'Gate': 2}
 $HASH-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -350,34 +350,35 @@ $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
-  cripto: 100 revisados, 98 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'KuCoin': 5, 'Gate': 5, 'Yahoo (respaldo)': 1, 'MEXC': 1}
-cripto: 100 activos · fuentes: {'Binance': 66, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'KuCoin': 5, 'Gate': 5, 'Yahoo (respaldo)': 2, 'MEXC': 1}
+  Sin datos válidos para BTW
+  cripto: 100 revisados, 97 válidos · fuentes {'Binance': 65, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 1, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Coinbase': 7, 'KuCoin': 5, 'Gate': 4, 'Yahoo (respaldo)': 2, 'MEXC': 1}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3252 días, último 2026-12-31 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 273 días, último 2026-12-31 = 39
+  Sentimiento · miedo y codicia cripto: 3253 días, último 2027-01-01 = 19
+  Sentimiento · miedo y codicia acciones (CNN): 273 días, último 2026-12-31 = 41
   Sentimiento · VIX: 9348 días, último 2026-12-30 = 17
-Foto del día guardada: 2026-12-31T18.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
-Base de datos: pasada 373 guardada (199 activos, 42 oportunidades) · 2986 predicciones al día
+Foto del día guardada: 2027-01-01T00.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento_1h.json
+Base de datos: pasada 374 guardada (199 activos, 21 oportunidades) · 2905 predicciones al día
 ¿Rentable? Sin evidencia · 261 operaciones en 42 fotos · media +1.85 % tras costes
 
 Reglas con ventaja validada: 8
-Señales activas hoy: 42
-   clase activo                                                         senal     nota        direccion  horizonte  prob_subida  prob_normal
-  cripto  MAGMA Caída de más del 10 % en 5 velas con BTC en tendencia bajista Validada          alcista          1     0.513591     0.475092
-  cripto      M Caída de más del 10 % en 5 velas con BTC en tendencia bajista Validada          alcista          1     0.513591     0.475092
-acciones   AVGO            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   META            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    TSM            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    WMT            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones     MU            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    AMD            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones  GOOGL            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   NVDA            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    JNJ            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    XOM            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   ASML            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones   COST            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
-acciones    MRK            Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+Señales activas hoy: 21
+   clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+  cripto    OZO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    XMR Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+  cripto    BTT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+acciones     MU Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   SKHY Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     KO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   ABBV Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    JNJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    UNH Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   NFLX Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones     PM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    NVS Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    AZN Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones   GILD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
+acciones    MCD Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          4          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest_1h.json
