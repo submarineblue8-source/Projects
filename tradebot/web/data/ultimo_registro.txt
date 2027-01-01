@@ -3,7 +3,6 @@ Nasdaq no responde desde aquí: las velas diarias de acciones salen de Yahoo.
 Nasdaq no disponible (Nasdaq no responde); uso yfinance.
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
-Crumb fetch rate-limited (HTTP 429), continuing without crumb
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
@@ -180,8 +179,6 @@ Crumb fetch rate-limited (HTTP 429), continuing without crumb
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
-HTTP Error 401: {"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
-HTTP Error 401: {"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
 $MMC: No data found, symbol may be delisted
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
@@ -300,7 +297,7 @@ $FI: possibly delisted; no price data found  (period=1y)
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yfinance/scrapers/quote.py:52: DeprecationWarning: 'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.
   warnings.warn("'Ticker.fast_info' is deprecated, use 'Ticker.info' instead.", DeprecationWarning)
-Del mercado completo entran como candidatas 62: NET, HDB, STX, MRVL, SMFG, ACN, UBS, IBN, WDC, SNY, MCK, BBVA…
+Del mercado completo entran como candidatas 63: NET, HDB, ACN, STX, SMFG, MRVL, IBN, UBS, WDC, SNY, RIO, MCK…
 115 acciones y 180 criptomonedas. Descargando velas…
   CoinGecko: 4 monedas añadidas a la caché en esta pasada; 102 de 180 con historial propio
 acciones: descargando velas de 1d…
@@ -321,7 +318,7 @@ $RAIN-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['RAIN-USD']: No data found, symbol may be delisted
-  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 27, 'OKX': 3, 'Kraken': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 1}
+  cripto: 40 revisados, 39 válidos · fuentes {'Binance': 28, 'OKX': 3, 'Kraken': 3, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2}
 $PI-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -330,7 +327,7 @@ $LIT-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['LIT-USD']: No data found, symbol may be delisted
-  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 40, 'OKX': 5, 'Kraken': 6, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 3}
+  cripto: 60 revisados, 59 válidos · fuentes {'Binance': 41, 'OKX': 5, 'Kraken': 6, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 2, 'Gate': 2}
 $PEARL-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -351,14 +348,19 @@ $DRV-USD: No data found, symbol may be delisted
 ['DRV-USD']: No data found, symbol may be delisted
   Sin datos válidos para DRV
   cripto: 80 revisados, 76 válidos · fuentes {'Binance': 53, 'OKX': 5, 'Kraken': 8, 'Yahoo (respaldo)': 1, 'Coinbase': 2, 'KuCoin': 4, 'Gate': 3}
-$APEPE-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['APEPE-USD']: No data found, symbol may be delisted
 $ADI-USD: No data found, symbol may be delisted
 
 1 Failed download:
 ['ADI-USD']: No data found, symbol may be delisted
+$APEPE-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['APEPE-USD']: No data found, symbol may be delisted
+$GRASS-USD: No data found, symbol may be delisted
+
+1 Failed download:
+['GRASS-USD']: No data found, symbol may be delisted
+  Sin datos válidos para GRASS
 $BTW-USD: No data found, symbol may be delisted
 
 1 Failed download:
@@ -368,17 +370,12 @@ $BTW-USD: No data found, symbol may be delisted
 1 Failed download:
 ['BTW-USD']: No data found, symbol may be delisted
   Sin datos válidos para BTW
-$GRASS-USD: No data found, symbol may be delisted
-
-1 Failed download:
-['GRASS-USD']: No data found, symbol may be delisted
-  Sin datos válidos para GRASS
-  cripto: 100 revisados, 94 válidos · fuentes {'Binance': 63, 'OKX': 5, 'Kraken': 9, 'Yahoo (respaldo)': 3, 'Coinbase': 5, 'KuCoin': 5, 'Gate': 4}
-cripto: 100 activos · fuentes: {'Binance': 67, 'OKX': 5, 'Kraken': 9, 'Yahoo (respaldo)': 4, 'Coinbase': 5, 'KuCoin': 5, 'Gate': 4, 'MEXC': 1}
+  cripto: 100 revisados, 94 válidos · fuentes {'Binance': 62, 'OKX': 5, 'Kraken': 9, 'Yahoo (respaldo)': 3, 'Coinbase': 5, 'KuCoin': 5, 'Gate': 4, 'MEXC': 1}
+cripto: 100 activos · fuentes: {'Binance': 66, 'OKX': 5, 'Kraken': 9, 'Yahoo (respaldo)': 4, 'Coinbase': 6, 'KuCoin': 5, 'Gate': 4, 'MEXC': 1}
 Descargados 200 activos.
-  Sentimiento · miedo y codicia cripto: 3252 días, último 2026-12-31 = 19
-  Sentimiento · miedo y codicia acciones (CNN): 272 días, último 2026-12-30 = 44
-  Sentimiento · VIX: 9348 días, último 2026-12-30 = 17
+  Sentimiento · miedo y codicia cripto: 3253 días, último 2027-01-01 = 19
+  Sentimiento · miedo y codicia acciones (CNN): 273 días, último 2026-12-31 = 41
+  Sentimiento · VIX: 9349 días, último 2026-12-31 = 18
   Macro · FRED WALCL: no disponible (ReadTimeout)
   Macro · FRED no responde desde GitHub: se usan las fuentes oficiales alternativas
   Macro · fed_h41: WALCL, WRESBAL
@@ -397,30 +394,34 @@ Descargados 200 activos.
   Macro · ofr_estres: OFRFSI
   Macro · cboe_vix: VIXCLS
   Macro · spy: SP500
+$ZQJ28.CBT: No data found, symbol may be delisted
+
+1 Failed download:
+['ZQJ28.CBT']: No data found, symbol may be delisted
   Macro: 33 de 34 series descargadas (FRED: 0; el resto de fuentes oficiales)
 Macro: /home/runner/work/Projects/Projects/tradebot/web/data/macro.json
-Foto del día guardada: 2026-12-31.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
-Base de datos: pasada 371 guardada (200 activos, 160 oportunidades) · 2959 predicciones al día
-¿Rentable? Sin evidencia · 261 operaciones en 42 fotos · media +1.85 % tras costes
+Foto del día guardada: 2027-01-01.json · seguimiento: /home/runner/work/Projects/Projects/tradebot/web/data/seguimiento.json
+Base de datos: pasada 375 guardada (200 activos, 131 oportunidades) · 2397 predicciones al día
+¿Rentable? Sin evidencia · 312 operaciones en 43 fotos · media +1.90 % tras costes
 
 Reglas con ventaja validada: 7
-Señales activas hoy: 160
- clase activo                                               senal        nota direccion  horizonte  prob_subida  prob_normal
-cripto   STRK Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto   STRK Rotura del máximo de 55 velas (Tortugas, sistema 2)    Validada   alcista          1     0.472650     0.469489
-cripto     CC Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto   STRK                            RSI(14) por encima de 70    Validada   alcista          1     0.472804     0.469489
-cripto  PENGU Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto   DASH Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto    ZEC Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto   PUMP Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto     CC                            RSI(14) por encima de 70    Validada   alcista          1     0.472804     0.469489
-cripto   STRK         Cierre sobre la banda superior de Bollinger Prometedora   alcista          1     0.480461     0.469489
-cripto    ETH Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto    SPX Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto    UNI Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto    BTC Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
-cripto    WBT Rotura del máximo de 20 velas (Tortugas, sistema 1)    Validada   alcista          1     0.498614     0.469489
+Señales activas hoy: 131
+ clase activo                                              senal     nota        direccion  horizonte  prob_subida  prob_normal
+cripto    BGB Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    DOT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   PUMP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   AAVE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   PEPE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    CRO Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    ICP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    JUP Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto     GT Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    POL Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto RENDER Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   CAKE Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto   ATOM Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    XDC Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
+cripto    INJ Volatilidad (ATR %) en el 10 % más bajo de 6 meses Validada menos movimiento          1          NaN          NaN
 
 Informe: /home/runner/work/Projects/Projects/tradebot/resultados/informe.html
 Datos para la web: /home/runner/work/Projects/Projects/tradebot/web/data/latest.json
