@@ -176,7 +176,7 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-11-29,cripto,SEI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.0382,resuelta,2026-12-13,0.02988,,,,-0.20910534674430914,0.20510534674430914,True,v1
 1d,2026-11-29,cripto,SHFL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.32214,sin datos,,,,,,,,,v1
 1d,2026-11-29,cripto,SHIB,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.486204,0.457802,1,1,49444.006,2026-11-29,4e-06,resuelta,2026-11-30,3.71e-06,,,,0.03055555555555567,0.02655555555555567,True,v1
-1d,2026-11-29,cripto,SOL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,71.339996,resuelta,2026-12-13,57.47,,,,-0.1949852920577112,0.1909852920577112,True,v1
+1d,2026-11-29,cripto,SOL,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,71.339996,resuelta,2026-12-13,57.42781190271879,,,,-0.19483217975232114,0.19083217975232114,True,v1
 1d,2026-11-29,cripto,SUI,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.6549,resuelta,2026-12-13,0.5776,,,,-0.1200487507617306,0.1160487507617306,True,v1
 1d,2026-11-29,cripto,SUN,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,0.014345,resuelta,2026-12-13,0.01319,,,,-0.07891061452513959,0.07491061452513958,True,v1
 1d,2026-11-29,cripto,TAO,S,2 semanas,14,Media,ADX > 25 con -DI sobre +DI,0.586082,0.567688,1,0,1.271,2026-11-29,184.130005,resuelta,2026-12-13,148.4,,,,-0.19956850053937436,0.19556850053937436,True,v1
@@ -376,7 +376,7 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-12-04,cripto,LEO,L,1 día,1,Baja,MACD cruza bajo su señal,0.49984,0.473043,1,0,2.766,2026-12-04,8.99,resuelta,2026-12-05,8.865835072781906,,,,0.026867004958311735,0.022867004958311735,True,v2
 1d,2026-12-04,cripto,LINK,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,7.07,resuelta,2026-12-05,7.277,,,,-0.03768844221105527,-0.04168844221105528,False,v2
 1d,2026-12-04,cripto,LTC,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,31.63,resuelta,2026-12-05,32.28,,,,-0.04128304128304128,-0.04528304128304128,False,v2
-1d,2026-12-04,cripto,LUNC,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,18.0,2026-12-04,3.4e-05,sin datos,,,,,,,,,v2
+1d,2026-12-04,cripto,LUNC,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,18.0,2026-12-04,3.4e-05,resuelta,2026-12-05,3.563e-05,,,,-0.0030777839955231645,-0.007077783995523165,False,v2
 1d,2026-12-04,cripto,M,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.499219,0.473043,1,0,12.55,2026-12-04,0.529729,resuelta,2026-12-05,0.4883,,,,-0.09757900572907041,-0.10157900572907042,False,v2
 1d,2026-12-04,cripto,MNT,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.217274,resuelta,2026-12-05,0.2641,,,,-0.004147812971342368,-0.008147812971342368,False,v2
 1d,2026-12-04,cripto,MON,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.499219,0.473043,1,0,12.55,2026-12-04,0.006873,resuelta,2026-12-05,0.007517,,,,-0.018412118046487236,-0.022412118046487236,False,v2
@@ -399,13 +399,13 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-12-04,cripto,SEI,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.026513,resuelta,2026-12-05,0.0296,,,,0.03135888501742157,0.027358885017421567,True,v2
 1d,2026-12-04,cripto,SHIB,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,3e-06,resuelta,2026-12-05,3e-06,,,,0.016949152542372836,0.012949152542372836,True,v2
 1d,2026-12-04,cripto,SKY,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,18.0,2026-12-04,0.037478,resuelta,2026-12-05,0.04329,,,,0.07955112219451377,0.07555112219451376,True,v2
-1d,2026-12-04,cripto,SOL,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,53.49,resuelta,2026-12-05,56.63,,,,-0.017010935601458055,-0.021010935601458055,False,v2
+1d,2026-12-04,cripto,SOL,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,53.49,resuelta,2026-12-05,56.5745236876818,,,,-0.016763847581394042,-0.020763847581394042,False,v2
 1d,2026-12-04,cripto,STX,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.181774,resuelta,2026-12-05,0.1886,,,,-0.014629049111807735,-0.018629049111807735,False,v2
 1d,2026-12-04,cripto,SUI,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.50987,resuelta,2026-12-05,0.5616,,,,0.010799136069114423,0.006799136069114423,True,v2
 1d,2026-12-04,cripto,SUN,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.499219,0.473043,1,0,12.55,2026-12-04,0.012863,resuelta,2026-12-05,0.01255,,,,-0.026377036462373882,-0.030377036462373882,False,v2
 1d,2026-12-04,cripto,TAO,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,133.96,resuelta,2026-12-05,144.2,,,,0.005578800557879848,0.0015788005578798482,True,v2
 1d,2026-12-04,cripto,TIA,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.224588,resuelta,2026-12-05,0.236,,,,0.012875536480686511,0.008875536480686511,True,v2
-1d,2026-12-04,cripto,TRX,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.499219,0.473043,1,0,12.55,2026-12-04,0.26385,resuelta,2026-12-05,0.25490846652557425,,,,-0.04145205986557243,-0.045452059865572436,False,v2
+1d,2026-12-04,cripto,TRX,L,1 día,1,Media,Caída de más del 10 % en 5 velas,0.499219,0.473043,1,0,12.55,2026-12-04,0.26385,resuelta,2026-12-05,0.2551,,,,-0.04133784291619691,-0.04533784291619691,False,v2
 1d,2026-12-04,cripto,UNI,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,3.46,resuelta,2026-12-05,3.753,,,,0.007787325456498406,0.003787325456498406,True,v2
 1d,2026-12-04,cripto,VET,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.003509,resuelta,2026-12-05,0.003818,,,,0.01840490797546024,0.014404907975460238,True,v2
 1d,2026-12-04,cripto,VIRTUAL,L,1 día,1,Alta,Caída de más del 10 % en 5 velas,0.499219,0.473043,2,0,15.316,2026-12-04,0.25054,resuelta,2026-12-05,0.2591,,,,-0.028132033008252066,-0.03213203300825207,False,v2
@@ -1565,22 +1565,22 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2026-12-31,acciones,TSM,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.569675,0.575151,1,0,2.806,2026-12-30,341.380005,pendiente,,,339.0899963378906,1.0,20.0,-0.006708092191011539,-0.008708092191011539,,v3
 1d,2026-12-31,acciones,WFC,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.569675,0.575151,1,0,2.806,2026-12-30,78.480003,pendiente,,,78.05999755859375,1.0,20.0,-0.0053517556112940845,-0.0073517556112940845,,v3
 1d,2026-12-31,acciones,XOM,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.569675,0.575151,1,0,2.806,2026-12-30,161.809998,pendiente,,,163.72999572753906,1.0,20.0,0.01186575735686568,0.00986575735686568,,v3
-1d,2026-12-31,cripto,ALGO,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.480461,0.469489,1,0,3.513,2026-12-31,0.121459,resuelta,2027-01-01,0.111011,,,,-0.010597147950089036,-0.014597147950089037,False,v3
-1d,2026-12-31,cripto,BTC,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,50903.0,resuelta,2027-01-01,49240.0,,,,-0.0018354348657307895,-0.00583543486573079,False,v3
-1d,2026-12-31,cripto,CC,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,3,0,17.572,2026-12-31,0.103101,resuelta,2027-01-01,0.104993,,,,-0.025587006960556824,-0.029587006960556824,False,v3
-1d,2026-12-31,cripto,DASH,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,12.147,2026-12-31,35.72,resuelta,2027-01-01,33.58,,,,0.002687369363989056,-0.001312630636010944,True,v3
-1d,2026-12-31,cripto,ETH,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,1644.9,resuelta,2027-01-01,1592.52,,,,-0.003286023364413748,-0.007286023364413748,False,v3
-1d,2026-12-31,cripto,JST,L,1 día,1,Alta,RSI(14) por encima de 70,0.472804,0.469489,2,0,8.939,2026-12-31,0.18709,resuelta,2027-01-01,0.175203,,,,0.0009884019882306916,-0.0030115980117693085,True,v3
-1d,2026-12-31,cripto,MAGMA,L,1 día,1,Alta,RSI(14) por encima de 70,0.472804,0.469489,2,0,8.939,2027-01-01,4.42,resuelta,2027-01-02,2.38,,,,0.02943402755249891,0.02543402755249891,True,v3
-1d,2026-12-31,cripto,NEAR,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.480461,0.469489,1,0,3.513,2026-12-31,2.64,resuelta,2027-01-01,2.49,,,,-0.004796163069544224,-0.008796163069544224,False,v3
-1d,2026-12-31,cripto,PENGU,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,12.147,2026-12-31,0.003848,resuelta,2027-01-01,0.00358256,,,,0.012880972575628924,0.008880972575628924,True,v3
-1d,2026-12-31,cripto,PUMP,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,14.059,2026-12-31,0.00372,resuelta,2027-01-01,0.00366995,,,,-0.002459907583582499,-0.006459907583582499,False,v3
-1d,2026-12-31,cripto,SPX,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,0.282149,resuelta,2027-01-01,0.268622,,,,-0.003997033741193756,-0.007997033741193756,False,v3
-1d,2026-12-31,cripto,STRK,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,4,0,25.695,2026-12-31,0.079795,resuelta,2027-01-01,0.076658,,,,-0.008048654244306341,-0.012048654244306341,False,v3
-1d,2026-12-31,cripto,UNI,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,5.01,resuelta,2027-01-01,4.83,,,,0.0064596790998123765,0.0024596790998123765,True,v3
-1d,2026-12-31,cripto,WBT,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,51.91,resuelta,2027-01-01,50.11,,,,-0.002389010551463233,-0.006389010551463233,False,v3
-1d,2026-12-31,cripto,ZEC,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,12.147,2026-12-31,998.03,resuelta,2027-01-01,997.55,,,,-0.013270843316651182,-0.017270843316651182,False,v3
-1d,2026-12-31,cripto,币安人生,L,1 día,1,Alta,RSI(14) por encima de 70,0.472804,0.469489,2,0,8.939,2026-12-31,0.611858,resuelta,2027-01-01,0.585627,,,,0.006924002751031555,0.002924002751031555,True,v3
+1d,2026-12-31,cripto,ALGO,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.480461,0.469489,1,0,3.513,2026-12-31,0.121459,resuelta,2027-01-01,0.1067,,,,-0.04901960784313719,-0.053019607843137195,False,v3
+1d,2026-12-31,cripto,BTC,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,50903.0,resuelta,2027-01-01,47342.683435352636,,,,-0.040296729822539956,-0.04429672982253996,False,v3
+1d,2026-12-31,cripto,CC,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,3,0,17.572,2026-12-31,0.103101,resuelta,2027-01-01,0.0994,,,,-0.07749419953596282,-0.08149419953596282,False,v3
+1d,2026-12-31,cripto,DASH,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,12.147,2026-12-31,35.72,resuelta,2027-01-01,32.56,,,,-0.027769483427888875,-0.03176948342788888,False,v3
+1d,2026-12-31,cripto,ETH,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,1644.9,resuelta,2027-01-01,1549.3187816127027,,,,-0.03032446443536141,-0.03432446443536141,False,v3
+1d,2026-12-31,cripto,JST,L,1 día,1,Alta,RSI(14) por encima de 70,0.472804,0.469489,2,0,8.939,2026-12-31,0.18709,resuelta,2027-01-01,0.17394,,,,-0.006227503856481631,-0.010227503856481631,False,v3
+1d,2026-12-31,cripto,MAGMA,L,1 día,1,Alta,RSI(14) por encima de 70,0.472804,0.469489,2,0,8.939,2027-01-01,4.42,resuelta,2027-01-02,3.4701,,,,-0.00831618655692734,-0.01231618655692734,False,v3
+1d,2026-12-31,cripto,NEAR,L,1 día,1,Baja,Cierre sobre la banda superior de Bollinger,0.480461,0.469489,1,0,3.513,2026-12-31,2.64,resuelta,2027-01-01,2.589,,,,0.03477218225419665,0.03077218225419665,True,v3
+1d,2026-12-31,cripto,PENGU,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,12.147,2026-12-31,0.003848,resuelta,2027-01-01,0.003424,,,,-0.03194797851286413,-0.03594797851286413,False,v3
+1d,2026-12-31,cripto,PUMP,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,14.059,2026-12-31,0.00372,resuelta,2027-01-01,0.003529,,,,-0.04077194889915736,-0.044771948899157366,False,v3
+1d,2026-12-31,cripto,SPX,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,0.282149,resuelta,2027-01-01,0.2619,,,,-0.028921023359288034,-0.03292102335928804,False,v3
+1d,2026-12-31,cripto,STRK,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,4,0,25.695,2026-12-31,0.079795,resuelta,2027-01-01,0.07327,,,,-0.05188923395445133,-0.055889233954451334,False,v3
+1d,2026-12-31,cripto,UNI,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,5.01,resuelta,2027-01-01,4.658,,,,-0.02938112106688895,-0.03338112106688895,False,v3
+1d,2026-12-31,cripto,WBT,L,1 día,1,Media,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,1,0,8.634,2026-12-31,51.91,resuelta,2027-01-01,48.27,,,,-0.03902050567389992,-0.04302050567389992,False,v3
+1d,2026-12-31,cripto,ZEC,L,1 día,1,Alta,"Rotura del máximo de 20 velas (Tortugas, sistema 1)",0.498614,0.469489,2,0,12.147,2026-12-31,998.03,resuelta,2027-01-01,993.8219669899258,,,,-0.016958436788776066,-0.020958436788776066,False,v3
+1d,2026-12-31,cripto,币安人生,L,1 día,1,Alta,RSI(14) por encima de 70,0.472804,0.469489,2,0,8.939,2026-12-31,0.611858,resuelta,2027-01-01,0.5617,,,,-0.034215955983493807,-0.03821595598349381,False,v3
 1d,2027-01-01,acciones,AAPL,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.570087,0.57483,1,0,2.81,2026-12-31,337.329987,pendiente,,,337.3299865722656,0.0,20.0,0.0,-0.002,,v3
 1d,2027-01-01,acciones,AMAT,L,1 mes,20,Media,Pérdida del mínimo de 20 velas,0.598897,0.57483,2,0,6.172,2026-12-31,286.23999,pendiente,,,286.239990234375,0.0,20.0,0.0,-0.002,,v3
 1d,2027-01-01,acciones,AXP,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.570087,0.57483,1,0,2.81,2026-12-31,298.790009,pendiente,,,298.7900085449219,0.0,20.0,0.0,-0.002,,v3
@@ -1608,8 +1608,36 @@ intervalo,foto,clase,symbol,dir,plazo,h,conf,senal,prob,normal,a_favor,en_contra
 1d,2027-01-01,acciones,SMFG,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.570087,0.57483,1,0,2.81,2026-12-31,21.799999,pendiente,,,21.799999237060547,0.0,20.0,0.0,-0.002,,v3
 1d,2027-01-01,acciones,TD,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.570087,0.57483,2,0,5.424,2026-12-31,108.300003,pendiente,,,108.30000305175781,0.0,20.0,0.0,-0.002,,v3
 1d,2027-01-01,acciones,TSM,L,1 semana,5,Baja,5 o más velas rojas seguidas,0.57438,0.545657,1,0,1.683,2026-12-31,339.089996,pendiente,,,339.0899963378906,0.0,5.0,0.0,-0.002,,v3
-1d,2027-01-01,cripto,CC,L,1 día,1,Media,RSI(14) por encima de 70,0.470877,0.468336,1,0,5.061,2027-01-01,0.104993,pendiente,,,0.104993,0.0,1.0,0.0,-0.004,,v3
-1d,2027-01-01,cripto,PUMP,L,1 día,1,Media,RSI(14) por encima de 70,0.470877,0.468336,1,0,5.061,2027-01-01,0.00367,pendiente,,,0.00366995,0.0,1.0,0.0,-0.004,,v3
+1d,2027-01-01,cripto,CC,L,1 día,1,Media,RSI(14) por encima de 70,0.470877,0.468336,1,0,5.061,2027-01-01,0.104993,resuelta,2027-01-02,0.097535,,,,-0.018762575452716312,-0.022762575452716313,False,v3
+1d,2027-01-01,cripto,PUMP,L,1 día,1,Media,RSI(14) por encima de 70,0.470877,0.468336,1,0,5.061,2027-01-01,0.00367,resuelta,2027-01-02,0.00351264,,,,-0.004635874185321631,-0.008635874185321631,False,v3
+1d,2027-01-02,acciones,AAPL,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,337.329987,pendiente,,,337.3299865722656,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,AMAT,L,1 mes,20,Media,Pérdida del mínimo de 20 velas,0.599364,0.575375,2,0,6.135,2026-12-31,286.23999,pendiente,,,286.239990234375,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,AXP,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,298.790009,pendiente,,,298.7900085449219,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,BABA,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,82.190002,pendiente,,,82.19000244140625,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,BAC,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590596,0.559847,1,0,2.248,2026-12-31,46.490002,pendiente,,,46.4900016784668,0.0,10.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,C,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,109.699997,pendiente,,,109.69999694824219,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,DE,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,615.51001,pendiente,,,615.510009765625,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,GS,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,797.02002,pendiente,,,797.02001953125,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,HD,L,1 mes,20,Baja,Pérdida del mínimo de 20 velas,0.599364,0.575375,1,0,3.291,2026-12-31,319.859985,pendiente,,,319.8599853515625,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,HSBC,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,76.93,pendiente,,,76.93000030517578,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,JNJ,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,257.089996,pendiente,,,257.0899963378906,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,JPM,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,305.290009,pendiente,,,305.2900085449219,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,LRCX,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,172.289993,pendiente,,,172.2899932861328,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,MRK,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,137.389999,pendiente,,,137.38999938964844,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,MS,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,163.470001,pendiente,,,163.47000122070312,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,MSFT,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,457.309998,pendiente,,,457.30999755859375,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,MU,L,1 mes,20,Media,Caída de más del 10 % en 5 velas,0.600402,0.575375,2,0,6.506,2026-12-31,680.030029,pendiente,,,680.030029296875,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,MUFG,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,18.780001,pendiente,,,18.780000686645508,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,NVDA,L,2 semanas,10,Baja,ADX > 25 con -DI sobre +DI,0.590596,0.559847,1,0,2.248,2026-12-31,134.850006,pendiente,,,134.85000610351562,0.0,10.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,NVO,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,39.700001,pendiente,,,39.70000076293945,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,NVS,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,149.720001,pendiente,,,149.72000122070312,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,PFE,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,26.41,pendiente,,,26.40999984741211,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,PM,L,1 mes,20,Baja,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,1,0,2.844,2026-12-31,183.75,pendiente,,,183.75,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,RY,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,179.600006,pendiente,,,179.60000610351562,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,TD,L,1 mes,20,Media,Precio bajo la nube de Ichimoku con Tenkan < Kijun,0.573082,0.575375,2,0,5.092,2026-12-31,108.300003,pendiente,,,108.30000305175781,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,TSM,L,1 semana,5,Baja,5 o más velas rojas seguidas,0.578288,0.546646,1,0,1.603,2026-12-31,339.089996,pendiente,,,339.0899963378906,0.0,5.0,0.0,-0.002,,v3
+1d,2027-01-02,acciones,VRTX,L,1 mes,20,Media,Pérdida del mínimo de 20 velas,0.599364,0.575375,2,0,6.135,2026-12-31,512.51001,pendiente,,,512.510009765625,0.0,20.0,0.0,-0.002,,v3
+1d,2027-01-02,cripto,MAGMA,L,1 día,1,Media,RSI(14) por encima de 70,0.470273,0.467821,1,0,4.99,2027-01-03,3.58,pendiente,,,3.58,0.0,1.0,0.0,-0.004,,v3
 1h,2026-11-29T21,acciones,AAPL,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,357.98999,resuelta,2026-12-01T20:30,351.2099914550781,,,,-0.018939073617276314,0.016939073617276312,True,v1
 1h,2026-11-29T21,acciones,AAPL,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,2,0,0.064,2026-11-27T16:30,357.98999,resuelta,2026-12-01T20:30,351.2099914550781,,,,-0.018939073617276314,0.016939073617276312,True,v2
 1h,2026-11-29T21,acciones,ABBV,S,2 días,14,Experimental,Máximos y mínimos crecientes,0.494403,0.485522,1,0,0.032,2026-11-27T16:30,292.920013,resuelta,2026-12-01T20:30,284.7699890136719,,,,-0.027823378534949983,0.02582337853494998,True,v1
